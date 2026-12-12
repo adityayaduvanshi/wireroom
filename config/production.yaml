@@ -1,0 +1,23 @@
+# Production / containerized defaults. Hostnames match docker-compose service names; real
+# deployments override them with PULSE__* environment variables.
+telemetry:
+  log_format: json
+  log_filter: "info,sqlx=warn"
+
+database:
+  url: "postgres://pulse@postgres:5432/pulse"
+  max_connections: 20
+  min_connections: 2
+  run_migrations: false     # run `pulse-admin migrate` as a release step instead
+
+nats:
+  url: "nats://nats:4222"
+
+meilisearch:
+  url: "http://meilisearch:7700"
+
+redis:
+  url: "redis://redis:6379/0"
+
+gateway:
+  cors_allowed_origins: ["http://localhost:3000"]

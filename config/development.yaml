@@ -1,0 +1,20 @@
+# Local development (cargo run against `docker compose up -d` infrastructure).
+telemetry:
+  log_filter: "info,pulse_core=debug,pulse_config=debug,pulse_storage=debug,pulse_telemetry=debug,pulse_ingest=debug,pulse_enricher=debug,pulse_gateway=debug,pulse_intel_worker=debug,sqlx=warn"
+
+database:
+  url: "postgres://pulse:pulse@localhost:55432/pulse"   # docker compose maps Postgres to 55432
+  run_migrations: true
+
+services:
+  ingest:
+    ops_listen: "127.0.0.1:9101"
+  enricher:
+    ops_listen: "127.0.0.1:9102"
+  gateway:
+    ops_listen: "127.0.0.1:9103"
+  intel_worker:
+    ops_listen: "127.0.0.1:9104"
+
+gateway:
+  listen: "127.0.0.1:8080"

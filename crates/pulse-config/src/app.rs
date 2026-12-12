@@ -1,0 +1,293 @@
+//! Typed application configuration shared by every Pulse binary.
+
+use std::collections::HashMap;
+use std::net::SocketAddr;
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+use url::Url;
+
+use crate::duration::HumanDuration;
+use crate::secret::Secret;
+
+/// Root configuration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppConfig {
+    /// Environment name (`development`, `production`, ...). Set from `PULSE_ENV` by the loader.
+    pub environment: String,
+    /// Logging and metrics.
+    pub telemetry: TelemetryConfig,
+    /// PostgreSQL.
+    pub database: DatabaseConfig,
+    /// NATS JetStream.
+    pub nats: NatsConfig,
+    /// Meilisearch.
+    pub meilisearch: MeilisearchConfig,
+    /// Redis.
+    pub redis: RedisConfig,
+    /// Taxonomy files.
+    pub taxonomy: TaxonomyConfig,
+    /// Per-service operational listeners.
+    pub services: ServicesConfig,
+    /// Public API gateway.
+    pub gateway: GatewayConfig,
+}
+
+/// Log output format.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LogFormat {
+    /// One JSON object per line (default; for log shippers).
+    Json,
+    /// Human-readable, colored output for local development.
+    Pretty,
+}
+
+/// Logging and metrics configuration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TelemetryConfig {
+    /// Log format.
+    pub log_format: LogFormat,
+    /// `tracing` env-filter directives, e.g. `info,pulse_gateway=debug`. `RUST_LOG` overrides it.
+    pub log_filter: String,
+    /// Per-check timeout for `/readyz`.
+    pub readiness_timeout: HumanDuration,
+}
+
+/// PostgreSQL configuration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DatabaseConfig {
+    /// Connection URL (`postgres://user:pass@host:5432/db`).
+    pub url: Secret<Url>,
+    /// Pool upper bound.
+    pub max_connections: u32,
+    /// Connections kept open when idle.
+    pub min_connections: u32,
+    /// How long to wait for a pooled connection.
+    pub acquire_timeout: HumanDuration,
+    /// Apply pending migrations on startup (services that own the schema only).
+    pub run_migrations: bool,
+}
+
+/// NATS configuration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NatsConfig {
+    /// Server URL (`nats://host:4222`).
+    pub url: Url,
+}
+
+/// Meilisearch configuration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeilisearchConfig {
+    /// Base URL (`http://host:7700`).
+    pub url: Url,
+    /// API key (master or scoped key).
+    #[serde(default)]
+    pub api_key: Option<Secret<String>>,
+}
+
+/// Redis configuration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RedisConfig {
+    /// URL (`redis://host:6379/0`).
+    pub url: Secret<Url>,
+}
+
+/// Taxonomy configuration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TaxonomyConfig {
+    /// Directory with taxonomy YAML files; relative paths are resolved against the config dir.
+    pub dir: PathBuf,
+}
+
+/// Operational listener of one service (`/healthz`, `/readyz`, `/metrics`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OpsConfig {
+    /// Bind address.
+    pub ops_listen: SocketAddr,
+}
+
+/// Operational listeners per service.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServicesConfig {
+    /// `pulse-ingest`.
+    pub ingest: OpsConfig,
+    /// `pulse-enricher`.
+    pub enricher: OpsConfig,
+    /// `pulse-gateway`.
+    pub gateway: OpsConfig,
+    /// `pulse-intel-worker`.
+    pub intel_worker: OpsConfig,
+}
+
+/// Public API gateway configuration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GatewayConfig {
+    /// Public bind address.
+    pub listen: SocketAddr,
+    /// Per-request timeout.
+    pub request_timeout: HumanDuration,
+    /// Maximum request body size in bytes.
+    pub body_limit_bytes: usize,
+    /// Allowed CORS origins; `["*"]` allows any origin.
+    pub cors_allowed_origins: Vec<String>,
+    /// How long to wait for in-flight requests on shutdown.
+    pub shutdown_grace: HumanDuration,
+}
+
+/// A configuration problem.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{field}: {problem}")]
+pub struct ConfigIssue {
+    /// Dotted path of the offending field.
+    pub field: String,
+    /// What is wrong.
+    pub problem: String,
+}
+
+fn check_scheme(issues: &mut Vec<ConfigIssue>, field: &str, url: &Url, allowed: &[&str]) {
+    if !allowed.contains(&url.scheme()) {
+        issues.push(ConfigIssue {
+            field: field.into(),
+            problem: format!("scheme must be one of {allowed:?}, got `{}`", url.scheme()),
+        });
+    }
+    if url.host_str().is_none_or(str::is_empty) {
+        issues.push(ConfigIssue {
+            field: field.into(),
+            problem: "URL has no host".into(),
+        });
+    }
+}
+
+impl AppConfig {
+    /// Validates value ranges and cross-field rules. Returns every problem found.
+    pub fn validate(&self) -> Result<(), Vec<ConfigIssue>> {
+        let mut issues = Vec::new();
+        let mut issue = |field: &str, problem: String| {
+            issues.push(ConfigIssue {
+                field: field.into(),
+                problem,
+            });
+        };
+        if self.environment.trim().is_empty() {
+            issue("environment", "must not be empty".into());
+        }
+        if self.telemetry.log_filter.trim().is_empty() {
+            issue("telemetry.log_filter", "must not be empty".into());
+        }
+        if self.telemetry.readiness_timeout.get().is_zero() {
+            issue(
+                "telemetry.readiness_timeout",
+                "must be greater than zero".into(),
+            );
+        }
+        let db = &self.database;
+        if db.max_connections == 0 {
+            issue("database.max_connections", "must be at least 1".into());
+        }
+        if db.min_connections > db.max_connections {
+            issue(
+                "database.min_connections",
+                "must not exceed max_connections".into(),
+            );
+        }
+        if db.acquire_timeout.get().is_zero() {
+            issue(
+                "database.acquire_timeout",
+                "must be greater than zero".into(),
+            );
+        }
+        if self.gateway.request_timeout.get().is_zero() {
+            issue(
+                "gateway.request_timeout",
+                "must be greater than zero".into(),
+            );
+        }
+        if self.gateway.body_limit_bytes == 0 {
+            issue(
+                "gateway.body_limit_bytes",
+                "must be greater than zero".into(),
+            );
+        }
+        for (i, origin) in self.gateway.cors_allowed_origins.iter().enumerate() {
+            let valid = origin == "*"
+                || Url::parse(origin).is_ok_and(|u| {
+                    matches!(u.scheme(), "http" | "https") && u.path() == "/" && u.query().is_none()
+                });
+            if !valid {
+                issue(
+                    &format!("gateway.cors_allowed_origins[{i}]"),
+                    format!("`{origin}` is not `*` or an http(s) origin like https://example.com"),
+                );
+            }
+        }
+
+        let mut binds: HashMap<SocketAddr, &str> = HashMap::new();
+        let listeners = [
+            ("gateway.listen", self.gateway.listen),
+            (
+                "services.ingest.ops_listen",
+                self.services.ingest.ops_listen,
+            ),
+            (
+                "services.enricher.ops_listen",
+                self.services.enricher.ops_listen,
+            ),
+            (
+                "services.gateway.ops_listen",
+                self.services.gateway.ops_listen,
+            ),
+            (
+                "services.intel_worker.ops_listen",
+                self.services.intel_worker.ops_listen,
+            ),
+        ];
+        for (field, addr) in listeners {
+            if let Some(other) = binds.insert(addr, field) {
+                issue(field, format!("address {addr} is already used by {other}"));
+            }
+        }
+
+        check_scheme(
+            &mut issues,
+            "database.url",
+            db.url.expose(),
+            &["postgres", "postgresql"],
+        );
+        check_scheme(
+            &mut issues,
+            "nats.url",
+            &self.nats.url,
+            &["nats", "tls", "ws", "wss"],
+        );
+        check_scheme(
+            &mut issues,
+            "meilisearch.url",
+            &self.meilisearch.url,
+            &["http", "https"],
+        );
+        check_scheme(
+            &mut issues,
+            "redis.url",
+            self.redis.url.expose(),
+            &["redis", "rediss"],
+        );
+
+        if issues.is_empty() {
+            Ok(())
+        } else {
+            Err(issues)
+        }
+    }
+}

@@ -1,0 +1,46 @@
+# Base configuration for every environment. Overlaid by `<PULSE_ENV>.yaml`, then by
+# environment variables: PULSE__<SECTION>__<KEY>, e.g. PULSE__DATABASE__URL.
+# Secrets (database/redis passwords, Meilisearch key) belong in env vars, never in these files.
+
+environment: development   # replaced by the PULSE_ENV value at load time
+
+telemetry:
+  log_format: json          # json | pretty
+  log_filter: "info"        # tracing env-filter directives; RUST_LOG overrides
+  readiness_timeout: 2s
+
+database:
+  url: "postgres://pulse@localhost:5432/pulse"
+  max_connections: 10
+  min_connections: 1
+  acquire_timeout: 5s
+  run_migrations: false
+
+nats:
+  url: "nats://localhost:4222"
+
+meilisearch:
+  url: "http://localhost:7700"
+
+redis:
+  url: "redis://localhost:6379/0"
+
+taxonomy:
+  dir: taxonomy             # relative to the config directory
+
+services:
+  ingest:
+    ops_listen: "0.0.0.0:9101"
+  enricher:
+    ops_listen: "0.0.0.0:9102"
+  gateway:
+    ops_listen: "0.0.0.0:9103"
+  intel_worker:
+    ops_listen: "0.0.0.0:9104"
+
+gateway:
+  listen: "0.0.0.0:8080"
+  request_timeout: 30s
+  body_limit_bytes: 262144
+  cors_allowed_origins: ["*"]
+  shutdown_grace: 20s
