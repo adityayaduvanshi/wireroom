@@ -1,0 +1,31 @@
+[package]
+name = "wireroom-search"
+description = "Wireroom search index: SearchIndex trait and Meilisearch implementation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+wireroom-config.workspace = true
+wireroom-core.workspace = true
+wireroom-filter.workspace = true
+wireroom-telemetry.workspace = true
+async-trait.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+ulid.workspace = true
+
+[dev-dependencies]
+wireroom-testkit.workspace = true
+time.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true
