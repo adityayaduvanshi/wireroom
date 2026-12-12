@@ -159,6 +159,7 @@ async fn setup() -> Env {
                 enricher_consumer: "enricher".into(),
                 stream_names: vec!["RAW".into(), "ITEMS".into(), "DLQ".into()],
                 limiter: LimiterBackend::Memory,
+                shutdown: tokio_util::sync::CancellationToken::new(),
             })
             .unwrap()
         }

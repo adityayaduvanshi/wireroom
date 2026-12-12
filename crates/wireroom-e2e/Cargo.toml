@@ -25,8 +25,11 @@ wireroom-telemetry.workspace = true
 wireroom-testkit.workspace = true
 async-nats.workspace = true
 axum.workspace = true
+futures.workspace = true
 http-body-util.workspace = true
 proptest.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
 serde_json.workspace = true
 tower.workspace = true
 ulid.workspace = true
@@ -36,6 +39,7 @@ tempfile.workspace = true
 time.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true
+tokio-tungstenite.workspace = true
 wiremock.workspace = true
 
 [lints]
