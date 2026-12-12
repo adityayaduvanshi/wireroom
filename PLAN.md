@@ -43,13 +43,14 @@ Crates are created **when their milestone starts** — no empty placeholder crat
 | Crate | Milestone | Purpose / reason |
 |---|---|---|
 | `pulse-core` | M0 | Domain types (`Item`, newtype codes, `Region`, `EventData`, `MarketData`, taxonomy model). No I/O, so it is trivially testable and every other crate can depend on it. |
-| `pulse-config` | M0 | Typed config via `figment` (YAML + `PULSE__*` env overrides) with startup validation; taxonomy YAML loader + cross-reference validation. Hot-reload watcher lands with sources (M1). |
+| `pulse-config` | M0 | Typed config via `figment` (YAML + `PULSE__*` env overrides) with startup validation; taxonomy YAML loader + cross-reference validation. |
 | `pulse-telemetry` | M0 | Shared tracing (JSON logs), Prometheus recorder, ops HTTP server (`/healthz`, `/readyz`, `/metrics`), readiness-check trait, shutdown signal. Keeps every binary identical in operational behaviour. |
 | `pulse-storage` | M0 | Postgres pool, embedded migrations, taxonomy sync, Postgres readiness check. Grows repositories in M1+. |
 | `pulse-testkit` | M0 | Testcontainers helpers (Postgres/Timescale/PostGIS now; NATS/Meili/Redis later), fixtures. |
-| `pulse-bus` | M1 | NATS JetStream streams/subjects/DLQ abstraction. |
-| `pulse-sources` | M1 | `Source` trait, registry, adapters, shared `FetchContext` (robots, rate limit, retries, breaker). |
-| `pulse-enrich` | M1 | Composable `Stage` pipeline. |
+| `pulse-bus` | M1 | NATS JetStream streams (RAW/ITEMS/DLQ), subjects, msg-id dedupe, pull consumer, dead letters, NATS readiness. |
+| `pulse-sources` | M1 | `Source` trait, YAML definitions + registry, shared `FetchContext` (robots.txt, per-domain Redis/memory rate limits, concurrency caps, conditional GET, retries), polling policy, `rss` adapter. |
+| `pulse-enrich` | M1 | Composable `Stage` pipeline: normalize, dedupe keys, language (lingua + whatlang), source defaults. |
+| `pulse-e2e` | M1 | Test-only crate: end-to-end tests across ingest, bus, enricher and storage. |
 | `pulse-filter` | M2 | `Filter` parsing/validation + SQL / Meili / in-memory compilers. |
 | `pulse-search` | M2 | `SearchIndex` trait + Meilisearch impl. |
 | `pulse-geo` | M4 | Gazetteer, geocoding, GeoJSON builders. |
@@ -79,7 +80,16 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   - [x] CI workflow (fmt, clippy, tests, deny, audit, docker build), `deny.toml`
   - [x] `scripts/smoke.sh`, README quickstart (M0 level), ADRs
   - [x] Checks: fmt, clippy `-D warnings`, tests, compose up + smoke
-- [ ] **M1 — RSS ingestion end-to-end**
+- [x] **M1 — RSS ingestion end-to-end** (completed 2026-12-13; see report below)
+  - [x] `Source` trait, YAML definitions, registry (unknown types fail validation), `rss` adapter (RSS/Atom/JSON Feed)
+  - [x] Scheduler: Postgres leases (`SKIP LOCKED`), adaptive polling, ETag/Last-Modified, seen-id tracking
+  - [x] robots.txt (RFC 9309), per-domain rate limit (Redis or memory) + concurrency cap, retries with backoff/jitter/Retry-After, circuit breaker
+  - [x] Source hot reload (debounced file watcher; broken edits keep the previous registry)
+  - [x] NATS JetStream RAW/ITEMS/DLQ with `Nats-Msg-Id` dedupe; enricher durable consumer with retries and dead-lettering
+  - [x] Enricher stages: normalize, exact dedupe keys, language detection, source-default classification
+  - [x] Postgres: sources/source_state (health), items hypertable, item_keys, transactional outbox + relay to ITEMS
+  - [x] 293 verified feeds, 68 countries, 32 languages; `pulse-admin sources validate|list|check`
+  - [x] Integration tests (bus, storage, e2e incl. restart without duplicates and hot reload); smoke test extended
 - [ ] **M2 — Filter API**
 - [ ] **M3 — Real-time**
 - [ ] **M3b — Test dashboard v1**
@@ -118,13 +128,30 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 - CI workflow is written but has **not run on GitHub** yet (no remote configured).
 - Runtime image: distroless `cc-debian13:nonroot`, ~30 MB, SIGTERM → clean exit 0.
 
-## 7. Deferred (with reason)
+## 7. M1 report
+
+- Checks (local): `cargo fmt --check` OK, `cargo clippy -D warnings` (pedantic) OK, all workspace tests
+  OK (unit, wiremock adapter tests, NATS/Postgres testcontainer tests, 2 end-to-end tests),
+  `cargo deny check` OK, `cargo audit` OK (one transitive *unmaintained* warning: `chrono`),
+  `scripts/smoke.sh` 27/27 against live feeds.
+- Live run (Docker, 292 feeds): 14,033 items after ~1 h including a mid-run restart of ingest and
+  enricher; **0 duplicate URLs**, 0 dead letters, outbox fully relayed (RAW = ITEMS = 14,206
+  messages), 292/293 sources healthy (1 returned HTTP 4xx), 35 languages and 68 countries seen,
+  98% of items carry a country (source default), ingest ~49 MiB / enricher ~39 MiB RSS.
+- Language quality: detection overrode the expected language mostly for genuine cases (Japanese
+  edition stories in a Korean feed, Tagalog stories in an English Philippine feed); short English
+  headlines with foreign names were sometimes read as Tagalog. Fixed with an expected-language
+  prior plus name-stripped re-scoring (ADR-0009). One feed (14ymedio) was dropped for spam.
+- Image: 127 MB (lingua language models account for most of the growth).
+
+## 8. Deferred (with reason)
 
 | Item | Deferred to | Reason |
 |---|---|---|
 | `Filter` struct in `pulse-core` | M2 | Designed together with its compilers and property tests. |
-| Config hot-reload watcher | M1 | Only needed once `config/sources/` exists. |
-| Readiness checks for NATS / Meilisearch / Redis | M1/M2 | Added with the crates that own those clients; M0 checks Postgres. |
+| Meilisearch readiness check | M2 | Added with `pulse-search` (NATS and Redis checks landed in M1). |
+| Geo point from source country centroid | M4 | Geo stage (with jitter and precision) is part of the gazetteer work. |
+| Hot reload inside docker compose on Windows hosts | — | Bind-mount file events do not reach Linux containers from Windows; edits apply on `docker compose restart ingest`. Native and Linux hosts reload live. |
 | ISO 3166-2 subdivisions, GeoNames cities | M4 | Need the gazetteer import pipeline. |
 | Firecrawl compose profile | M7 | Self-hosted Firecrawl is a multi-container stack; added with its adapter. |
 | Dashboard compose service | M3b | Dashboard does not exist before M3b. |
