@@ -16,6 +16,7 @@
 //! search for `q`, so `q` is the one field whose results may differ by engine.
 
 pub mod error;
+pub mod index;
 pub mod matcher;
 pub mod meili;
 pub mod raw;
@@ -23,5 +24,6 @@ pub mod sql;
 pub mod valid;
 
 pub use error::{FilterError, FilterIssue};
+pub use index::SubscriptionIndex;
 pub use raw::{Filter, NearSpec, RESERVED_PARAMS};
 pub use valid::{BBox, FilterLimits, Near, ValidFilter};

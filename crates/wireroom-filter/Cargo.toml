@@ -20,7 +20,12 @@ ulid.workspace = true
 utoipa.workspace = true
 
 [dev-dependencies]
+criterion.workspace = true
 proptest.workspace = true
+
+[[bench]]
+name = "subscription_index"
+harness = false
 
 [lints]
 workspace = true

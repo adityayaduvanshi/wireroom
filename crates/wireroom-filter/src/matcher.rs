@@ -21,6 +21,7 @@ fn lower_contains(haystack: &[String], wanted: &[String]) -> bool {
 
 impl ValidFilter {
     /// Whether `item` satisfies every constraint.
+    #[allow(clippy::too_many_lines)] // one lazily evaluated check per filter field
     pub fn matches(&self, item: &Item) -> bool {
         let cat_or_sub = |set: &[CategoryId]| {
             item.category.as_ref().is_some_and(|c| set.contains(c))
@@ -29,85 +30,118 @@ impl ValidFilter {
         let r = &item.region;
         let e = &item.entities;
         let market = item.market.as_ref();
-        let checks = [
-            self.item_types.is_empty() || self.item_types.contains(&item.item_type),
-            self.categories.is_empty() || cat_or_sub(&self.categories),
-            any_in(&self.subcategories, item.subcategory.as_ref()),
-            self.tags_any.is_empty() || item.tags.iter().any(|t| self.tags_any.contains(t)),
-            self.tags_all.iter().all(|t| item.tags.contains(t)),
-            any_in(&self.continents, r.continent.as_ref()),
-            any_in(&self.subregions, r.subregion.as_ref()),
-            any_in(&self.countries, r.country.as_ref()),
-            self.bloc_countries
-                .as_ref()
-                .is_none_or(|b| r.country.as_ref().is_some_and(|c| b.contains(c))),
-            any_in(&self.states, r.state.as_ref()),
-            self.cities.is_empty()
-                || r.city
+        // Evaluated lazily and in order: cheap, selective checks first; stops at the first miss.
+        let checks: [&dyn Fn() -> bool; 37] = [
+            &|| self.item_types.is_empty() || self.item_types.contains(&item.item_type),
+            &|| self.categories.is_empty() || cat_or_sub(&self.categories),
+            &|| any_in(&self.subcategories, item.subcategory.as_ref()),
+            &|| self.tags_any.is_empty() || item.tags.iter().any(|t| self.tags_any.contains(t)),
+            &|| self.tags_all.iter().all(|t| item.tags.contains(t)),
+            &|| any_in(&self.continents, r.continent.as_ref()),
+            &|| any_in(&self.subregions, r.subregion.as_ref()),
+            &|| any_in(&self.countries, r.country.as_ref()),
+            &|| {
+                self.bloc_countries
                     .as_ref()
-                    .is_some_and(|c| self.cities.contains(&c.to_lowercase())),
-            any_in(&self.scopes, item.scope.as_ref()),
-            self.languages.is_empty() || self.languages.contains(&item.language),
-            self.sources.is_empty() || self.sources.contains(&item.source.id),
-            self.source_tier_max
-                .is_none_or(|t| item.source.reliability_tier.get() <= t),
-            self.entities.is_empty()
-                || lower_contains(&e.people, &self.entities)
-                || lower_contains(&e.orgs, &self.entities)
-                || lower_contains(&e.places, &self.entities)
-                || e.tickers
-                    .iter()
-                    .any(|t| self.entities.contains(&t.as_str().to_lowercase())),
-            self.people.is_empty() || lower_contains(&e.people, &self.people),
-            self.orgs.is_empty() || lower_contains(&e.orgs, &self.orgs),
-            self.tickers.is_empty()
-                || e.tickers.iter().any(|t| self.tickers.contains(t))
-                || market.is_some_and(|m| self.tickers.contains(&m.symbol)),
-            self.exchanges.is_empty()
-                || market
-                    .and_then(|m| m.exchange.as_ref())
-                    .is_some_and(|x| self.exchanges.contains(&x.to_lowercase())),
-            self.q_terms.is_empty() || {
-                let text = format!(
-                    "{} {}",
-                    item.title,
-                    item.summary.as_deref().unwrap_or_default()
-                )
-                .to_lowercase();
-                self.q_terms.iter().all(|t| text.contains(t.as_str()))
+                    .is_none_or(|b| r.country.as_ref().is_some_and(|c| b.contains(c)))
             },
-            self.sentiment_min
-                .is_none_or(|m| item.sentiment.is_some_and(|s| f32::from(s) >= m)),
-            self.sentiment_max
-                .is_none_or(|m| item.sentiment.is_some_and(|s| f32::from(s) <= m)),
-            self.importance_min
-                .is_none_or(|m| f32::from(item.importance) >= m),
-            self.cluster_id.is_none_or(|c| item.cluster_id == Some(c)),
-            self.from
-                .is_none_or(|f| floor_ms(item.published_at) >= floor_ms(f)),
-            self.to
-                .is_none_or(|t| floor_ms(item.published_at) < floor_ms(t)),
-            self.has_image.is_none_or(|h| item.image_url.is_some() == h),
-            self.has_geo.is_none_or(|h| item.geo.is_some() == h),
-            self.bbox
-                .is_none_or(|b| item.geo.is_some_and(|g| b.contains(g))),
-            self.near.is_none_or(|n| {
-                item.geo
-                    .is_some_and(|g| g.distance_km(n.center) <= n.radius_km)
-            }),
-            any_in(&self.geo_precisions, item.geo_precision.as_ref()),
-            any_in(&self.event_kinds, item.event.as_ref().map(|ev| &ev.kind)),
-            self.severity_min.is_none_or(|m| {
-                item.event
+            &|| any_in(&self.states, r.state.as_ref()),
+            &|| {
+                self.cities.is_empty()
+                    || r.city
+                        .as_ref()
+                        .is_some_and(|c| self.cities.contains(&c.to_lowercase()))
+            },
+            &|| any_in(&self.scopes, item.scope.as_ref()),
+            &|| self.languages.is_empty() || self.languages.contains(&item.language),
+            &|| self.sources.is_empty() || self.sources.contains(&item.source.id),
+            &|| {
+                self.source_tier_max
+                    .is_none_or(|t| item.source.reliability_tier.get() <= t)
+            },
+            &|| {
+                self.entities.is_empty()
+                    || lower_contains(&e.people, &self.entities)
+                    || lower_contains(&e.orgs, &self.entities)
+                    || lower_contains(&e.places, &self.entities)
+                    || e.tickers
+                        .iter()
+                        .any(|t| self.entities.contains(&t.as_str().to_lowercase()))
+            },
+            &|| self.people.is_empty() || lower_contains(&e.people, &self.people),
+            &|| self.orgs.is_empty() || lower_contains(&e.orgs, &self.orgs),
+            &|| {
+                self.tickers.is_empty()
+                    || e.tickers.iter().any(|t| self.tickers.contains(t))
+                    || market.is_some_and(|m| self.tickers.contains(&m.symbol))
+            },
+            &|| {
+                self.exchanges.is_empty()
+                    || market
+                        .and_then(|m| m.exchange.as_ref())
+                        .is_some_and(|x| self.exchanges.contains(&x.to_lowercase()))
+            },
+            &|| {
+                self.q_terms.is_empty() || {
+                    let text = format!(
+                        "{} {}",
+                        item.title,
+                        item.summary.as_deref().unwrap_or_default()
+                    )
+                    .to_lowercase();
+                    self.q_terms.iter().all(|t| text.contains(t.as_str()))
+                }
+            },
+            &|| {
+                self.sentiment_min
+                    .is_none_or(|m| item.sentiment.is_some_and(|s| f32::from(s) >= m))
+            },
+            &|| {
+                self.sentiment_max
+                    .is_none_or(|m| item.sentiment.is_some_and(|s| f32::from(s) <= m))
+            },
+            &|| {
+                self.importance_min
+                    .is_none_or(|m| f32::from(item.importance) >= m)
+            },
+            &|| self.cluster_id.is_none_or(|c| item.cluster_id == Some(c)),
+            &|| {
+                self.from
+                    .is_none_or(|f| floor_ms(item.published_at) >= floor_ms(f))
+            },
+            &|| {
+                self.to
+                    .is_none_or(|t| floor_ms(item.published_at) < floor_ms(t))
+            },
+            &|| self.has_image.is_none_or(|h| item.image_url.is_some() == h),
+            &|| self.has_geo.is_none_or(|h| item.geo.is_some() == h),
+            &|| {
+                self.bbox
+                    .is_none_or(|b| item.geo.is_some_and(|g| b.contains(g)))
+            },
+            &|| {
+                self.near.is_none_or(|n| {
+                    item.geo
+                        .is_some_and(|g| g.distance_km(n.center) <= n.radius_km)
+                })
+            },
+            &|| any_in(&self.geo_precisions, item.geo_precision.as_ref()),
+            &|| any_in(&self.event_kinds, item.event.as_ref().map(|ev| &ev.kind)),
+            &|| {
+                self.severity_min.is_none_or(|m| {
+                    item.event
+                        .as_ref()
+                        .is_some_and(|ev| f32::from(ev.severity) >= m)
+                })
+            },
+            &|| self.exclude_categories.is_empty() || !cat_or_sub(&self.exclude_categories),
+            &|| !self.exclude_sources.contains(&item.source.id),
+            &|| {
+                r.country
                     .as_ref()
-                    .is_some_and(|ev| f32::from(ev.severity) >= m)
-            }),
-            self.exclude_categories.is_empty() || !cat_or_sub(&self.exclude_categories),
-            !self.exclude_sources.contains(&item.source.id),
-            r.country
-                .as_ref()
-                .is_none_or(|c| !self.exclude_countries.contains(c)),
+                    .is_none_or(|c| !self.exclude_countries.contains(c))
+            },
         ];
-        checks.iter().all(|&ok| ok)
+        checks.iter().all(|check| check())
     }
 }

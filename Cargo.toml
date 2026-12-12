@@ -29,7 +29,7 @@ wireroom-gateway = { path = "services/wireroom-gateway" }
 tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "signal", "net", "time", "sync", "io-util"] }
 tokio-util = { version = "0.7.20", features = ["rt"] }
 async-trait = "0.1.92"
-axum = { version = "0.8.9", default-features = false, features = ["http1", "http2", "json", "query", "tokio", "tower-log", "tracing", "matched-path"] }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "http2", "json", "query", "tokio", "tower-log", "tracing", "matched-path", "ws"] }
 tower = { version = "0.5.3", features = ["util", "timeout"] }
 tower-http = { version = "0.7.1", features = ["trace", "cors", "compression-gzip", "compression-br", "timeout", "request-id", "catch-panic", "limit", "util", "sensitive-headers"] }
 
@@ -101,6 +101,8 @@ proptest = "1.12.0"
 tempfile = "3.27.0"
 http-body-util = "0.1.5"
 wiremock = "0.6.5"
+tokio-tungstenite = "0.29.0" # same major as axum's ws feature (one copy in the tree)
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
 testcontainers = "0.29.1"
 
 [workspace.lints.rust]
