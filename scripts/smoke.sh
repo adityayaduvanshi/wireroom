@@ -103,6 +103,26 @@ print(next((s["state"]["messages"] for s in streams if s["name"] == "ITEMS"), 0)
 dupes="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc 'SELECT count(*) - count(DISTINCT url) FROM items WHERE url IS NOT NULL' | tr -d '[:space:]')"
 [[ "${dupes:-1}" -eq 0 ]] && pass "no duplicate URLs" || fail "$dupes duplicate URLs"
 
+echo "==> filter API (M2)"
+api="http://127.0.0.1:$gateway_port"
+json_field() { "${python_bin:-python3}" -c "import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1], {'d': d}))" "$1" 2>/dev/null || echo ""; }
+count="$(curl -s --max-time 10 "$api/v1/items?limit=5" | json_field 'len(d["data"])')"
+[[ "$count" == "5" ]] && pass "GET /v1/items returns a page" || fail "GET /v1/items (count=$count)"
+next="$(curl -s --max-time 10 "$api/v1/items?limit=5" | json_field 'd["meta"].get("next_cursor") is not None')"
+[[ "$next" == "True" ]] && pass "cursor pagination" || fail "no next_cursor"
+engine="$(curl -s --max-time 10 "$api/v1/items?q=the&limit=3" | json_field 'd["meta"]["engine"]')"
+[[ "$engine" == "search" ]] && pass "full-text query served by the search engine" || fail "q engine: $engine"
+problem="$(curl -s -D - -o /dev/null --max-time 5 "$api/v1/items?country=XX" || true)"
+grep -q " 400" <<<"$problem" && grep -qi "application/problem+json" <<<"$problem" && pass "invalid filter -> 400 problem+json" \
+  || fail "invalid filter handling"
+grep -qi "^ratelimit-remaining:" <<<"$problem" && pass "RateLimit-* headers" || fail "RateLimit headers missing"
+[[ "$(http_status "$api/openapi.json")" == "200" ]] && pass "/openapi.json" || fail "/openapi.json"
+[[ "$(http_status "$api/docs")" == "200" ]] && pass "/docs" || fail "/docs"
+status="$(curl -s --max-time 10 "$api/v1/system/status" | json_field 'd["status"]')"
+[[ "$status" == "ok" ]] && pass "/v1/system/status ok" || fail "/v1/system/status: $status"
+docs="$(curl -s --max-time 10 "$api/v1/system/status" | json_field 'd["search"]["documents"]')"
+[[ "${docs:-0}" -gt 0 ]] && pass "search index has $docs documents" || fail "search index empty"
+
 echo
 if [[ "$failures" -eq 0 ]]; then
   echo "smoke test passed"
