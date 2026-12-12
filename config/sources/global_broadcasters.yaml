@@ -1,0 +1,308 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: bbc-world
+  type: rss
+  name: "BBC News - World"
+  url: "https://feeds.bbci.co.uk/news/world/rss.xml"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-business
+  type: rss
+  name: "BBC News - Business"
+  url: "https://feeds.bbci.co.uk/news/business/rss.xml"
+  defaults: { language: en, category: economy-business, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-technology
+  type: rss
+  name: "BBC News - Technology"
+  url: "https://feeds.bbci.co.uk/news/technology/rss.xml"
+  defaults: { language: en, category: science-technology, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-science
+  type: rss
+  name: "BBC News - Science & Environment"
+  url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"
+  defaults: { language: en, category: science-technology, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-health
+  type: rss
+  name: "BBC News - Health"
+  url: "https://feeds.bbci.co.uk/news/health/rss.xml"
+  defaults: { language: en, category: health, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-asia
+  type: rss
+  name: "BBC News - Asia"
+  url: "https://feeds.bbci.co.uk/news/world/asia/rss.xml"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-africa
+  type: rss
+  name: "BBC News - Africa"
+  url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-middle-east
+  type: rss
+  name: "BBC News - Middle East"
+  url: "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-latin-america
+  type: rss
+  name: "BBC News - Latin America"
+  url: "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-europe
+  type: rss
+  name: "BBC News - Europe"
+  url: "https://feeds.bbci.co.uk/news/world/europe/rss.xml"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-us-canada
+  type: rss
+  name: "BBC News - US & Canada"
+  url: "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-sport
+  type: rss
+  name: "BBC Sport"
+  url: "https://feeds.bbci.co.uk/sport/rss.xml"
+  defaults: { language: en, category: sport, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-mundo
+  type: rss
+  name: "BBC News Mundo"
+  url: "https://feeds.bbci.co.uk/mundo/rss.xml"
+  defaults: { language: es, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-arabic
+  type: rss
+  name: "BBC News Arabic"
+  url: "https://feeds.bbci.co.uk/arabic/rss.xml"
+  defaults: { language: ar, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-hindi
+  type: rss
+  name: "BBC News Hindi"
+  url: "https://feeds.bbci.co.uk/hindi/rss.xml"
+  defaults: { language: hi, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-russian
+  type: rss
+  name: "BBC News Russian"
+  url: "https://feeds.bbci.co.uk/russian/rss.xml"
+  defaults: { language: ru, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-persian
+  type: rss
+  name: "BBC News Persian"
+  url: "https://feeds.bbci.co.uk/persian/rss.xml"
+  defaults: { language: fa, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-brasil
+  type: rss
+  name: "BBC News Brasil"
+  url: "https://feeds.bbci.co.uk/portuguese/rss.xml"
+  defaults: { language: pt, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-turkce
+  type: rss
+  name: "BBC News Turkce"
+  url: "https://feeds.bbci.co.uk/turkce/rss.xml"
+  defaults: { language: tr, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-urdu
+  type: rss
+  name: "BBC News Urdu"
+  url: "https://feeds.bbci.co.uk/urdu/rss.xml"
+  defaults: { language: ur, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-swahili
+  type: rss
+  name: "BBC News Swahili"
+  url: "https://feeds.bbci.co.uk/swahili/rss.xml"
+  defaults: { language: sw, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-chinese
+  type: rss
+  name: "BBC News Chinese"
+  url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"
+  defaults: { language: zh, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-vietnamese
+  type: rss
+  name: "BBC News Vietnamese"
+  url: "https://feeds.bbci.co.uk/vietnamese/rss.xml"
+  defaults: { language: vi, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-indonesia
+  type: rss
+  name: "BBC News Indonesia"
+  url: "https://feeds.bbci.co.uk/indonesia/rss.xml"
+  defaults: { language: id, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-bengali
+  type: rss
+  name: "BBC News Bangla"
+  url: "https://feeds.bbci.co.uk/bengali/rss.xml"
+  defaults: { language: bn, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-tamil
+  type: rss
+  name: "BBC News Tamil"
+  url: "https://feeds.bbci.co.uk/tamil/rss.xml"
+  defaults: { language: ta, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-ukrainian
+  type: rss
+  name: "BBC News Ukrainian"
+  url: "https://feeds.bbci.co.uk/ukrainian/rss.xml"
+  defaults: { language: uk, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-japanese
+  type: rss
+  name: "BBC News Japanese"
+  url: "https://feeds.bbci.co.uk/japanese/rss.xml"
+  defaults: { language: ja, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-korean
+  type: rss
+  name: "BBC News Korean"
+  url: "https://feeds.bbci.co.uk/korean/rss.xml"
+  defaults: { language: ko, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: bbc-thai
+  type: rss
+  name: "BBC News Thai"
+  url: "https://feeds.bbci.co.uk/thai/rss.xml"
+  defaults: { language: th, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: aljazeera-en
+  type: rss
+  name: "Al Jazeera English"
+  url: "https://www.aljazeera.com/xml/rss/all.xml"
+  defaults: { language: en, region: { country: QA }, scope: international }
+  reliability_tier: 1
+- id: dw-en
+  type: rss
+  name: "DW English"
+  url: "https://rss.dw.com/rdf/rss-en-all"
+  defaults: { language: en, region: { country: DE }, scope: international }
+  reliability_tier: 1
+- id: dw-de
+  type: rss
+  name: "DW Deutsch"
+  url: "https://rss.dw.com/rdf/rss-de-all"
+  defaults: { language: de, region: { country: DE }, scope: international }
+  reliability_tier: 1
+- id: dw-es
+  type: rss
+  name: "DW Espanol"
+  url: "https://rss.dw.com/rdf/rss-sp-all"
+  defaults: { language: es, region: { country: DE }, scope: international }
+  reliability_tier: 1
+- id: dw-ru
+  type: rss
+  name: "DW Russian"
+  url: "https://rss.dw.com/rdf/rss-ru-all"
+  defaults: { language: ru, region: { country: DE }, scope: international }
+  reliability_tier: 1
+- id: dw-ar
+  type: rss
+  name: "DW Arabic"
+  url: "https://rss.dw.com/rdf/rss-ar-all"
+  defaults: { language: ar, region: { country: DE }, scope: international }
+  reliability_tier: 1
+- id: dw-zh
+  type: rss
+  name: "DW Chinese"
+  url: "https://rss.dw.com/rdf/rss-chi-all"
+  defaults: { language: zh, region: { country: DE }, scope: international }
+  reliability_tier: 1
+- id: dw-pt-br
+  type: rss
+  name: "DW Brasil"
+  url: "https://rss.dw.com/rdf/rss-br-all"
+  defaults: { language: pt, region: { country: DE }, scope: international }
+  reliability_tier: 1
+- id: dw-tr
+  type: rss
+  name: "DW Turkce"
+  url: "https://rss.dw.com/rdf/rss-tur-all"
+  defaults: { language: tr, region: { country: DE }, scope: international }
+  reliability_tier: 1
+- id: dw-fa
+  type: rss
+  name: "DW Persian"
+  url: "https://rss.dw.com/rdf/rss-per-all"
+  defaults: { language: fa, region: { country: DE }, scope: international }
+  reliability_tier: 1
+- id: france24-en
+  type: rss
+  name: "France 24 English"
+  url: "https://www.france24.com/en/rss"
+  defaults: { language: en, region: { country: FR }, scope: international }
+  reliability_tier: 1
+- id: france24-fr
+  type: rss
+  name: "France 24 Francais"
+  url: "https://www.france24.com/fr/rss"
+  defaults: { language: fr, region: { country: FR }, scope: international }
+  reliability_tier: 1
+- id: france24-es
+  type: rss
+  name: "France 24 Espanol"
+  url: "https://www.france24.com/es/rss"
+  defaults: { language: es, region: { country: FR }, scope: international }
+  reliability_tier: 1
+- id: france24-ar
+  type: rss
+  name: "France 24 Arabic"
+  url: "https://www.france24.com/ar/rss"
+  defaults: { language: ar, region: { country: FR }, scope: international }
+  reliability_tier: 1
+- id: rfi-fr
+  type: rss
+  name: "RFI"
+  url: "https://www.rfi.fr/fr/rss"
+  defaults: { language: fr, region: { country: FR }, scope: international }
+  reliability_tier: 1
+- id: rfi-en
+  type: rss
+  name: "RFI English"
+  url: "https://www.rfi.fr/en/rss"
+  defaults: { language: en, region: { country: FR }, scope: international }
+  reliability_tier: 1
+- id: euronews-en
+  type: rss
+  name: "Euronews"
+  url: "https://www.euronews.com/rss?format=mrss&level=theme&name=news"
+  defaults: { language: en, region: { country: FR }, scope: international }
+  reliability_tier: 2
+- id: who-news
+  type: rss
+  name: "WHO News"
+  url: "https://www.who.int/rss-feeds/news-english.xml"
+  defaults: { language: en, category: health, scope: international }
+  reliability_tier: 1
+- id: allafrica
+  type: rss
+  name: "AllAfrica Headlines"
+  url: "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf"
+  defaults: { language: en, scope: international }
+  reliability_tier: 3
+- id: africanews
+  type: rss
+  name: "Africanews"
+  url: "https://www.africanews.com/feed/rss"
+  defaults: { language: en, scope: international }
+  reliability_tier: 2
+- id: middle-east-eye
+  type: rss
+  name: "Middle East Eye"
+  url: "https://www.middleeasteye.net/rss"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 3

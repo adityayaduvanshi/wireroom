@@ -18,6 +18,10 @@ database:
 
 nats:
   url: "nats://localhost:4222"
+  streams:
+    raw:   { name: RAW,   max_age: 7d,  duplicate_window: 2h, max_bytes: 2147483648 }
+    items: { name: ITEMS, max_age: 7d,  duplicate_window: 2h, max_bytes: 4294967296 }
+    dlq:   { name: DLQ,   max_age: 30d, duplicate_window: 2h, max_bytes: 1073741824 }
 
 meilisearch:
   url: "http://localhost:7700"
@@ -44,3 +48,51 @@ gateway:
   body_limit_bytes: 262144
   cors_allowed_origins: ["*"]
   shutdown_grace: 20s
+
+sources:
+  dir: sources              # relative to the config directory; *.yaml files, searched recursively
+  watch: true               # hot reload: add/remove/change sources without restarting
+
+fetch:
+  user_agent: "PulseBot/0.1"
+  # Operators MUST point this at a page that explains the bot and how to contact them.
+  contact_url: "https://pulse.invalid/bot"
+  connect_timeout: 10s
+  request_timeout: 30s
+  max_body_bytes: 10485760
+  max_retries: 2
+  retry_base: 2s
+  retry_max: 60s
+  robots:
+    enabled: true
+    cache_ttl: 24h
+  per_domain:
+    requests_per_minute: 20
+    max_concurrency: 2
+    backend: redis          # redis (shared across replicas) | memory
+  circuit_breaker:
+    failure_threshold: 5
+    cooldown: 30m
+  poll:
+    min_interval: 5m
+    max_interval: 1h
+  allow_domains: []
+  deny_domains: []
+
+ingest:
+  concurrency: 32
+  tick: 2s
+  lease: 5m
+  seen_guid_capacity: 500
+
+enricher:
+  consumer: enricher
+  concurrency: 8
+  max_deliver: 5
+  ack_wait: 60s
+  retry_delay: 10s
+  outbox_batch: 200
+  outbox_interval: 500ms
+  summary_max_chars: 600
+  language:
+    min_confidence: 0.5

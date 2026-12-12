@@ -1,0 +1,104 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: cgtn-world
+  type: rss
+  name: "CGTN - World"
+  url: "https://www.cgtn.com/subscribe/rss/section/world.xml"
+  defaults: { language: en, region: { country: CN }, scope: international }
+  reliability_tier: 3
+- id: global-times
+  type: rss
+  name: "Global Times"
+  url: "https://www.globaltimes.cn/rss/outbrain.xml"
+  defaults: { language: en, region: { country: CN }, scope: national }
+  reliability_tier: 3
+- id: peoples-daily-en
+  type: rss
+  name: "People's Daily English"
+  url: "http://en.people.cn/rss/90777.xml"
+  defaults: { language: en, region: { country: CN }, scope: national }
+  reliability_tier: 2
+- id: scmp
+  type: rss
+  name: "South China Morning Post"
+  url: "https://www.scmp.com/rss/91/feed"
+  defaults: { language: en, region: { country: HK }, scope: international }
+  reliability_tier: 1
+- id: rthk
+  type: rss
+  name: "RTHK Local"
+  url: "https://rthk.hk/rthk/news/rss/e_expressnews_elocal.xml"
+  defaults: { language: en, region: { country: HK }, scope: local }
+  reliability_tier: 1
+- id: hkfp
+  type: rss
+  name: "Hong Kong Free Press"
+  url: "https://hongkongfp.com/feed/"
+  defaults: { language: en, region: { country: HK }, scope: local }
+  reliability_tier: 2
+- id: taipei-times
+  type: rss
+  name: "Taipei Times"
+  url: "https://www.taipeitimes.com/xml/index.rss"
+  defaults: { language: en, region: { country: TW }, scope: national }
+  reliability_tier: 2
+- id: ltn-tw
+  type: rss
+  name: "Liberty Times"
+  url: "https://news.ltn.com.tw/rss/all.xml"
+  defaults: { language: zh, region: { country: TW }, scope: national }
+  reliability_tier: 2
+- id: nhk-ja
+  type: rss
+  name: "NHK News"
+  url: "https://www3.nhk.or.jp/rss/news/cat0.xml"
+  defaults: { language: ja, region: { country: JP }, scope: national }
+  reliability_tier: 1
+- id: japan-times
+  type: rss
+  name: "The Japan Times"
+  url: "https://www.japantimes.co.jp/feed/"
+  defaults: { language: en, region: { country: JP }, scope: national }
+  reliability_tier: 1
+- id: asahi-ja
+  type: rss
+  name: "Asahi Shimbun"
+  url: "https://www.asahi.com/rss/asahi/newsheadlines.rdf"
+  defaults: { language: ja, region: { country: JP }, scope: national }
+  reliability_tier: 1
+- id: yahoo-japan
+  type: rss
+  name: "Yahoo! News Japan"
+  url: "https://news.yahoo.co.jp/rss/topics/top-picks.xml"
+  defaults: { language: ja, region: { country: JP }, scope: national }
+  reliability_tier: 3
+- id: yonhap-en
+  type: rss
+  name: "Yonhap News (English)"
+  url: "https://en.yna.co.kr/RSS/news.xml"
+  defaults: { language: en, region: { country: KR }, scope: national }
+  reliability_tier: 1
+- id: yonhap-ko
+  type: rss
+  name: "Yonhap News"
+  url: "https://www.yna.co.kr/rss/news.xml"
+  defaults: { language: ko, region: { country: KR }, scope: national }
+  reliability_tier: 1
+- id: hankyoreh-en
+  type: rss
+  name: "Hankyoreh English"
+  url: "https://english.hani.co.kr/rss/"
+  defaults: { language: en, region: { country: KR }, scope: national }
+  reliability_tier: 2
+- id: hankyoreh-ko
+  type: rss
+  name: "Hankyoreh"
+  url: "https://www.hani.co.kr/rss/"
+  defaults: { language: ko, region: { country: KR }, scope: national }
+  reliability_tier: 2
+- id: chosun-ko
+  type: rss
+  name: "Chosun Ilbo"
+  url: "https://www.chosun.com/arc/outboundfeeds/rss/?outputType=xml"
+  defaults: { language: ko, region: { country: KR }, scope: national }
+  reliability_tier: 2

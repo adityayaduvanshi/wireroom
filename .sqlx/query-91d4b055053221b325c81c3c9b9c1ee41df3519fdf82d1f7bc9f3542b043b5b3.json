@@ -1,0 +1,91 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH due AS (\n               SELECT st.source_id\n               FROM source_state st\n               JOIN sources s ON s.id = st.source_id\n               WHERE s.enabled AND s.removed_at IS NULL\n                 AND st.source_id = ANY($3::text[])\n                 AND st.next_poll_at <= now()\n                 AND (st.lease_until IS NULL OR st.lease_until < now())\n               ORDER BY st.next_poll_at\n               LIMIT $1\n               FOR UPDATE OF st SKIP LOCKED\n           )\n           UPDATE source_state st\n           SET lease_owner = $2,\n               lease_until = now() + make_interval(secs => $4),\n               last_attempt_at = now()\n           FROM due\n           WHERE st.source_id = due.source_id\n           RETURNING st.source_id, st.etag, st.last_modified, st.seen_guids, st.interval_ms,\n                     st.consecutive_failures",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "source_state",
+            "name": "source_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "etag",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "source_state",
+            "name": "etag"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "last_modified",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "source_state",
+            "name": "last_modified"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "seen_guids",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "source_state",
+            "name": "seen_guids"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "interval_ms",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "source_state",
+            "name": "interval_ms"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "consecutive_failures",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "source_state",
+            "name": "consecutive_failures"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "TextArray",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "91d4b055053221b325c81c3c9b9c1ee41df3519fdf82d1f7bc9f3542b043b5b3"
+}

@@ -4,8 +4,14 @@
 //!   not-ready) while the database is down.
 //! * [`migrate`] / [`revert_last`]: embedded, reversible `sqlx` migrations from `migrations/`.
 //! * [`taxonomy`]: synchronizes the YAML taxonomy into its tables.
+//! * [`sources`]: source mirror, poll leases (`FOR UPDATE SKIP LOCKED`) and health.
+//! * [`items`]: idempotent item upsert with dedupe keys and a transactional outbox row.
+//! * [`outbox`]: relay support for the outbox.
 //! * [`PostgresReadiness`]: `/readyz` check.
 
+pub mod items;
+pub mod outbox;
+pub mod sources;
 pub mod taxonomy;
 
 use async_trait::async_trait;
@@ -30,6 +36,9 @@ pub enum StorageError {
     /// Migration failure.
     #[error("migration error: {0}")]
     Migrate(#[from] sqlx::migrate::MigrateError),
+    /// Stored JSON did not match the expected shape.
+    #[error("cannot (de)serialize stored document: {0}")]
+    Json(#[from] serde_json::Error),
 }
 
 /// Creates a lazily connecting pool from configuration.

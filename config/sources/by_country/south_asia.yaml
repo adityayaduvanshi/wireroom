@@ -1,0 +1,44 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: dawn
+  type: rss
+  name: "Dawn"
+  url: "https://www.dawn.com/feeds/home"
+  defaults: { language: en, region: { country: PK }, scope: national }
+  reliability_tier: 1
+- id: express-tribune
+  type: rss
+  name: "The Express Tribune"
+  url: "https://tribune.com.pk/feed/home"
+  defaults: { language: en, region: { country: PK }, scope: national }
+  reliability_tier: 2
+- id: geo-news
+  type: rss
+  name: "Geo News"
+  url: "https://www.geo.tv/rss/1/1"
+  defaults: { language: en, region: { country: PK }, scope: national }
+  reliability_tier: 2
+- id: the-news-pk
+  type: rss
+  name: "The News International"
+  url: "https://www.thenews.com.pk/rss/1/1"
+  defaults: { language: en, region: { country: PK }, scope: national }
+  reliability_tier: 2
+- id: daily-star-bd
+  type: rss
+  name: "The Daily Star"
+  url: "https://www.thedailystar.net/frontpage/rss.xml"
+  defaults: { language: en, region: { country: BD }, scope: national }
+  reliability_tier: 1
+- id: prothom-alo
+  type: rss
+  name: "Prothom Alo"
+  url: "https://www.prothomalo.com/feed/"
+  defaults: { language: bn, region: { country: BD }, scope: national }
+  reliability_tier: 2
+- id: kathmandu-post
+  type: rss
+  name: "The Kathmandu Post"
+  url: "https://kathmandupost.com/rss"
+  defaults: { language: en, region: { country: NP }, scope: national }
+  reliability_tier: 2

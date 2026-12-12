@@ -1,0 +1,92 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: wsj-world
+  type: rss
+  name: "WSJ World News"
+  url: "https://feeds.a.dj.com/rss/RSSWorldNews.xml"
+  defaults: { language: en, region: { country: US }, scope: international }
+  reliability_tier: 1
+- id: wsj-markets
+  type: rss
+  name: "WSJ Markets"
+  url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"
+  defaults: { language: en, category: economy-business, region: { country: US }, scope: international }
+  reliability_tier: 1
+- id: marketwatch
+  type: rss
+  name: "MarketWatch Top Stories"
+  url: "https://feeds.content.dowjones.io/public/rss/mw_topstories"
+  defaults: { language: en, category: economy-business, region: { country: US }, scope: national }
+  reliability_tier: 2
+- id: investing-com
+  type: rss
+  name: "Investing.com News"
+  url: "https://www.investing.com/rss/news.rss"
+  defaults: { language: en, category: economy-business, scope: international }
+  reliability_tier: 3
+- id: business-insider
+  type: rss
+  name: "Business Insider"
+  url: "https://feeds.businessinsider.com/custom/all"
+  defaults: { language: en, category: economy-business, region: { country: US }, scope: national }
+  reliability_tier: 3
+- id: fortune
+  type: rss
+  name: "Fortune"
+  url: "https://fortune.com/feed/"
+  defaults: { language: en, category: economy-business, region: { country: US }, scope: national }
+  reliability_tier: 2
+- id: economist-finance
+  type: rss
+  name: "The Economist - Finance & economics"
+  url: "https://www.economist.com/finance-and-economics/rss.xml"
+  defaults: { language: en, category: economy-business, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: coindesk
+  type: rss
+  name: "CoinDesk"
+  url: "https://www.coindesk.com/arc/outboundfeeds/rss/"
+  defaults: { language: en, category: economy-business, region: { country: US }, scope: international }
+  reliability_tier: 3
+- id: cointelegraph
+  type: rss
+  name: "Cointelegraph"
+  url: "https://cointelegraph.com/rss"
+  defaults: { language: en, category: economy-business, scope: international }
+  reliability_tier: 3
+- id: nikkei-asia
+  type: rss
+  name: "Nikkei Asia"
+  url: "https://asia.nikkei.com/rss/feed/nar"
+  defaults: { language: en, category: economy-business, region: { country: JP }, scope: international }
+  reliability_tier: 1
+- id: economic-times
+  type: rss
+  name: "The Economic Times"
+  url: "https://economictimes.indiatimes.com/rssfeedstopstories.cms"
+  defaults: { language: en, category: economy-business, region: { country: IN }, scope: national }
+  reliability_tier: 2
+- id: handelsblatt
+  type: rss
+  name: "Handelsblatt"
+  url: "https://www.handelsblatt.com/contentexport/feed/top-themen"
+  defaults: { language: de, category: economy-business, region: { country: DE }, scope: national }
+  reliability_tier: 2
+- id: expansion-es
+  type: rss
+  name: "Expansion"
+  url: "https://e00-expansion.uecdn.es/rss/portada.xml"
+  defaults: { language: es, category: economy-business, region: { country: ES }, scope: national }
+  reliability_tier: 2
+- id: ilsole24ore
+  type: rss
+  name: "Il Sole 24 Ore"
+  url: "https://www.ilsole24ore.com/rss/italia.xml"
+  defaults: { language: it, category: economy-business, region: { country: IT }, scope: national }
+  reliability_tier: 2
+- id: el-financiero
+  type: rss
+  name: "El Financiero"
+  url: "https://www.elfinanciero.com.mx/arc/outboundfeeds/rss/?outputType=xml"
+  defaults: { language: es, category: economy-business, region: { country: MX }, scope: national }
+  reliability_tier: 2

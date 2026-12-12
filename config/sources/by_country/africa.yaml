@@ -1,0 +1,68 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: premium-times
+  type: rss
+  name: "Premium Times"
+  url: "https://www.premiumtimesng.com/feed"
+  defaults: { language: en, region: { country: NG }, scope: national }
+  reliability_tier: 2
+- id: vanguard-ng
+  type: rss
+  name: "Vanguard"
+  url: "https://www.vanguardngr.com/feed/"
+  defaults: { language: en, region: { country: NG }, scope: national }
+  reliability_tier: 2
+- id: punch-ng
+  type: rss
+  name: "Punch"
+  url: "https://punchng.com/feed/"
+  defaults: { language: en, region: { country: NG }, scope: national }
+  reliability_tier: 2
+- id: channels-tv
+  type: rss
+  name: "Channels Television"
+  url: "https://www.channelstv.com/feed/"
+  defaults: { language: en, region: { country: NG }, scope: national }
+  reliability_tier: 2
+- id: capital-fm-ke
+  type: rss
+  name: "Capital FM Kenya"
+  url: "https://www.capitalfm.co.ke/news/feed/"
+  defaults: { language: en, region: { country: KE }, scope: national }
+  reliability_tier: 2
+- id: standard-ke
+  type: rss
+  name: "The Standard Kenya"
+  url: "https://www.standardmedia.co.ke/rss/headlines.php"
+  defaults: { language: en, region: { country: KE }, scope: national }
+  reliability_tier: 2
+- id: daily-maverick
+  type: rss
+  name: "Daily Maverick"
+  url: "https://www.dailymaverick.co.za/dmrss/"
+  defaults: { language: en, region: { country: ZA }, scope: national }
+  reliability_tier: 2
+- id: myjoyonline
+  type: rss
+  name: "MyJoyOnline"
+  url: "https://www.myjoyonline.com/feed/"
+  defaults: { language: en, region: { country: GH }, scope: national }
+  reliability_tier: 2
+- id: hespress-en
+  type: rss
+  name: "Hespress English"
+  url: "https://en.hespress.com/feed"
+  defaults: { language: en, region: { country: MA }, scope: national }
+  reliability_tier: 2
+- id: tsa-algerie
+  type: rss
+  name: "TSA Algerie"
+  url: "https://www.tsa-algerie.com/feed/"
+  defaults: { language: fr, region: { country: DZ }, scope: national }
+  reliability_tier: 2
+- id: newsday-zw
+  type: rss
+  name: "NewsDay Zimbabwe"
+  url: "https://www.newsday.co.zw/feed/"
+  defaults: { language: en, region: { country: ZW }, scope: national }
+  reliability_tier: 2

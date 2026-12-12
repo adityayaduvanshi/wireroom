@@ -1,0 +1,104 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: cna-sg
+  type: rss
+  name: "CNA"
+  url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml"
+  defaults: { language: en, region: { country: SG }, scope: international }
+  reliability_tier: 1
+- id: straits-times
+  type: rss
+  name: "The Straits Times - World"
+  url: "https://www.straitstimes.com/news/world/rss.xml"
+  defaults: { language: en, region: { country: SG }, scope: international }
+  reliability_tier: 1
+- id: malay-mail
+  type: rss
+  name: "Malay Mail"
+  url: "https://www.malaymail.com/feed/rss/"
+  defaults: { language: en, region: { country: MY }, scope: national }
+  reliability_tier: 2
+- id: antara-en
+  type: rss
+  name: "Antara English"
+  url: "https://en.antaranews.com/rss/news.xml"
+  defaults: { language: en, region: { country: ID }, scope: national }
+  reliability_tier: 1
+- id: antara-id
+  type: rss
+  name: "Antara"
+  url: "https://www.antaranews.com/rss/terkini.xml"
+  defaults: { language: id, region: { country: ID }, scope: national }
+  reliability_tier: 1
+- id: cnn-indonesia
+  type: rss
+  name: "CNN Indonesia"
+  url: "https://www.cnnindonesia.com/nasional/rss"
+  defaults: { language: id, region: { country: ID }, scope: national }
+  reliability_tier: 2
+- id: republika
+  type: rss
+  name: "Republika"
+  url: "https://www.republika.co.id/rss"
+  defaults: { language: id, region: { country: ID }, scope: national }
+  reliability_tier: 3
+- id: inquirer
+  type: rss
+  name: "Inquirer.net"
+  url: "https://www.inquirer.net/fullfeed"
+  defaults: { language: en, region: { country: PH }, scope: national }
+  reliability_tier: 2
+- id: rappler
+  type: rss
+  name: "Rappler"
+  url: "https://www.rappler.com/feed/"
+  defaults: { language: en, region: { country: PH }, scope: national }
+  reliability_tier: 2
+- id: philstar
+  type: rss
+  name: "Philstar"
+  url: "https://www.philstar.com/rss/headlines"
+  defaults: { language: en, region: { country: PH }, scope: national }
+  reliability_tier: 2
+- id: gma-news
+  type: rss
+  name: "GMA News"
+  url: "https://data.gmanetwork.com/gno/rss/news/feed.xml"
+  defaults: { language: en, region: { country: PH }, scope: national }
+  reliability_tier: 2
+- id: bangkok-post
+  type: rss
+  name: "Bangkok Post"
+  url: "https://www.bangkokpost.com/rss/data/topstories.xml"
+  defaults: { language: en, region: { country: TH }, scope: national }
+  reliability_tier: 1
+- id: thairath
+  type: rss
+  name: "Thairath"
+  url: "https://www.thairath.co.th/rss/news"
+  defaults: { language: th, region: { country: TH }, scope: national }
+  reliability_tier: 2
+- id: prachatai
+  type: rss
+  name: "Prachatai"
+  url: "https://prachatai.com/rss.xml"
+  defaults: { language: th, region: { country: TH }, scope: national }
+  reliability_tier: 3
+- id: vnexpress-intl
+  type: rss
+  name: "VnExpress International"
+  url: "https://e.vnexpress.net/rss/news.rss"
+  defaults: { language: en, region: { country: VN }, scope: national }
+  reliability_tier: 2
+- id: tuoi-tre
+  type: rss
+  name: "Tuoi Tre"
+  url: "https://tuoitre.vn/rss/tin-moi-nhat.rss"
+  defaults: { language: vi, region: { country: VN }, scope: national }
+  reliability_tier: 2
+- id: thanh-nien
+  type: rss
+  name: "Thanh Nien"
+  url: "https://thanhnien.vn/rss/home.rss"
+  defaults: { language: vi, region: { country: VN }, scope: national }
+  reliability_tier: 2

@@ -96,6 +96,9 @@ impl ConfigLoader {
         if config.taxonomy.dir.is_relative() {
             config.taxonomy.dir = self.dir.join(&config.taxonomy.dir);
         }
+        if config.sources.dir.is_relative() {
+            config.sources.dir = self.dir.join(&config.sources.dir);
+        }
         config.validate().map_err(ConfigError::Invalid)?;
         Ok(config)
     }

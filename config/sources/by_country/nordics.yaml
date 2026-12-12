@@ -1,0 +1,62 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: svt
+  type: rss
+  name: "SVT Nyheter"
+  url: "https://www.svt.se/nyheter/rss.xml"
+  defaults: { language: sv, region: { country: SE }, scope: national }
+  reliability_tier: 1
+- id: dn-se
+  type: rss
+  name: "Dagens Nyheter"
+  url: "https://www.dn.se/rss/"
+  defaults: { language: sv, region: { country: SE }, scope: national }
+  reliability_tier: 1
+- id: aftonbladet
+  type: rss
+  name: "Aftonbladet"
+  url: "https://rss.aftonbladet.se/rss2/small/pages/sections/senastenytt/"
+  defaults: { language: sv, region: { country: SE }, scope: national }
+  reliability_tier: 2
+- id: the-local-se
+  type: rss
+  name: "The Local Sweden"
+  url: "https://www.thelocal.se/feeds/rss.php"
+  defaults: { language: en, region: { country: SE }, scope: national }
+  reliability_tier: 3
+- id: nrk
+  type: rss
+  name: "NRK"
+  url: "https://www.nrk.no/toppsaker.rss"
+  defaults: { language: nb, region: { country: NO }, scope: national }
+  reliability_tier: 1
+- id: vg-no
+  type: rss
+  name: "VG"
+  url: "https://www.vg.no/rss/feed/"
+  defaults: { language: nb, region: { country: NO }, scope: national }
+  reliability_tier: 2
+- id: dr-dk
+  type: rss
+  name: "DR Nyheder"
+  url: "https://www.dr.dk/nyheder/service/feeds/allenyheder"
+  defaults: { language: da, region: { country: DK }, scope: national }
+  reliability_tier: 1
+- id: yle-fi
+  type: rss
+  name: "Yle Uutiset"
+  url: "https://feeds.yle.fi/uutiset/v1/majorHeadlines/YLE_UUTISET.rss"
+  defaults: { language: fi, region: { country: FI }, scope: national }
+  reliability_tier: 1
+- id: yle-news-en
+  type: rss
+  name: "Yle News"
+  url: "https://feeds.yle.fi/uutiset/v1/recent.rss?publisherIds=YLE_NEWS"
+  defaults: { language: en, region: { country: FI }, scope: national }
+  reliability_tier: 1
+- id: hs-fi
+  type: rss
+  name: "Helsingin Sanomat"
+  url: "https://www.hs.fi/rss/tuoreimmat.xml"
+  defaults: { language: fi, region: { country: FI }, scope: national }
+  reliability_tier: 1

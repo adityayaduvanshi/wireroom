@@ -1,0 +1,26 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: global-news-ca
+  type: rss
+  name: "Global News"
+  url: "https://globalnews.ca/feed/"
+  defaults: { language: en, region: { country: CA }, scope: national }
+  reliability_tier: 2
+- id: radio-canada
+  type: rss
+  name: "Radio-Canada Info"
+  url: "https://ici.radio-canada.ca/rss/4159"
+  defaults: { language: fr, region: { country: CA }, scope: national }
+  reliability_tier: 1
+- id: le-devoir
+  type: rss
+  name: "Le Devoir"
+  url: "https://www.ledevoir.com/rss/manchettes.xml"
+  defaults: { language: fr, region: { country: CA }, scope: national }
+  reliability_tier: 2
+- id: la-presse
+  type: rss
+  name: "La Presse"
+  url: "https://www.lapresse.ca/actualites/rss"
+  defaults: { language: fr, region: { country: CA }, scope: national }
+  reliability_tier: 2

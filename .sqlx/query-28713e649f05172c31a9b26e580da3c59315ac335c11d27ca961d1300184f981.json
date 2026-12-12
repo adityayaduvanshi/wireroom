@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE source_state SET lease_owner = NULL, lease_until = NULL\n         WHERE source_id = $1 AND lease_owner = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "28713e649f05172c31a9b26e580da3c59315ac335c11d27ca961d1300184f981"
+}

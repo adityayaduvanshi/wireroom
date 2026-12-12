@@ -9,6 +9,7 @@
 pub mod app;
 pub mod duration;
 pub mod load;
+pub mod pipeline;
 pub mod secret;
 pub mod taxonomy;
 
@@ -18,5 +19,10 @@ pub use app::{
 };
 pub use duration::HumanDuration;
 pub use load::{ConfigError, ConfigLoader};
+pub use pipeline::{
+    CircuitBreakerConfig, DomainLimits, EnricherConfig, FetchConfig, IngestConfig,
+    LanguageDetectionConfig, PollDefaults, RateLimitBackend, RobotsConfig, SourcesConfig,
+    StreamConfig, StreamsConfig,
+};
 pub use secret::Secret;
 pub use taxonomy::{TaxonomyLoadError, load_taxonomy, load_taxonomy_data};

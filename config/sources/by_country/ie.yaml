@@ -1,0 +1,20 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: rte-news
+  type: rss
+  name: "RTE News"
+  url: "https://www.rte.ie/feeds/rss/?index=/news/"
+  defaults: { language: en, region: { country: IE }, scope: national }
+  reliability_tier: 1
+- id: irish-times
+  type: rss
+  name: "The Irish Times"
+  url: "https://www.irishtimes.com/arc/outboundfeeds/feed-irish-news/?from=0&size=20"
+  defaults: { language: en, region: { country: IE }, scope: national }
+  reliability_tier: 1
+- id: irish-independent
+  type: rss
+  name: "Irish Independent"
+  url: "https://www.independent.ie/rss/"
+  defaults: { language: en, region: { country: IE }, scope: national }
+  reliability_tier: 2

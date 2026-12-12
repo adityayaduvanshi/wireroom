@@ -32,6 +32,14 @@ pub struct AppConfig {
     pub services: ServicesConfig,
     /// Public API gateway.
     pub gateway: GatewayConfig,
+    /// Source definition files.
+    pub sources: crate::pipeline::SourcesConfig,
+    /// HTTP fetching.
+    pub fetch: crate::pipeline::FetchConfig,
+    /// Ingest scheduling.
+    pub ingest: crate::pipeline::IngestConfig,
+    /// Enricher worker.
+    pub enricher: crate::pipeline::EnricherConfig,
 }
 
 /// Log output format.
@@ -78,6 +86,8 @@ pub struct DatabaseConfig {
 pub struct NatsConfig {
     /// Server URL (`nats://host:4222`).
     pub url: Url,
+    /// JetStream streams.
+    pub streams: crate::pipeline::StreamsConfig,
 }
 
 /// Meilisearch configuration.
@@ -270,6 +280,13 @@ impl AppConfig {
         }
         self.validate_cors(&mut issues);
         self.validate_listeners(&mut issues);
+        crate::pipeline::validate(
+            &self.fetch,
+            &self.ingest,
+            &self.nats.streams,
+            &self.enricher,
+            &mut issues,
+        );
 
         check_scheme(
             &mut issues,

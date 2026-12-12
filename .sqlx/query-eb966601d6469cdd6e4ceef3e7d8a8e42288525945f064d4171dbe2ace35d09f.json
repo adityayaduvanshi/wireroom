@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO items (id, published_at, item_type, source_id, title, summary, url,\n                 image_url, guid, ingested_at, updated_at, language, category, subcategory, tags,\n                 continent, subregion, country, state, city, scope, geo, geo_precision,\n                 sentiment, importance, cluster_id, doc)\n             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17,\n                 $18, $19, $20, $21,\n                 CASE WHEN $22::float8 IS NULL THEN NULL\n                      ELSE ST_SetSRID(ST_MakePoint($23, $22), 4326)::geography END,\n                 $24, $25, $26, $27, $28)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Text",
+        "Text",
+        "TextArray",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Float8",
+        "Float8",
+        "Text",
+        "Float4",
+        "Float4",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "eb966601d6469cdd6e4ceef3e7d8a8e42288525945f064d4171dbe2ace35d09f"
+}

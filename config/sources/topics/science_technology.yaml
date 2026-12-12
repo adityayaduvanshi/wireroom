@@ -1,0 +1,92 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: ars-technica
+  type: rss
+  name: "Ars Technica"
+  url: "https://feeds.arstechnica.com/arstechnica/index"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: international }
+  reliability_tier: 2
+- id: the-verge
+  type: rss
+  name: "The Verge"
+  url: "https://www.theverge.com/rss/index.xml"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: international }
+  reliability_tier: 2
+- id: techcrunch
+  type: rss
+  name: "TechCrunch"
+  url: "https://techcrunch.com/feed/"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: international }
+  reliability_tier: 2
+- id: wired
+  type: rss
+  name: "Wired"
+  url: "https://www.wired.com/feed/rss"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: international }
+  reliability_tier: 2
+- id: engadget
+  type: rss
+  name: "Engadget"
+  url: "https://www.engadget.com/rss.xml"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: international }
+  reliability_tier: 3
+- id: heise
+  type: rss
+  name: "heise online"
+  url: "https://www.heise.de/rss/heise-atom.xml"
+  defaults: { language: de, category: science-technology, region: { country: DE }, scope: national }
+  reliability_tier: 2
+- id: nature
+  type: rss
+  name: "Nature"
+  url: "https://www.nature.com/nature.rss"
+  defaults: { language: en, category: science-technology, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: sciencedaily
+  type: rss
+  name: "ScienceDaily"
+  url: "https://www.sciencedaily.com/rss/top/science.xml"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: international }
+  reliability_tier: 3
+- id: phys-org
+  type: rss
+  name: "Phys.org"
+  url: "https://phys.org/rss-feed/"
+  defaults: { language: en, category: science-technology, scope: international }
+  reliability_tier: 3
+- id: space-com
+  type: rss
+  name: "Space.com"
+  url: "https://www.space.com/feeds/all"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: international }
+  reliability_tier: 3
+- id: nasa-news
+  type: rss
+  name: "NASA News Releases"
+  url: "https://www.nasa.gov/news-release/feed/"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: international }
+  reliability_tier: 1
+- id: carbon-brief
+  type: rss
+  name: "Carbon Brief"
+  url: "https://www.carbonbrief.org/feed/"
+  defaults: { language: en, category: environment, region: { country: GB }, scope: international }
+  reliability_tier: 2
+- id: inside-climate
+  type: rss
+  name: "Inside Climate News"
+  url: "https://insideclimatenews.org/feed/"
+  defaults: { language: en, category: environment, region: { country: US }, scope: international }
+  reliability_tier: 2
+- id: stat-news
+  type: rss
+  name: "STAT"
+  url: "https://www.statnews.com/feed/"
+  defaults: { language: en, category: health, region: { country: US }, scope: international }
+  reliability_tier: 2
+- id: medical-xpress
+  type: rss
+  name: "Medical Xpress"
+  url: "https://medicalxpress.com/rss-feed/"
+  defaults: { language: en, category: health, scope: international }
+  reliability_tier: 3

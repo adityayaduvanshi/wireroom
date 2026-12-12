@@ -1,0 +1,86 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: bbc-uk
+  type: rss
+  name: "BBC News - UK"
+  url: "https://feeds.bbci.co.uk/news/uk/rss.xml"
+  defaults: { language: en, region: { country: GB }, scope: national }
+  reliability_tier: 1
+- id: guardian-world
+  type: rss
+  name: "The Guardian - World"
+  url: "https://www.theguardian.com/world/rss"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: guardian-uk
+  type: rss
+  name: "The Guardian - UK"
+  url: "https://www.theguardian.com/uk-news/rss"
+  defaults: { language: en, region: { country: GB }, scope: national }
+  reliability_tier: 1
+- id: guardian-business
+  type: rss
+  name: "The Guardian - Business"
+  url: "https://www.theguardian.com/uk/business/rss"
+  defaults: { language: en, category: economy-business, region: { country: GB }, scope: national }
+  reliability_tier: 1
+- id: guardian-environment
+  type: rss
+  name: "The Guardian - Environment"
+  url: "https://www.theguardian.com/environment/rss"
+  defaults: { language: en, category: environment, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: guardian-technology
+  type: rss
+  name: "The Guardian - Technology"
+  url: "https://www.theguardian.com/uk/technology/rss"
+  defaults: { language: en, category: science-technology, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: guardian-global-development
+  type: rss
+  name: "The Guardian - Global development"
+  url: "https://www.theguardian.com/global-development/rss"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: sky-news-world
+  type: rss
+  name: "Sky News - World"
+  url: "https://feeds.skynews.com/feeds/rss/world.xml"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 2
+- id: sky-news-uk
+  type: rss
+  name: "Sky News - UK"
+  url: "https://feeds.skynews.com/feeds/rss/uk.xml"
+  defaults: { language: en, region: { country: GB }, scope: national }
+  reliability_tier: 2
+- id: independent-world
+  type: rss
+  name: "The Independent - World"
+  url: "https://www.independent.co.uk/news/world/rss"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 2
+- id: independent-uk
+  type: rss
+  name: "The Independent - UK"
+  url: "https://www.independent.co.uk/news/uk/rss"
+  defaults: { language: en, region: { country: GB }, scope: national }
+  reliability_tier: 2
+- id: telegraph-news
+  type: rss
+  name: "The Telegraph - News"
+  url: "https://www.telegraph.co.uk/news/rss.xml"
+  defaults: { language: en, region: { country: GB }, scope: national }
+  reliability_tier: 2
+- id: economist-world
+  type: rss
+  name: "The Economist - The world this week"
+  url: "https://www.economist.com/the-world-this-week/rss.xml"
+  defaults: { language: en, region: { country: GB }, scope: international }
+  reliability_tier: 1
+- id: evening-standard
+  type: rss
+  name: "Evening Standard"
+  url: "https://www.standard.co.uk/news/rss"
+  defaults: { language: en, region: { country: GB }, scope: local }
+  reliability_tier: 3

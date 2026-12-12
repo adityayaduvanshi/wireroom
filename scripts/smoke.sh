@@ -81,6 +81,28 @@ grep -qi 'content-type: application/problem+json' <<<"$problem" && pass "unknown
   || fail "unknown route is not problem+json"
 [[ "$(http_status "http://127.0.0.1:$gateway_port/readyz")" == "200" ]] && pass "/readyz 200" || fail "/readyz"
 
+echo "==> ingestion (M1): items flow from live feeds into Postgres and NATS ITEMS"
+items=0
+for _ in $(seq 1 60); do
+  items="$(docker compose exec -T postgres psql -U pulse -d pulse -tAc 'SELECT count(*) FROM items' | tr -d '[:space:]')"
+  [[ "${items:-0}" -gt 0 ]] && break
+  sleep 5
+done
+[[ "${items:-0}" -gt 0 ]] && pass "items stored ($items)" || fail "no items stored after 5 minutes"
+sources_total="$(docker compose exec -T postgres psql -U pulse -d pulse -tAc 'SELECT count(*) FROM sources WHERE removed_at IS NULL' | tr -d '[:space:]')"
+[[ "${sources_total:-0}" -ge 200 ]] && pass "sources registered ($sources_total)" || fail "sources registered: $sources_total"
+polled="$(docker compose exec -T postgres psql -U pulse -d pulse -tAc 'SELECT count(*) FROM source_state WHERE polls_total > 0' | tr -d '[:space:]')"
+[[ "${polled:-0}" -gt 0 ]] && pass "source health recorded ($polled sources polled)" || fail "no source health recorded"
+items_stream="$(curl -s --max-time 5 'http://127.0.0.1:8222/jsz?streams=true' | "${python_bin:-python3}" -c '
+import json, sys
+d = json.load(sys.stdin)
+streams = [s for a in d.get("account_details", []) for s in a.get("stream_detail", [])]
+print(next((s["state"]["messages"] for s in streams if s["name"] == "ITEMS"), 0))
+' 2>/dev/null || echo 0)"
+[[ "${items_stream:-0}" -gt 0 ]] && pass "ITEMS stream has messages ($items_stream)" || fail "ITEMS stream is empty"
+dupes="$(docker compose exec -T postgres psql -U pulse -d pulse -tAc 'SELECT count(*) - count(DISTINCT url) FROM items WHERE url IS NOT NULL' | tr -d '[:space:]')"
+[[ "${dupes:-1}" -eq 0 ]] && pass "no duplicate URLs" || fail "$dupes duplicate URLs"
+
 echo
 if [[ "$failures" -eq 0 ]]; then
   echo "smoke test passed"

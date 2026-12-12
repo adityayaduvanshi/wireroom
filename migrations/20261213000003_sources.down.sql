@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS source_state;
+DROP TABLE IF EXISTS sources;

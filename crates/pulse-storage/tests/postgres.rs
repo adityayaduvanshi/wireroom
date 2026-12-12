@@ -70,13 +70,25 @@ async fn migrations_taxonomy_sync_and_readiness() {
     assert_eq!(after.blocs, counts.blocs - 1);
     assert_eq!(after.bloc_members, counts.bloc_members - 5);
 
-    // Migrations are reversible.
-    assert!(revert_last(&pool).await.unwrap().is_some());
-    let exists: bool = sqlx::query_scalar("SELECT to_regclass('countries') IS NOT NULL")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
-    assert!(!exists);
+    // Migrations are reversible: revert all of them, newest first, then re-apply.
+    let mut reverted = Vec::new();
+    while let Some(version) = revert_last(&pool).await.unwrap() {
+        reverted.push(version);
+    }
+    let expected = std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../migrations"))
+        .unwrap()
+        .filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().ends_with(".up.sql"))
+        .count();
+    assert_eq!(reverted.len(), expected);
+    assert!(reverted.windows(2).all(|w| w[0] > w[1]), "newest first: {reverted:?}");
+    for table in ["countries", "items", "sources", "outbox"] {
+        let exists: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
+            .bind(table)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert!(!exists, "{table} should be dropped");
+    }
     migrate(&pool).await.unwrap();
     assert_eq!(taxonomy_counts(&pool).await.unwrap().countries, 0);
 }

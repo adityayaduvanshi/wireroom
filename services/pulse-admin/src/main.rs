@@ -2,6 +2,7 @@
 //! HTTP surface).
 
 mod probe;
+mod sources;
 
 use std::time::Duration;
 
@@ -34,6 +35,11 @@ enum Command {
     Taxonomy {
         #[command(subcommand)]
         command: TaxonomyCommand,
+    },
+    /// Source definitions, health and test fetches.
+    Sources {
+        #[command(subcommand)]
+        command: sources::SourcesCommand,
     },
     /// Apply migrations, then sync the taxonomy (container release step).
     Bootstrap,
@@ -145,6 +151,10 @@ async fn main() -> anyhow::Result<()> {
         Command::Taxonomy {
             command: TaxonomyCommand::Sync,
         } => sync(&load_config()?).await?,
+        Command::Sources { command } => {
+            let config = ConfigLoader::from_env().load()?;
+            sources::run(&config, command).await?;
+        }
         Command::Bootstrap => {
             let config = load_config()?;
             run_migrations(&config).await?;

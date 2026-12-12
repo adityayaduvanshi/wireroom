@@ -1,0 +1,146 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: folha
+  type: rss
+  name: "Folha de S.Paulo"
+  url: "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml"
+  defaults: { language: pt, region: { country: BR }, scope: national }
+  reliability_tier: 1
+- id: agencia-brasil
+  type: rss
+  name: "Agencia Brasil"
+  url: "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml"
+  defaults: { language: pt, region: { country: BR }, scope: national }
+  reliability_tier: 1
+- id: cnn-brasil
+  type: rss
+  name: "CNN Brasil"
+  url: "https://www.cnnbrasil.com.br/feed/"
+  defaults: { language: pt, region: { country: BR }, scope: national }
+  reliability_tier: 2
+- id: poder360
+  type: rss
+  name: "Poder360"
+  url: "https://www.poder360.com.br/feed/"
+  defaults: { language: pt, category: politics, region: { country: BR }, scope: national }
+  reliability_tier: 2
+- id: la-jornada
+  type: rss
+  name: "La Jornada"
+  url: "https://www.jornada.com.mx/rss/edicion.xml"
+  defaults: { language: es, region: { country: MX }, scope: national }
+  reliability_tier: 2
+- id: expansion-mx
+  type: rss
+  name: "Expansion Mexico"
+  url: "https://expansion.mx/rss"
+  defaults: { language: es, region: { country: MX }, scope: national }
+  reliability_tier: 2
+- id: mexico-news-daily
+  type: rss
+  name: "Mexico News Daily"
+  url: "https://mexiconewsdaily.com/feed/"
+  defaults: { language: en, region: { country: MX }, scope: national }
+  reliability_tier: 3
+- id: clarin
+  type: rss
+  name: "Clarin"
+  url: "https://www.clarin.com/rss/lo-ultimo/"
+  defaults: { language: es, region: { country: AR }, scope: national }
+  reliability_tier: 1
+- id: la-nacion-ar
+  type: rss
+  name: "La Nacion"
+  url: "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml"
+  defaults: { language: es, region: { country: AR }, scope: national }
+  reliability_tier: 1
+- id: infobae
+  type: rss
+  name: "Infobae"
+  url: "https://www.infobae.com/arc/outboundfeeds/rss/?outputType=xml"
+  defaults: { language: es, region: { country: AR }, scope: international }
+  reliability_tier: 2
+- id: buenos-aires-times
+  type: rss
+  name: "Buenos Aires Times"
+  url: "https://www.batimes.com.ar/feed"
+  defaults: { language: en, region: { country: AR }, scope: national }
+  reliability_tier: 3
+- id: la-tercera
+  type: rss
+  name: "La Tercera"
+  url: "https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml"
+  defaults: { language: es, region: { country: CL }, scope: national }
+  reliability_tier: 1
+- id: cooperativa
+  type: rss
+  name: "Cooperativa.cl"
+  url: "https://www.cooperativa.cl/noticias/site/tax/port/all/rss_3___1.xml"
+  defaults: { language: es, region: { country: CL }, scope: national }
+  reliability_tier: 2
+- id: el-tiempo
+  type: rss
+  name: "El Tiempo"
+  url: "https://www.eltiempo.com/rss/colombia.xml"
+  defaults: { language: es, region: { country: CO }, scope: national }
+  reliability_tier: 1
+- id: semana
+  type: rss
+  name: "Semana"
+  url: "https://www.semana.com/arc/outboundfeeds/rss/?outputType=xml"
+  defaults: { language: es, region: { country: CO }, scope: national }
+  reliability_tier: 2
+- id: el-comercio-pe
+  type: rss
+  name: "El Comercio"
+  url: "https://elcomercio.pe/arc/outboundfeeds/rss/?outputType=xml"
+  defaults: { language: es, region: { country: PE }, scope: national }
+  reliability_tier: 1
+- id: rpp
+  type: rss
+  name: "RPP Noticias"
+  url: "https://rpp.pe/feed"
+  defaults: { language: es, region: { country: PE }, scope: national }
+  reliability_tier: 2
+- id: el-nacional-ve
+  type: rss
+  name: "El Nacional"
+  url: "https://www.elnacional.com/feed/"
+  defaults: { language: es, region: { country: VE }, scope: national }
+  reliability_tier: 2
+- id: 14ymedio
+  type: rss
+  name: "14ymedio"
+  url: "https://www.14ymedio.com/rss/"
+  defaults: { language: es, region: { country: CU }, scope: national }
+  reliability_tier: 3
+- id: prensa-libre
+  type: rss
+  name: "Prensa Libre"
+  url: "https://www.prensalibre.com/feed/"
+  defaults: { language: es, region: { country: GT }, scope: national }
+  reliability_tier: 2
+- id: tico-times
+  type: rss
+  name: "The Tico Times"
+  url: "https://ticotimes.net/feed"
+  defaults: { language: en, region: { country: CR }, scope: national }
+  reliability_tier: 3
+- id: jamaica-gleaner
+  type: rss
+  name: "The Gleaner"
+  url: "https://jamaica-gleaner.com/feed/rss.xml"
+  defaults: { language: en, region: { country: JM }, scope: national }
+  reliability_tier: 2
+- id: jamaica-observer
+  type: rss
+  name: "Jamaica Observer"
+  url: "https://www.jamaicaobserver.com/feed/"
+  defaults: { language: en, region: { country: JM }, scope: national }
+  reliability_tier: 2
+- id: diario-libre
+  type: rss
+  name: "Diario Libre"
+  url: "https://www.diariolibre.com/rss/portada.xml"
+  defaults: { language: es, region: { country: DO }, scope: national }
+  reliability_tier: 2

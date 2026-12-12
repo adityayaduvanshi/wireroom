@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE sources SET removed_at = now(), updated_at = now()\n         WHERE removed_at IS NULL AND id <> ALL($1::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "739124c637b9445f2824bb70164390b3bd8d252bed9719843f7a8acf0ccfc563"
+}

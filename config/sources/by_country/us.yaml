@@ -1,0 +1,110 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: npr-news
+  type: rss
+  name: "NPR News"
+  url: "https://feeds.npr.org/1001/rss.xml"
+  defaults: { language: en, region: { country: US }, scope: national }
+  reliability_tier: 1
+- id: npr-world
+  type: rss
+  name: "NPR World"
+  url: "https://feeds.npr.org/1004/rss.xml"
+  defaults: { language: en, region: { country: US }, scope: international }
+  reliability_tier: 1
+- id: nyt-world
+  type: rss
+  name: "New York Times - World"
+  url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+  defaults: { language: en, region: { country: US }, scope: international }
+  reliability_tier: 1
+- id: nyt-us
+  type: rss
+  name: "New York Times - U.S."
+  url: "https://rss.nytimes.com/services/xml/rss/nyt/US.xml"
+  defaults: { language: en, region: { country: US }, scope: national }
+  reliability_tier: 1
+- id: nyt-business
+  type: rss
+  name: "New York Times - Business"
+  url: "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"
+  defaults: { language: en, category: economy-business, region: { country: US }, scope: national }
+  reliability_tier: 1
+- id: nyt-technology
+  type: rss
+  name: "New York Times - Technology"
+  url: "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: national }
+  reliability_tier: 1
+- id: nyt-science
+  type: rss
+  name: "New York Times - Science"
+  url: "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: national }
+  reliability_tier: 1
+- id: nyt-health
+  type: rss
+  name: "New York Times - Health"
+  url: "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml"
+  defaults: { language: en, category: health, region: { country: US }, scope: national }
+  reliability_tier: 1
+- id: washington-post-world
+  type: rss
+  name: "Washington Post - World"
+  url: "https://feeds.washingtonpost.com/rss/world"
+  defaults: { language: en, region: { country: US }, scope: international }
+  reliability_tier: 1
+- id: cbs-news
+  type: rss
+  name: "CBS News"
+  url: "https://www.cbsnews.com/latest/rss/main"
+  defaults: { language: en, region: { country: US }, scope: national }
+  reliability_tier: 2
+- id: abc-news-us
+  type: rss
+  name: "ABC News"
+  url: "https://abcnews.go.com/abcnews/topstories"
+  defaults: { language: en, region: { country: US }, scope: national }
+  reliability_tier: 2
+- id: fox-news-world
+  type: rss
+  name: "Fox News - World"
+  url: "https://moxie.foxnews.com/google-publisher/world.xml"
+  defaults: { language: en, region: { country: US }, scope: international }
+  reliability_tier: 3
+- id: politico
+  type: rss
+  name: "Politico"
+  url: "https://rss.politico.com/politics-news.xml"
+  defaults: { language: en, category: politics, region: { country: US }, scope: national }
+  reliability_tier: 2
+- id: the-hill
+  type: rss
+  name: "The Hill"
+  url: "https://thehill.com/news/feed/"
+  defaults: { language: en, category: politics, region: { country: US }, scope: national }
+  reliability_tier: 2
+- id: la-times
+  type: rss
+  name: "Los Angeles Times"
+  url: "https://www.latimes.com/world-nation/rss2.0.xml"
+  defaults: { language: en, region: { country: US }, scope: national }
+  reliability_tier: 2
+- id: time
+  type: rss
+  name: "TIME"
+  url: "https://time.com/feed/"
+  defaults: { language: en, region: { country: US }, scope: national }
+  reliability_tier: 2
+- id: vox
+  type: rss
+  name: "Vox"
+  url: "https://www.vox.com/rss/index.xml"
+  defaults: { language: en, region: { country: US }, scope: national }
+  reliability_tier: 3
+- id: yahoo-news
+  type: rss
+  name: "Yahoo News"
+  url: "https://news.yahoo.com/rss/"
+  defaults: { language: en, region: { country: US }, scope: national }
+  reliability_tier: 3

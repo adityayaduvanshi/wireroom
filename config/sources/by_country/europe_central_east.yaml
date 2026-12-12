@@ -1,0 +1,128 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: notes-from-poland
+  type: rss
+  name: "Notes from Poland"
+  url: "https://notesfrompoland.com/feed/"
+  defaults: { language: en, region: { country: PL }, scope: national }
+  reliability_tier: 3
+- id: polsat-news
+  type: rss
+  name: "Polsat News"
+  url: "https://www.polsatnews.pl/rss/wszystkie.xml"
+  defaults: { language: pl, region: { country: PL }, scope: national }
+  reliability_tier: 2
+- id: irozhlas
+  type: rss
+  name: "iROZHLAS"
+  url: "https://www.irozhlas.cz/rss/irozhlas"
+  defaults: { language: cs, region: { country: CZ }, scope: national }
+  reliability_tier: 1
+- id: novinky
+  type: rss
+  name: "Novinky.cz"
+  url: "https://www.novinky.cz/rss"
+  defaults: { language: cs, region: { country: CZ }, scope: national }
+  reliability_tier: 2
+- id: radio-prague-en
+  type: rss
+  name: "Radio Prague International"
+  url: "https://english.radio.cz/rcz-rss/en"
+  defaults: { language: en, region: { country: CZ }, scope: national }
+  reliability_tier: 1
+- id: telex
+  type: rss
+  name: "Telex"
+  url: "https://telex.hu/rss"
+  defaults: { language: hu, region: { country: HU }, scope: national }
+  reliability_tier: 2
+- id: index-hu
+  type: rss
+  name: "Index.hu"
+  url: "https://index.hu/24ora/rss/"
+  defaults: { language: hu, region: { country: HU }, scope: national }
+  reliability_tier: 2
+- id: hungary-today
+  type: rss
+  name: "Hungary Today"
+  url: "https://hungarytoday.hu/feed/"
+  defaults: { language: en, region: { country: HU }, scope: national }
+  reliability_tier: 3
+- id: digi24
+  type: rss
+  name: "Digi24"
+  url: "https://www.digi24.ro/rss"
+  defaults: { language: ro, region: { country: RO }, scope: national }
+  reliability_tier: 2
+- id: hotnews-ro
+  type: rss
+  name: "HotNews.ro"
+  url: "https://www.hotnews.ro/rss"
+  defaults: { language: ro, region: { country: RO }, scope: national }
+  reliability_tier: 2
+- id: romania-insider
+  type: rss
+  name: "Romania Insider"
+  url: "https://www.romania-insider.com/feed"
+  defaults: { language: en, region: { country: RO }, scope: national }
+  reliability_tier: 3
+- id: ukrinform-en
+  type: rss
+  name: "Ukrinform"
+  url: "https://www.ukrinform.net/rss/block-lastnews"
+  defaults: { language: en, region: { country: UA }, scope: national }
+  reliability_tier: 1
+- id: tass-en
+  type: rss
+  name: "TASS"
+  url: "https://tass.com/rss/v2.xml"
+  defaults: { language: en, region: { country: RU }, scope: international }
+  reliability_tier: 2
+- id: meduza-en
+  type: rss
+  name: "Meduza English"
+  url: "https://meduza.io/rss/en/all"
+  defaults: { language: en, region: { country: RU }, scope: national }
+  reliability_tier: 2
+- id: meduza-ru
+  type: rss
+  name: "Meduza"
+  url: "https://meduza.io/rss/all"
+  defaults: { language: ru, region: { country: RU }, scope: national }
+  reliability_tier: 2
+- id: ria-ru
+  type: rss
+  name: "RIA Novosti"
+  url: "https://ria.ru/export/rss2/archive/index.xml"
+  defaults: { language: ru, region: { country: RU }, scope: national }
+  reliability_tier: 2
+- id: kommersant
+  type: rss
+  name: "Kommersant"
+  url: "https://www.kommersant.ru/RSS/news.xml"
+  defaults: { language: ru, region: { country: RU }, scope: national }
+  reliability_tier: 1
+- id: moscow-times
+  type: rss
+  name: "The Moscow Times"
+  url: "https://www.themoscowtimes.com/rss/news"
+  defaults: { language: en, region: { country: RU }, scope: national }
+  reliability_tier: 2
+- id: lenta-ru
+  type: rss
+  name: "Lenta.ru"
+  url: "https://lenta.ru/rss"
+  defaults: { language: ru, region: { country: RU }, scope: national }
+  reliability_tier: 3
+- id: err-news
+  type: rss
+  name: "ERR News"
+  url: "https://news.err.ee/rss"
+  defaults: { language: en, region: { country: EE }, scope: national }
+  reliability_tier: 1
+- id: lsm-en
+  type: rss
+  name: "LSM English"
+  url: "https://eng.lsm.lv/rss/"
+  defaults: { language: en, region: { country: LV }, scope: national }
+  reliability_tier: 1

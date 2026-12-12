@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO source_state (source_id, interval_ms, next_poll_at)\n             VALUES ($1, $2, now() + make_interval(secs => random() * $3))\n             ON CONFLICT (source_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6f65a97da2accc70bc614d11429ce374f1681b6f272c3d60f6e8323b60fec25f"
+}

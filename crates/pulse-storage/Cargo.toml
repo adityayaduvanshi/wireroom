@@ -13,8 +13,16 @@ pulse-core.workspace = true
 pulse-telemetry.workspace = true
 async-trait.workspace = true
 sqlx.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
 thiserror.workspace = true
+time.workspace = true
 tracing.workspace = true
+ulid.workspace = true
+url.workspace = true
+uuid.workspace = true
 
 [dev-dependencies]
 pulse-testkit.workspace = true

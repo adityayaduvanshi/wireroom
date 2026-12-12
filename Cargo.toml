@@ -16,6 +16,11 @@ pulse-config = { path = "crates/pulse-config" }
 pulse-telemetry = { path = "crates/pulse-telemetry" }
 pulse-storage = { path = "crates/pulse-storage" }
 pulse-testkit = { path = "crates/pulse-testkit" }
+pulse-bus = { path = "crates/pulse-bus" }
+pulse-sources = { path = "crates/pulse-sources" }
+pulse-enrich = { path = "crates/pulse-enrich" }
+pulse-ingest = { path = "services/pulse-ingest" }
+pulse-enricher = { path = "services/pulse-enricher" }
 
 # async / http
 tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "signal", "net", "time", "sync", "io-util"] }
@@ -32,7 +37,7 @@ serde-saphyr = { version = "3.0.0", default-features = false, features = ["deser
 figment = { version = "0.10.19", features = ["env"] }
 
 # domain
-ulid = { version = "3.0.0", features = ["serde"] }
+ulid = { version = "3.0.0", features = ["serde", "uuid"] }
 time = { version = "0.3.55", features = ["serde", "serde-well-known", "macros", "formatting", "parsing"] }
 url = { version = "2.5.9", features = ["serde"] }
 
@@ -46,8 +51,35 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json", "fm
 metrics = "0.25.1"
 metrics-exporter-prometheus = { version = "0.19.0", default-features = false }
 
+# messaging / cache
+async-nats = { version = "0.53.0", default-features = false, features = ["jetstream", "ring", "nuid", "server_2_10", "server_2_11", "server_2_12", "server_2_14"] }
+fred = { version = "10.1.0", default-features = false, features = ["i-keys", "i-scripts"] }
+futures = "0.3.34"
+bytes = "1.12.2"
+
+# fetching / parsing
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "http2", "stream", "charset", "gzip", "brotli", "deflate", "zstd"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+feed-rs = "3.1.0"
+texting_robots = "0.2.2"
+governor = "0.10.4"
+html-escape = "0.3.1"
+sha2 = "0.11.3"
+hex = "0.4.3"
+rand = "0.10.5"
+notify-debouncer-full = "0.8.0"
+lingua = { version = "1.8.0", default-features = false, features = [
+    "arabic", "bengali", "bokmal", "chinese", "czech", "danish", "dutch", "english", "finnish",
+    "french", "german", "greek", "hebrew", "hindi", "hungarian", "indonesian", "italian",
+    "japanese", "korean", "malay", "marathi", "persian", "polish", "portuguese", "romanian",
+    "russian", "spanish", "swahili", "swedish", "tagalog", "tamil", "thai", "turkish",
+    "ukrainian", "urdu", "vietnamese",
+] }
+whatlang = "0.18.0"
+uuid = { version = "1.29.3", features = ["v4"] }
+
 # storage
-sqlx = { version = "0.9.1", default-features = false, features = ["macros", "migrate", "json", "postgres", "runtime-tokio", "tls-rustls-ring-webpki", "time"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["macros", "migrate", "json", "postgres", "runtime-tokio", "tls-rustls-ring-webpki", "time", "uuid"] }
 
 # cli
 clap = { version = "4.6.10", features = ["derive", "env"] }
@@ -57,6 +89,7 @@ insta = { version = "1.49.0", features = ["json"] }
 proptest = "1.12.0"
 tempfile = "3.27.0"
 http-body-util = "0.1.5"
+wiremock = "0.6.5"
 testcontainers = "0.29.1"
 
 [workspace.lints.rust]

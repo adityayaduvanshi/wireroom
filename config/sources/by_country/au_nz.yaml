@@ -1,0 +1,44 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: abc-au
+  type: rss
+  name: "ABC News Australia"
+  url: "https://www.abc.net.au/news/feed/51120/rss.xml"
+  defaults: { language: en, region: { country: AU }, scope: national }
+  reliability_tier: 1
+- id: smh
+  type: rss
+  name: "The Sydney Morning Herald"
+  url: "https://www.smh.com.au/rss/feed.xml"
+  defaults: { language: en, region: { country: AU }, scope: national }
+  reliability_tier: 2
+- id: the-age
+  type: rss
+  name: "The Age"
+  url: "https://www.theage.com.au/rss/feed.xml"
+  defaults: { language: en, region: { country: AU }, scope: national }
+  reliability_tier: 2
+- id: guardian-australia
+  type: rss
+  name: "The Guardian - Australia"
+  url: "https://www.theguardian.com/australia-news/rss"
+  defaults: { language: en, region: { country: AU }, scope: national }
+  reliability_tier: 1
+- id: sbs-news
+  type: rss
+  name: "SBS News"
+  url: "https://www.sbs.com.au/news/feed"
+  defaults: { language: en, region: { country: AU }, scope: national }
+  reliability_tier: 1
+- id: rnz-national
+  type: rss
+  name: "RNZ National"
+  url: "https://www.rnz.co.nz/rss/national.xml"
+  defaults: { language: en, region: { country: NZ }, scope: national }
+  reliability_tier: 1
+- id: nz-herald
+  type: rss
+  name: "NZ Herald"
+  url: "https://www.nzherald.co.nz/arc/outboundfeeds/rss/curated/78/?outputType=xml"
+  defaults: { language: en, region: { country: NZ }, scope: national }
+  reliability_tier: 2

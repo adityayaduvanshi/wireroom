@@ -1,0 +1,122 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: spiegel
+  type: rss
+  name: "Der Spiegel"
+  url: "https://www.spiegel.de/schlagzeilen/index.rss"
+  defaults: { language: de, region: { country: DE }, scope: national }
+  reliability_tier: 1
+- id: faz
+  type: rss
+  name: "Frankfurter Allgemeine"
+  url: "https://www.faz.net/rss/aktuell/"
+  defaults: { language: de, region: { country: DE }, scope: national }
+  reliability_tier: 1
+- id: sueddeutsche
+  type: rss
+  name: "Sueddeutsche Zeitung"
+  url: "https://rss.sueddeutsche.de/rss/Topthemen"
+  defaults: { language: de, region: { country: DE }, scope: national }
+  reliability_tier: 1
+- id: tagesschau
+  type: rss
+  name: "tagesschau"
+  url: "https://www.tagesschau.de/xml/rss2/"
+  defaults: { language: de, region: { country: DE }, scope: national }
+  reliability_tier: 1
+- id: welt
+  type: rss
+  name: "Die Welt"
+  url: "https://www.welt.de/feeds/latest.rss"
+  defaults: { language: de, region: { country: DE }, scope: national }
+  reliability_tier: 2
+- id: ntv-de
+  type: rss
+  name: "n-tv"
+  url: "https://www.n-tv.de/rss"
+  defaults: { language: de, region: { country: DE }, scope: national }
+  reliability_tier: 2
+- id: derstandard
+  type: rss
+  name: "Der Standard"
+  url: "https://www.derstandard.at/rss"
+  defaults: { language: de, region: { country: AT }, scope: national }
+  reliability_tier: 1
+- id: orf
+  type: rss
+  name: "ORF News"
+  url: "https://rss.orf.at/news.xml"
+  defaults: { language: de, region: { country: AT }, scope: national }
+  reliability_tier: 1
+- id: diepresse
+  type: rss
+  name: "Die Presse"
+  url: "https://www.diepresse.com/rss/"
+  defaults: { language: de, region: { country: AT }, scope: national }
+  reliability_tier: 2
+- id: nzz
+  type: rss
+  name: "Neue Zuercher Zeitung"
+  url: "https://www.nzz.ch/recent.rss"
+  defaults: { language: de, region: { country: CH }, scope: national }
+  reliability_tier: 1
+- id: srf
+  type: rss
+  name: "SRF News"
+  url: "https://www.srf.ch/news/bnf/rss/1646"
+  defaults: { language: de, region: { country: CH }, scope: national }
+  reliability_tier: 1
+- id: le-monde
+  type: rss
+  name: "Le Monde"
+  url: "https://www.lemonde.fr/rss/une.xml"
+  defaults: { language: fr, region: { country: FR }, scope: national }
+  reliability_tier: 1
+- id: le-figaro
+  type: rss
+  name: "Le Figaro"
+  url: "https://www.lefigaro.fr/rss/figaro_actualites.xml"
+  defaults: { language: fr, region: { country: FR }, scope: national }
+  reliability_tier: 1
+- id: liberation
+  type: rss
+  name: "Liberation"
+  url: "https://www.liberation.fr/arc/outboundfeeds/rss/?outputType=xml"
+  defaults: { language: fr, region: { country: FR }, scope: national }
+  reliability_tier: 2
+- id: franceinfo
+  type: rss
+  name: "franceinfo"
+  url: "https://www.francetvinfo.fr/titres.rss"
+  defaults: { language: fr, region: { country: FR }, scope: national }
+  reliability_tier: 1
+- id: 20minutes-fr
+  type: rss
+  name: "20 Minutes"
+  url: "https://www.20minutes.fr/feeds/rss-une.xml"
+  defaults: { language: fr, region: { country: FR }, scope: national }
+  reliability_tier: 3
+- id: nos
+  type: rss
+  name: "NOS Nieuws"
+  url: "https://feeds.nos.nl/nosnieuwsalgemeen"
+  defaults: { language: nl, region: { country: NL }, scope: national }
+  reliability_tier: 1
+- id: nu-nl
+  type: rss
+  name: "NU.nl"
+  url: "https://www.nu.nl/rss/Algemeen"
+  defaults: { language: nl, region: { country: NL }, scope: national }
+  reliability_tier: 2
+- id: volkskrant
+  type: rss
+  name: "de Volkskrant"
+  url: "https://www.volkskrant.nl/voorpagina/rss.xml"
+  defaults: { language: nl, region: { country: NL }, scope: national }
+  reliability_tier: 1
+- id: nrc
+  type: rss
+  name: "NRC"
+  url: "https://www.nrc.nl/rss/"
+  defaults: { language: nl, region: { country: NL }, scope: national }
+  reliability_tier: 1

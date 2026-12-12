@@ -7,12 +7,31 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "pulse-ingest"
+path = "src/main.rs"
+
 [dependencies]
+pulse-bus.workspace = true
+pulse-config.workspace = true
+pulse-core.workspace = true
+pulse-sources.workspace = true
 pulse-storage.workspace = true
 pulse-telemetry.workspace = true
 anyhow.workspace = true
+metrics.workspace = true
+serde_json.workspace = true
+time.workspace = true
+notify-debouncer-full.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
 tokio.workspace = true
+tokio-util.workspace = true
 tracing.workspace = true
+ulid.workspace = true
 
 [lints]
 workspace = true

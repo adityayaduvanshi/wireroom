@@ -1,0 +1,62 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: the-hindu
+  type: rss
+  name: "The Hindu - National"
+  url: "https://www.thehindu.com/news/national/feeder/default.rss"
+  defaults: { language: en, region: { country: IN }, scope: national }
+  reliability_tier: 1
+- id: the-hindu-intl
+  type: rss
+  name: "The Hindu - International"
+  url: "https://www.thehindu.com/news/international/feeder/default.rss"
+  defaults: { language: en, region: { country: IN }, scope: international }
+  reliability_tier: 1
+- id: times-of-india
+  type: rss
+  name: "Times of India"
+  url: "https://timesofindia.indiatimes.com/rssfeedstopstories.cms"
+  defaults: { language: en, region: { country: IN }, scope: national }
+  reliability_tier: 2
+- id: ndtv
+  type: rss
+  name: "NDTV Top Stories"
+  url: "https://feeds.feedburner.com/ndtvnews-top-stories"
+  defaults: { language: en, region: { country: IN }, scope: national }
+  reliability_tier: 2
+- id: indian-express
+  type: rss
+  name: "The Indian Express"
+  url: "https://indianexpress.com/feed/"
+  defaults: { language: en, region: { country: IN }, scope: national }
+  reliability_tier: 2
+- id: hindustan-times
+  type: rss
+  name: "Hindustan Times - India"
+  url: "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml"
+  defaults: { language: en, region: { country: IN }, scope: national }
+  reliability_tier: 2
+- id: livemint
+  type: rss
+  name: "Mint"
+  url: "https://www.livemint.com/rss/news"
+  defaults: { language: en, category: economy-business, region: { country: IN }, scope: national }
+  reliability_tier: 2
+- id: india-today
+  type: rss
+  name: "India Today"
+  url: "https://www.indiatoday.in/rss/home"
+  defaults: { language: en, region: { country: IN }, scope: national }
+  reliability_tier: 2
+- id: amar-ujala
+  type: rss
+  name: "Amar Ujala"
+  url: "https://www.amarujala.com/rss/breaking-news.xml"
+  defaults: { language: hi, region: { country: IN }, scope: national }
+  reliability_tier: 3
+- id: aaj-tak
+  type: rss
+  name: "Aaj Tak"
+  url: "https://www.aajtak.in/rssfeeds/?id=home"
+  defaults: { language: hi, region: { country: IN }, scope: national }
+  reliability_tier: 3

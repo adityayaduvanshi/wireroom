@@ -1,0 +1,80 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: el-pais
+  type: rss
+  name: "El Pais"
+  url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"
+  defaults: { language: es, region: { country: ES }, scope: national }
+  reliability_tier: 1
+- id: el-mundo
+  type: rss
+  name: "El Mundo"
+  url: "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml"
+  defaults: { language: es, region: { country: ES }, scope: national }
+  reliability_tier: 1
+- id: abc-es
+  type: rss
+  name: "ABC Espana"
+  url: "https://www.abc.es/rss/2.0/portada/"
+  defaults: { language: es, region: { country: ES }, scope: national }
+  reliability_tier: 2
+- id: la-vanguardia
+  type: rss
+  name: "La Vanguardia"
+  url: "https://www.lavanguardia.com/rss/home.xml"
+  defaults: { language: es, region: { country: ES }, scope: national }
+  reliability_tier: 1
+- id: 20minutos-es
+  type: rss
+  name: "20minutos"
+  url: "https://www.20minutos.es/rss/"
+  defaults: { language: es, region: { country: ES }, scope: national }
+  reliability_tier: 3
+- id: eldiario-es
+  type: rss
+  name: "elDiario.es"
+  url: "https://www.eldiario.es/rss/"
+  defaults: { language: es, region: { country: ES }, scope: national }
+  reliability_tier: 2
+- id: publico-pt
+  type: rss
+  name: "Publico"
+  url: "https://feeds.feedburner.com/PublicoRSS"
+  defaults: { language: pt, region: { country: PT }, scope: national }
+  reliability_tier: 1
+- id: observador
+  type: rss
+  name: "Observador"
+  url: "https://observador.pt/feed/"
+  defaults: { language: pt, region: { country: PT }, scope: national }
+  reliability_tier: 2
+- id: rtp
+  type: rss
+  name: "RTP Noticias"
+  url: "https://www.rtp.pt/noticias/rss"
+  defaults: { language: pt, region: { country: PT }, scope: national }
+  reliability_tier: 1
+- id: ansa
+  type: rss
+  name: "ANSA"
+  url: "https://www.ansa.it/sito/ansait_rss.xml"
+  defaults: { language: it, region: { country: IT }, scope: national }
+  reliability_tier: 1
+- id: corriere
+  type: rss
+  name: "Corriere della Sera"
+  url: "https://xml2.corriereobjects.it/rss/homepage.xml"
+  defaults: { language: it, region: { country: IT }, scope: national }
+  reliability_tier: 1
+- id: skytg24
+  type: rss
+  name: "Sky TG24"
+  url: "https://tg24.sky.it/rss/tg24.xml"
+  defaults: { language: it, region: { country: IT }, scope: national }
+  reliability_tier: 2
+- id: greek-reporter
+  type: rss
+  name: "Greek Reporter"
+  url: "https://greekreporter.com/feed/"
+  defaults: { language: en, region: { country: GR }, scope: national }
+  reliability_tier: 3

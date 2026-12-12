@@ -1,0 +1,38 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: espn
+  type: rss
+  name: "ESPN"
+  url: "https://www.espn.com/espn/rss/news"
+  defaults: { language: en, category: sport, region: { country: US }, scope: international }
+  reliability_tier: 2
+- id: sky-sports
+  type: rss
+  name: "Sky Sports"
+  url: "https://www.skysports.com/rss/12040"
+  defaults: { language: en, category: sport, region: { country: GB }, scope: international }
+  reliability_tier: 2
+- id: marca
+  type: rss
+  name: "Marca"
+  url: "https://e00-marca.uecdn.es/rss/portada.xml"
+  defaults: { language: es, category: sport, region: { country: ES }, scope: national }
+  reliability_tier: 2
+- id: gazzetta
+  type: rss
+  name: "La Gazzetta dello Sport"
+  url: "https://www.gazzetta.it/rss/home.xml"
+  defaults: { language: it, category: sport, region: { country: IT }, scope: national }
+  reliability_tier: 2
+- id: kicker
+  type: rss
+  name: "kicker"
+  url: "https://newsfeed.kicker.de/news/aktuell"
+  defaults: { language: de, category: sport, region: { country: DE }, scope: national }
+  reliability_tier: 2
+- id: espncricinfo
+  type: rss
+  name: "ESPNcricinfo"
+  url: "https://www.espncricinfo.com/rss/content/story/feeds/0.xml"
+  defaults: { language: en, category: sport, region: { country: IN }, scope: international }
+  reliability_tier: 2

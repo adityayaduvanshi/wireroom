@@ -1,0 +1,62 @@
+# Source definitions. Add a feed by appending an entry; no code change or restart needed.
+
+- id: jerusalem-post
+  type: rss
+  name: "The Jerusalem Post"
+  url: "https://www.jpost.com/rss/rssfeedsheadlines.aspx"
+  defaults: { language: en, region: { country: IL }, scope: national }
+  reliability_tier: 2
+- id: ynet-he
+  type: rss
+  name: "Ynet"
+  url: "https://www.ynet.co.il/Integration/StoryRss2.xml"
+  defaults: { language: he, region: { country: IL }, scope: national }
+  reliability_tier: 2
+- id: gulf-news
+  type: rss
+  name: "Gulf News"
+  url: "https://gulfnews.com/feed"
+  defaults: { language: en, region: { country: AE }, scope: national }
+  reliability_tier: 2
+- id: the-national-ae
+  type: rss
+  name: "The National"
+  url: "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml"
+  defaults: { language: en, region: { country: AE }, scope: international }
+  reliability_tier: 2
+- id: asharq-al-awsat
+  type: rss
+  name: "Asharq Al-Awsat"
+  url: "https://aawsat.com/feed"
+  defaults: { language: ar, region: { country: SA }, scope: international }
+  reliability_tier: 2
+- id: tehran-times
+  type: rss
+  name: "Tehran Times"
+  url: "https://www.tehrantimes.com/rss"
+  defaults: { language: en, region: { country: IR }, scope: national }
+  reliability_tier: 3
+- id: daily-sabah
+  type: rss
+  name: "Daily Sabah"
+  url: "https://www.dailysabah.com/rssFeed/turkey"
+  defaults: { language: en, region: { country: TR }, scope: national }
+  reliability_tier: 3
+- id: anadolu-en
+  type: rss
+  name: "Anadolu Agency"
+  url: "https://www.aa.com.tr/en/rss/default?cat=guncel"
+  defaults: { language: en, region: { country: TR }, scope: international }
+  reliability_tier: 1
+- id: anadolu-tr
+  type: rss
+  name: "Anadolu Ajansi"
+  url: "https://www.aa.com.tr/tr/rss/default?cat=guncel"
+  defaults: { language: tr, region: { country: TR }, scope: national }
+  reliability_tier: 1
+- id: egypt-independent
+  type: rss
+  name: "Egypt Independent"
+  url: "https://egyptindependent.com/feed/"
+  defaults: { language: en, region: { country: EG }, scope: national }
+  reliability_tier: 2
