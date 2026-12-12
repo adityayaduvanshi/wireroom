@@ -1,0 +1,73 @@
+# Architecture
+
+Pulse is API-first: a set of stateless Rust services around a message bus, with PostgreSQL as the
+source of truth and Meilisearch for filtering and search. The dashboard is just one API client.
+
+## Data flow
+
+```mermaid
+flowchart LR
+    S[Sources<br/>RSS, GDELT, quotes, events] -->|poll / stream| I[pulse-ingest]
+    I -->|RawItem| R[(NATS stream RAW)]
+    R --> E[pulse-enricher<br/>N replicas]
+    E -->|upsert + outbox| P[(PostgreSQL<br/>TimescaleDB + PostGIS)]
+    P -->|outbox relay| M[(Meilisearch)]
+    P -->|outbox relay| T[(NATS stream ITEMS)]
+    T --> G[pulse-gateway<br/>N replicas]
+    M --> G
+    P --> G
+    G -->|REST / WS / SSE / MCP| C[Clients and dashboard]
+    W[pulse-intel-worker] --> P
+    W -->|briefs, signals| T
+    RD[(Redis)] --- G
+    RD --- I
+```
+
+## Crates
+
+| Crate | Role | Depends on |
+|---|---|---|
+| `pulse-core` | Domain types, no I/O | — |
+| `pulse-config` | Config + taxonomy loading/validation | core |
+| `pulse-telemetry` | Logs, metrics, ops endpoints, readiness, service bootstrap | config |
+| `pulse-storage` | Postgres pool, migrations, repositories | core, config, telemetry |
+| `pulse-testkit` | Test containers | — |
+
+Services (`services/*`) depend on crates, never on each other. Later crates (`pulse-bus`,
+`pulse-sources`, `pulse-enrich`, `pulse-filter`, `pulse-search`, `pulse-geo`, `pulse-intel`,
+`pulse-mcp`) are added in the milestone that needs them (see `PLAN.md`).
+
+## Service anatomy
+
+Every long-running binary follows the same lifecycle (`pulse_telemetry::ServiceContext`):
+
+```mermaid
+sequenceDiagram
+    participant P as Process
+    participant C as ServiceContext
+    P->>C: bootstrap(name, version)
+    C->>C: load config (default.yaml → <env>.yaml → PULSE__* env)
+    C->>C: validate, init JSON logging, install Prometheus recorder
+    C->>C: wire SIGINT/SIGTERM → cancellation token
+    P->>P: build lazy DB pool, register readiness checks
+    P->>P: serve ops listener (/healthz, /readyz, /metrics)
+    P->>P: run workload until cancelled
+    P->>P: set readiness = draining, finish in-flight work, close pools
+```
+
+## Storage
+
+- Migrations live in `migrations/` as reversible `up`/`down` pairs, are embedded in the binaries
+  (`sqlx::migrate!`) and applied by `pulse-admin migrate run` (the compose `migrate` job) or, in
+  development, by `pulse-enricher` on startup.
+- Queries use `sqlx::query!` (checked at compile time against the schema). Offline data for builds
+  without a database is committed in `.sqlx/`. Regenerate it with `cargo sqlx prepare --workspace`
+  after changing a query.
+- Taxonomy tables mirror `config/taxonomy/*.yaml`; `pulse-admin taxonomy sync` upserts every entry
+  and deletes removed ones in a single transaction.
+
+## Configuration
+
+`config/default.yaml` → `config/<PULSE_ENV>.yaml` → environment variables `PULSE__SECTION__KEY`.
+Unknown keys are rejected; values are validated at startup with readable errors. Secrets are only
+read from environment variables and are redacted in debug output and `pulse-admin config check`.

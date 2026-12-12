@@ -294,7 +294,7 @@ def write_regions(out: Path, continents, subregions):
                      f"\n    continent: {s['continent']}")
         if s["parent"]:
             lines.append(f"    parent: {s['parent']}")
-    (out / "regions_m49.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "regions_m49.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_countries(out: Path, countries):
@@ -317,7 +317,7 @@ def write_countries(out: Path, countries):
             lines.append(f"    population: {c['population']}")
         if c["geoname_id"]:
             lines.append(f"    geoname_id: {c['geoname_id']}")
-    (out / "countries.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "countries.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_languages(out: Path, languages):
@@ -326,7 +326,7 @@ def write_languages(out: Path, languages):
         lines.append(f"  - code: {l['code']}\n    name: {q(l['name'])}")
         if l["iso639_3"]:
             lines.append(f"    iso639_3: {l['iso639_3']}")
-    (out / "languages.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "languages.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_categories(out: Path, categories, released):
@@ -341,7 +341,7 @@ def write_categories(out: Path, categories, released):
             lines.append(f"    aliases: [{', '.join(c['aliases'])}]")
         if c["definition"]:
             lines.append(f"    definition: {q(c['definition'])}")
-    (out / "iptc_media_topics.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "iptc_media_topics.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> int:
