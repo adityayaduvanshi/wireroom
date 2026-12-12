@@ -116,3 +116,41 @@ impl TestRedis {
         &self.url
     }
 }
+
+/// Meilisearch image; keep in sync with `docker-compose.yml`.
+pub const MEILI_IMAGE: (&str, &str) = ("getmeili/meilisearch", "v1.60");
+
+/// Master key used by [`TestMeili`].
+pub const MEILI_TEST_KEY: &str = "wireroom-test-master-key";
+
+/// A running Meilisearch server.
+pub struct TestMeili {
+    _container: ContainerAsync<GenericImage>,
+    url: String,
+}
+
+impl TestMeili {
+    /// Starts a fresh server with [`MEILI_TEST_KEY`].
+    pub async fn start() -> Result<Self, TestkitError> {
+        let (name, tag) = MEILI_IMAGE;
+        let container = GenericImage::new(name, tag)
+            .with_exposed_port(7700.tcp())
+            .with_wait_for(WaitFor::message_on_either_std("Server listening on"))
+            .with_env_var("MEILI_MASTER_KEY", MEILI_TEST_KEY)
+            .with_env_var("MEILI_NO_ANALYTICS", "true")
+            .with_env_var("MEILI_ENV", "development")
+            .start()
+            .await?;
+        let host = container.get_host().await?;
+        let port = container.get_host_port_ipv4(7700).await?;
+        Ok(Self {
+            _container: container,
+            url: format!("http://{host}:{port}"),
+        })
+    }
+
+    /// Base URL.
+    pub fn url(&self) -> &str {
+        &self.url
+    }
+}

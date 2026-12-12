@@ -1,0 +1,395 @@
+//! HTTP API end to end: real router, Postgres and Meilisearch.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test helpers outside #[test] fns
+
+use std::collections::BTreeSet;
+use std::path::Path;
+use std::sync::Arc;
+use std::time::Duration;
+
+use axum::Router;
+use axum::body::Body;
+use axum::http::{Request, StatusCode, header};
+use http_body_util::BodyExt;
+use serde_json::{Value, json};
+use time::macros::datetime;
+use tower::ServiceExt;
+use ulid::Ulid;
+use url::Url;
+use wireroom_config::{ConfigLoader, HumanDuration, MeilisearchConfig, Secret, load_taxonomy};
+use wireroom_core::{
+    CategoryId, ClassificationMeta, Entities, GeoPoint, GeoPrecision, Importance, Item, ItemType,
+    LanguageCode, ReliabilityTier, SourceId, SourceRef, Taxonomy,
+};
+use wireroom_gateway::{ApiDeps, LimiterBackend, build_router};
+use wireroom_search::{MeiliSearch, SearchIndex};
+use wireroom_storage::items::{OutboxMessage, upsert_item};
+use wireroom_telemetry::Readiness;
+use wireroom_testkit::{MEILI_TEST_KEY, TestMeili, TestPostgres};
+
+fn item(tax: &Taxonomy, n: u32, country: &str, title: &str, lang: &str) -> Item {
+    let published_at = datetime!(2026-12-10 00:00 UTC) + time::Duration::minutes(i64::from(n));
+    Item {
+        id: Ulid::generate(),
+        item_type: ItemType::News,
+        title: title.to_owned(),
+        summary: Some(format!("Summary {n}")),
+        url: Some(Url::parse(&format!("https://news.example/{n}")).unwrap()),
+        image_url: None,
+        source: SourceRef {
+            id: SourceId::parse("test-source").unwrap(),
+            name: "Test".into(),
+            domain: None,
+            country: None,
+            reliability_tier: ReliabilityTier::new(2).unwrap(),
+        },
+        published_at,
+        ingested_at: published_at,
+        updated_at: published_at,
+        language: LanguageCode::parse(lang).unwrap(),
+        translations: vec![],
+        category: Some(
+            CategoryId::parse(if n.is_multiple_of(2) {
+                "politics"
+            } else {
+                "sport"
+            })
+            .unwrap(),
+        ),
+        subcategory: None,
+        tags: vec![],
+        region: tax.region_for_country(country).unwrap(),
+        scope: None,
+        geo: tax.country(country).and_then(|c| c.centroid),
+        geo_precision: tax
+            .country(country)
+            .and_then(|c| c.centroid)
+            .map(|_| GeoPrecision::Country),
+        event: None,
+        entities: Entities::default(),
+        sentiment: None,
+        importance: Importance::new(f32::from(u8::try_from(n % 10).unwrap()) / 10.0).unwrap(),
+        cluster_id: None,
+        market: None,
+        classification: ClassificationMeta::default(),
+        extra: serde_json::Value::Null,
+    }
+}
+
+async fn send(app: &Router, request: Request<Body>) -> (StatusCode, axum::http::HeaderMap, Value) {
+    let response = app.clone().oneshot(request).await.unwrap();
+    let status = response.status();
+    let headers = response.headers().clone();
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    let json = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    (status, headers, json)
+}
+
+async fn get(app: &Router, uri: &str) -> (StatusCode, axum::http::HeaderMap, Value) {
+    send(app, Request::get(uri).body(Body::empty()).unwrap()).await
+}
+
+struct Env {
+    _pg: TestPostgres,
+    _meili: TestMeili,
+    app: Router,
+    items: Vec<Item>,
+    deps: Box<dyn Fn(u32) -> Router>,
+}
+
+async fn setup() -> Env {
+    let (pg, meili) = tokio::join!(TestPostgres::start(), TestMeili::start());
+    let (pg, meili) = (pg.unwrap(), meili.unwrap());
+    let tax = Arc::new(
+        load_taxonomy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config/taxonomy"))
+            .unwrap(),
+    );
+    let mut config = ConfigLoader::new(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config"),
+        "development",
+    )
+    .load()
+    .unwrap();
+    config.database.url = Secret::new(pg.url().parse().unwrap());
+    let pool = wireroom_storage::connect_lazy(&config.database).unwrap();
+    wireroom_storage::migrate(&pool).await.unwrap();
+
+    let mut items = Vec::new();
+    for n in 0..30 {
+        let (country, lang, title) = match n % 3 {
+            0 => ("GB", "en", format!("Storm warning for the coast {n}")),
+            1 => ("FR", "fr", format!("Tempete sur la cote {n}")),
+            _ => ("IN", "en", format!("Election results announced {n}")),
+        };
+        items.push(item(&tax, n, country, &title, lang));
+    }
+    for i in &items {
+        upsert_item(
+            &pool,
+            i.clone(),
+            &[format!("t:{}", i.id)],
+            &OutboxMessage {
+                subject: "items.t".into(),
+            },
+        )
+        .await
+        .unwrap();
+    }
+    let search = MeiliSearch::new(&MeilisearchConfig {
+        url: meili.url().parse().unwrap(),
+        api_key: Some(Secret::new(MEILI_TEST_KEY.into())),
+        index: "items".into(),
+    })
+    .unwrap();
+    search.ensure_ready().await.unwrap();
+    search.upsert(&items).await.unwrap();
+    let search: Arc<dyn SearchIndex> = Arc::new(search);
+
+    let make = {
+        let gateway = config.gateway.clone();
+        move |rpm: u32| {
+            let mut gateway = gateway.clone();
+            gateway.rate_limit.requests_per_minute = rpm;
+            build_router(ApiDeps {
+                pool: pool.clone(),
+                search: Arc::clone(&search),
+                taxonomy: Arc::clone(&tax),
+                gateway,
+                bus: None,
+                readiness: Readiness::new(Duration::from_secs(2)),
+                enricher_consumer: "enricher".into(),
+                stream_names: vec!["RAW".into(), "ITEMS".into(), "DLQ".into()],
+                limiter: LimiterBackend::Memory,
+            })
+            .unwrap()
+        }
+    };
+    let app = make(10_000);
+    Env {
+        _pg: pg,
+        _meili: meili,
+        app,
+        items,
+        deps: Box::new(make),
+    }
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // one scenario per endpoint
+async fn rest_api_end_to_end() {
+    let env = setup().await;
+    let app = &env.app;
+    let gb: BTreeSet<String> = env
+        .items
+        .iter()
+        .filter(|i| {
+            i.region
+                .country
+                .as_ref()
+                .is_some_and(|c| c.as_str() == "GB")
+        })
+        .map(|i| i.id.to_string())
+        .collect();
+
+    // Pagination over a filter: pages are disjoint, ordered newest first, and complete.
+    let mut seen = BTreeSet::new();
+    let mut uri = "/v1/items?country=gb&limit=4".to_owned();
+    let mut last_published: Option<String> = None;
+    for _ in 0..10 {
+        let (status, headers, body) = get(app, &uri).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert!(headers.contains_key("ratelimit-remaining"));
+        assert_eq!(body["meta"]["engine"], "postgres");
+        for it in body["data"].as_array().unwrap() {
+            assert!(
+                seen.insert(it["id"].as_str().unwrap().to_owned()),
+                "duplicate across pages"
+            );
+            let p = it["published_at"].as_str().unwrap().to_owned();
+            if let Some(prev) = &last_published {
+                assert!(&p <= prev, "not newest first");
+            }
+            last_published = Some(p);
+        }
+        match body["meta"]["next_cursor"].as_str() {
+            Some(c) => uri = format!("/v1/items?country=gb&limit=4&cursor={c}"),
+            None => break,
+        }
+    }
+    assert_eq!(seen, gb);
+
+    // A cursor is bound to its filter and signed.
+    let (_, _, first) = get(app, "/v1/items?country=GB&limit=2").await;
+    let cursor = first["meta"]["next_cursor"].as_str().unwrap();
+    let (status, _, body) = get(
+        app,
+        &format!("/v1/items?country=FR&limit=2&cursor={cursor}"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    let (status, _, _) = get(
+        app,
+        &format!(
+            "/v1/items?country=GB&limit=2&cursor={}x",
+            &cursor[..cursor.len() - 1]
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    // Sort by importance.
+    let (_, _, body) = get(app, "/v1/items?sort=-importance&limit=5").await;
+    let imps: Vec<f64> = body["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["importance"].as_f64().unwrap())
+        .collect();
+    assert!(imps.windows(2).all(|w| w[0] >= w[1]), "{imps:?}");
+
+    // Invalid filters are problem+json with field errors and a request id.
+    let (status, headers, body) = get(app, "/v1/items?country=XX&colour=red&limit=500").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(headers[header::CONTENT_TYPE], "application/problem+json");
+    assert!(body["type"].as_str().unwrap().ends_with("/invalid-filter"));
+    let fields: Vec<&str> = body["errors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["field"].as_str().unwrap())
+        .collect();
+    assert!(fields.contains(&"colour"), "{body}");
+    assert_eq!(
+        body["request_id"],
+        headers["x-request-id"].to_str().unwrap()
+    );
+    let (status, _, body) = get(app, "/v1/items?limit=500").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+
+    // Full-text search uses the search engine; POST body gives the same result as GET.
+    let (status, _, body) = get(app, "/v1/items?q=storm&limit=50").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["meta"]["engine"], "search");
+    let hits: BTreeSet<String> = body["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["id"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(hits, gb, "every GB item mentions storm");
+    let post = Request::post("/v1/items/search")
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(
+            json!({ "filter": { "q": "storm" }, "limit": 50 }).to_string(),
+        ))
+        .unwrap();
+    let (status, _, body) = send(app, post).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let post_hits: BTreeSet<String> = body["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["id"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(post_hits, hits);
+    let bad = Request::post("/v1/items/search")
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(r#"{"filter":{"colour":"red"}}"#))
+        .unwrap();
+    assert_eq!(send(app, bad).await.0, StatusCode::BAD_REQUEST);
+
+    // One item, with ETag / 304, and 404.
+    let id = env.items[0].id.to_string();
+    let (status, headers, body) = get(app, &format!("/v1/items/{id}")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["id"], id);
+    let etag = headers[header::ETAG].to_str().unwrap().to_owned();
+    let conditional = Request::get(format!("/v1/items/{id}"))
+        .header(header::IF_NONE_MATCH, &etag)
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(send(app, conditional).await.0, StatusCode::NOT_MODIFIED);
+    let (status, _, _) = get(app, &format!("/v1/items/{}", Ulid::generate())).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    // Facets.
+    let (status, _, body) = get(app, "/v1/facets?fields=country,lang&category=politics").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let countries: u64 = body["facets"]["country"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v["count"].as_u64().unwrap())
+        .sum();
+    assert_eq!(countries, 15);
+    let (status, _, _) = get(app, "/v1/facets?fields=colour").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    // Taxonomy with caching headers.
+    let (status, headers, body) = get(app, "/v1/taxonomy/categories").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body["categories"].as_array().unwrap().len() > 100);
+    let etag = headers[header::ETAG].to_str().unwrap().to_owned();
+    let conditional = Request::get("/v1/taxonomy/categories")
+        .header(header::IF_NONE_MATCH, &etag)
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(send(app, conditional).await.0, StatusCode::NOT_MODIFIED);
+    for path in [
+        "/v1/taxonomy/regions",
+        "/v1/taxonomy/blocs",
+        "/v1/languages",
+        "/v1/sources",
+        "/v1/system/status",
+    ] {
+        let (status, _, body) = get(app, path).await;
+        assert_eq!(status, StatusCode::OK, "{path}: {body}");
+    }
+
+    // GeoJSON, raw and clustered.
+    let (status, headers, body) = get(app, "/v1/geo/items?country=GB,FR").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(headers[header::CONTENT_TYPE], "application/geo+json");
+    assert_eq!(body["type"], "FeatureCollection");
+    assert_eq!(body["features"].as_array().unwrap().len(), 20);
+    let (_, _, body) = get(app, "/v1/geo/items?country=GB,FR&cluster_zoom=1").await;
+    let clusters = body["features"].as_array().unwrap();
+    assert!(
+        clusters.len() <= 2 && clusters.iter().all(|f| f["properties"]["cluster"] == true),
+        "{body}"
+    );
+
+    // OpenAPI and docs.
+    let (status, _, spec) = get(app, "/openapi.json").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        spec["paths"]["/v1/items"]["get"]["parameters"]
+            .as_array()
+            .unwrap()
+            .len()
+            > 30
+    );
+    let docs = app
+        .clone()
+        .oneshot(Request::get("/docs").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(docs.status(), StatusCode::OK);
+
+    // Rate limiting: 429 with Retry-After once the per-minute budget is used.
+    let limited = (env.deps)(3);
+    for _ in 0..3 {
+        assert_eq!(get(&limited, "/v1/languages").await.0, StatusCode::OK);
+    }
+    let (status, headers, body) = get(&limited, "/v1/languages").await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
+    assert!(headers.contains_key(header::RETRY_AFTER));
+    assert_eq!(headers["ratelimit-remaining"], "0");
+    assert_eq!(
+        get(&limited, "/healthz").await.0,
+        StatusCode::OK,
+        "health endpoints are not rate limited"
+    );
+
+    let _ = HumanDuration::new(Duration::ZERO);
+    let _ = GeoPoint::new(0.0, 0.0);
+}
