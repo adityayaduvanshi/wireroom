@@ -123,6 +123,17 @@ status="$(curl -s --max-time 10 "$api/v1/system/status" | json_field 'd["status"
 docs="$(curl -s --max-time 10 "$api/v1/system/status" | json_field 'd["search"]["documents"]')"
 [[ "${docs:-0}" -gt 0 ]] && pass "search index has $docs documents" || fail "search index empty"
 
+echo "==> real-time (M3)"
+handshake="$(curl -s -i --max-time 3 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
+  -H 'Sec-WebSocket-Key: d2lyZXJvb20tc21va2UtdGVzdA==' "$api/v1/ws" 2>/dev/null | head -1 || true)"
+grep -q " 101" <<<"$handshake" && pass "WebSocket upgrade on /v1/ws" || fail "WebSocket upgrade: $handshake"
+recent="$(curl -s --max-time 10 "$api/v1/items?limit=20" | json_field 'sorted(i["id"] for i in d["data"])[0]')"
+sse="$(curl -s -N --max-time 5 -H "Last-Event-ID: $recent" "$api/v1/stream" 2>/dev/null || true)"
+grep -q "^event: caught_up" <<<"$sse" && pass "SSE catch-up from Last-Event-ID" || fail "SSE catch-up"
+grep -q "^event: item" <<<"$sse" && pass "SSE replays items" || fail "SSE replayed no items"
+bad_ws="$(http_status "$api/v1/stream?country=XX")"
+[[ "$bad_ws" == "400" ]] && pass "SSE rejects invalid filters" || fail "SSE invalid filter: $bad_ws"
+
 echo
 if [[ "$failures" -eq 0 ]]; then
   echo "smoke test passed"
