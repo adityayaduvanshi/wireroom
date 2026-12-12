@@ -1,4 +1,4 @@
-//! Public router and middleware stack.
+﻿//! Public router and middleware stack.
 
 use std::time::Duration;
 
@@ -16,7 +16,7 @@ use tower_http::request_id::{
 };
 use tower_http::sensitive_headers::SetSensitiveRequestHeadersLayer;
 use tower_http::timeout::TimeoutLayer;
-use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
+use tower_http::trace::{DefaultOnResponse, TraceLayer};
 
 use crate::problem;
 
@@ -36,6 +36,21 @@ impl MakeRequestId for MakeRequestUlid {
             .ok()
             .map(RequestId::new)
     }
+}
+
+/// Per-request span carrying the request id, so every log line of a request can be correlated.
+fn request_span(request: &Request<axum::body::Body>) -> tracing::Span {
+    let request_id = request
+        .headers()
+        .get(REQUEST_ID_HEADER)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default();
+    tracing::info_span!(
+        "http_request",
+        method = %request.method(),
+        path = %request.uri().path(),
+        request_id,
+    )
 }
 
 fn cors(config: &GatewayConfig) -> CorsLayer {
@@ -66,7 +81,7 @@ pub(crate) fn router(config: &GatewayConfig, readiness: Readiness) -> Router {
         .layer(SetRequestIdLayer::new(REQUEST_ID_HEADER, MakeRequestUlid))
         .layer(
             TraceLayer::new_for_http()
-                .make_span_with(DefaultMakeSpan::new().include_headers(false))
+                .make_span_with(request_span)
                 .on_response(DefaultOnResponse::new().level(tracing::Level::INFO)),
         )
         .layer(PropagateRequestIdLayer::new(REQUEST_ID_HEADER))

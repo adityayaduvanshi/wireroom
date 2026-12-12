@@ -171,6 +171,54 @@ fn check_scheme(issues: &mut Vec<ConfigIssue>, field: &str, url: &Url, allowed: 
 }
 
 impl AppConfig {
+    fn validate_cors(&self, issues: &mut Vec<ConfigIssue>) {
+        for (i, origin) in self.gateway.cors_allowed_origins.iter().enumerate() {
+            let valid = origin == "*"
+                || Url::parse(origin).is_ok_and(|u| {
+                    matches!(u.scheme(), "http" | "https") && u.path() == "/" && u.query().is_none()
+                });
+            if !valid {
+                issues.push(ConfigIssue {
+                    field: format!("gateway.cors_allowed_origins[{i}]"),
+                    problem: format!(
+                        "`{origin}` is not `*` or an http(s) origin like https://example.com"
+                    ),
+                });
+            }
+        }
+    }
+
+    fn validate_listeners(&self, issues: &mut Vec<ConfigIssue>) {
+        let listeners = [
+            ("gateway.listen", self.gateway.listen),
+            (
+                "services.ingest.ops_listen",
+                self.services.ingest.ops_listen,
+            ),
+            (
+                "services.enricher.ops_listen",
+                self.services.enricher.ops_listen,
+            ),
+            (
+                "services.gateway.ops_listen",
+                self.services.gateway.ops_listen,
+            ),
+            (
+                "services.intel_worker.ops_listen",
+                self.services.intel_worker.ops_listen,
+            ),
+        ];
+        let mut binds: HashMap<SocketAddr, &str> = HashMap::new();
+        for (field, addr) in listeners {
+            if let Some(other) = binds.insert(addr, field) {
+                issues.push(ConfigIssue {
+                    field: field.into(),
+                    problem: format!("address {addr} is already used by {other}"),
+                });
+            }
+        }
+    }
+
     /// Validates value ranges and cross-field rules. Returns every problem found.
     pub fn validate(&self) -> Result<(), Vec<ConfigIssue>> {
         let mut issues = Vec::new();
@@ -220,44 +268,8 @@ impl AppConfig {
                 "must be greater than zero".into(),
             );
         }
-        for (i, origin) in self.gateway.cors_allowed_origins.iter().enumerate() {
-            let valid = origin == "*"
-                || Url::parse(origin).is_ok_and(|u| {
-                    matches!(u.scheme(), "http" | "https") && u.path() == "/" && u.query().is_none()
-                });
-            if !valid {
-                issue(
-                    &format!("gateway.cors_allowed_origins[{i}]"),
-                    format!("`{origin}` is not `*` or an http(s) origin like https://example.com"),
-                );
-            }
-        }
-
-        let mut binds: HashMap<SocketAddr, &str> = HashMap::new();
-        let listeners = [
-            ("gateway.listen", self.gateway.listen),
-            (
-                "services.ingest.ops_listen",
-                self.services.ingest.ops_listen,
-            ),
-            (
-                "services.enricher.ops_listen",
-                self.services.enricher.ops_listen,
-            ),
-            (
-                "services.gateway.ops_listen",
-                self.services.gateway.ops_listen,
-            ),
-            (
-                "services.intel_worker.ops_listen",
-                self.services.intel_worker.ops_listen,
-            ),
-        ];
-        for (field, addr) in listeners {
-            if let Some(other) = binds.insert(addr, field) {
-                issue(field, format!("address {addr} is already used by {other}"));
-            }
-        }
+        self.validate_cors(&mut issues);
+        self.validate_listeners(&mut issues);
 
         check_scheme(
             &mut issues,
