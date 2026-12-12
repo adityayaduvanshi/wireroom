@@ -7,7 +7,8 @@ use anyhow::Context;
 use wireroom_bus::{Bus, ItemSink, NatsReadiness};
 use wireroom_config::load_taxonomy;
 use wireroom_enrich::Pipeline;
-use wireroom_enricher::{EnricherWorker, OutboxRelay};
+use wireroom_enricher::{EnricherWorker, OutboxRelay, SearchIndexer};
+use wireroom_search::{MeiliReadiness, MeiliSearch, SearchIndex};
 use wireroom_storage::{PostgresReadiness, connect_lazy};
 use wireroom_telemetry::ServiceContext;
 
@@ -29,10 +30,16 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("cannot connect to NATS")?;
     bus.ensure_streams().await?;
+    let search = MeiliSearch::new(&config.meilisearch)?;
+    search
+        .ensure_ready()
+        .await
+        .context("cannot prepare the search index")?;
     let readiness = ctx
         .readiness()
         .with(PostgresReadiness::new(pool.clone()))
-        .with(NatsReadiness::new(bus.client().clone()));
+        .with(NatsReadiness::new(bus.client().clone()))
+        .with(MeiliReadiness::new(search.client()));
     let ops = ctx
         .spawn_ops_server(config.services.enricher.ops_listen, readiness.clone())
         .await?;
@@ -55,11 +62,20 @@ async fn main() -> anyhow::Result<()> {
         config.enricher.outbox_interval.get(),
     );
     let relaying = tokio::spawn(relay.run(ctx.shutdown.clone()));
+    let index: Arc<dyn SearchIndex> = Arc::new(search);
+    let indexer = SearchIndexer::new(
+        pool.clone(),
+        index,
+        config.enricher.outbox_batch,
+        config.enricher.outbox_interval.get(),
+    );
+    let indexing = tokio::spawn(indexer.run(ctx.shutdown.clone()));
 
     ctx.shutdown.cancelled().await;
     readiness.set_draining();
     consume.await.context("consumer task failed")??;
     relaying.await.context("relay task failed")?;
+    indexing.await.context("indexer task failed")?;
     ops.await.context("ops server task failed")??;
     pool.close().await;
     tracing::info!("stopped");
