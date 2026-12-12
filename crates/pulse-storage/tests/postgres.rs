@@ -75,12 +75,22 @@ async fn migrations_taxonomy_sync_and_readiness() {
     while let Some(version) = revert_last(&pool).await.unwrap() {
         reverted.push(version);
     }
-    let expected = std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../migrations"))
-        .unwrap()
-        .filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().ends_with(".up.sql"))
-        .count();
+    let expected =
+        std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../migrations"))
+            .unwrap()
+            .filter(|e| {
+                e.as_ref()
+                    .unwrap()
+                    .file_name()
+                    .to_string_lossy()
+                    .ends_with(".up.sql")
+            })
+            .count();
     assert_eq!(reverted.len(), expected);
-    assert!(reverted.windows(2).all(|w| w[0] > w[1]), "newest first: {reverted:?}");
+    assert!(
+        reverted.windows(2).all(|w| w[0] > w[1]),
+        "newest first: {reverted:?}"
+    );
     for table in ["countries", "items", "sources", "outbox"] {
         let exists: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
             .bind(table)
