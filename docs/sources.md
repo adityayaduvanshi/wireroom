@@ -1,10 +1,10 @@
 # Sources
 
 Sources are data, not code. Every file under `config/sources/` (searched recursively) holds a YAML
-list of source definitions. With `sources.watch: true` (the default), `pulse-ingest` notices file
+list of source definitions. With `sources.watch: true` (the default), `wireroom-ingest` notices file
 changes within a few seconds and adds, updates or removes sources **without a restart**. A broken
 edit is rejected and the previous definitions stay active, with an error in the logs and in
-`pulse_ingest_reloads_total{result="error"}`.
+`wireroom_ingest_reloads_total{result="error"}`.
 
 ## Add a feed (no code change)
 
@@ -31,8 +31,8 @@ edit is rejected and the previous definitions stay active, with an error in the 
    publishes nothing:
 
    ```bash
-   cargo run -p pulse-admin -- sources validate
-   cargo run -p pulse-admin -- sources check example-news
+   cargo run -p wireroom-admin -- sources validate
+   cargo run -p wireroom-admin -- sources check example-news
    ```
 
 3. Save the file. A running ingest picks it up; first polls of new sources are spread over
@@ -41,8 +41,8 @@ edit is rejected and the previous definitions stay active, with an error in the 
 ## Source health
 
 ```bash
-cargo run -p pulse-admin -- sources list            # all sources
-cargo run -p pulse-admin -- sources list --problems # degraded / circuit_open / pending
+cargo run -p wireroom-admin -- sources list            # all sources
+cargo run -p wireroom-admin -- sources list --problems # degraded / circuit_open / pending
 ```
 
 | Status | Meaning |
@@ -53,9 +53,9 @@ cargo run -p pulse-admin -- sources list --problems # degraded / circuit_open / 
 | `pending` | not polled yet |
 | `disabled` | `enabled: false` |
 
-Prometheus: `pulse_ingest_polls_total{source,outcome,error_kind}`,
-`pulse_ingest_fetch_seconds{source}`, `pulse_ingest_items_total{source}`,
-`pulse_ingest_last_success_timestamp_seconds{source}`, `pulse_ingest_circuit_open{source}`.
+Prometheus: `wireroom_ingest_polls_total{source,outcome,error_kind}`,
+`wireroom_ingest_fetch_seconds{source}`, `wireroom_ingest_items_total{source}`,
+`wireroom_ingest_last_success_timestamp_seconds{source}`, `wireroom_ingest_circuit_open{source}`.
 
 ## How polling works
 
@@ -73,7 +73,7 @@ Prometheus: `pulse_ingest_polls_total{source,outcome,error_kind}`,
 
 ## Add a source type (code change)
 
-1. Create `crates/pulse-sources/src/<type>.rs` with a struct implementing `pulse_sources::Source`:
+1. Create `crates/wireroom-sources/src/<type>.rs` with a struct implementing `wireroom_sources::Source`:
    * `kind()` returns `SourceKind::Poll` or `SourceKind::Stream`;
    * `poll()` uses the shared `FetchContext` (never your own HTTP client, so robots.txt and rate
      limits apply) and returns only new `RawItem`s, updating `SourceState`;
@@ -87,5 +87,5 @@ Prometheus: `pulse_ingest_polls_total{source,outcome,error_kind}`,
 The repository ships 293 verified feeds (68 countries, 32 languages), grouped by country/region in
 `config/sources/by_country/`, by topic in `config/sources/topics/`, and international
 broadcasters in `config/sources/global_broadcasters.yaml`. Each was fetched and parsed with
-`pulse-admin sources check` before inclusion; feeds whose robots.txt disallows automated access,
+`wireroom-admin sources check` before inclusion; feeds whose robots.txt disallows automated access,
 which returned 403/404, or which were not valid feeds were left out.

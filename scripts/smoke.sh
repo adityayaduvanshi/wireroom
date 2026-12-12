@@ -17,7 +17,7 @@ if [[ -f .env ]]; then
   source .env
   set +a
 fi
-gateway_port="${PULSE_GATEWAY_PORT:-8080}"
+gateway_port="${WIREROOM_GATEWAY_PORT:-8080}"
 python_bin="$(command -v python3 || command -v python || true)"
 
 failures=0
@@ -36,7 +36,7 @@ if [[ "$(docker compose ps -a --format '{{.Service}} {{.ExitCode}}' migrate)" ==
 else
   fail "migrate job did not exit 0"
 fi
-countries="$(docker compose exec -T postgres psql -U pulse -d pulse -tAc 'SELECT count(*) FROM countries' | tr -d '[:space:]')"
+countries="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc 'SELECT count(*) FROM countries' | tr -d '[:space:]')"
 if [[ "${countries:-0}" -ge 249 ]]; then pass "taxonomy synced ($countries countries)"; else fail "taxonomy not synced (countries=$countries)"; fi
 
 http_status() { curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$1" || true; }
@@ -50,8 +50,8 @@ check_service() {
   [[ "$ready" == *'"status":"ready"'* ]] && pass "/readyz ready" || fail "/readyz: $ready"
   local metrics
   metrics="$(curl -s --max-time 5 "http://127.0.0.1:$port/metrics" || true)"
-  [[ "$metrics" == *"pulse_build_info{"*"service=\"$name\""* ]] && pass "/metrics exposes pulse_build_info" \
-    || fail "/metrics missing pulse_build_info for $name"
+  [[ "$metrics" == *"wireroom_build_info{"*"service=\"$name\""* ]] && pass "/metrics exposes wireroom_build_info" \
+    || fail "/metrics missing wireroom_build_info for $name"
   local logs
   logs="$(docker compose logs --no-log-prefix --no-color "$service" 2>/dev/null | head -n 20)"
   if [[ -n "$python_bin" ]] && printf '%s\n' "$logs" | "$python_bin" -c '
@@ -67,10 +67,10 @@ for l in lines:
   fi
 }
 
-check_service ingest 9101 pulse-ingest
-check_service enricher 9102 pulse-enricher
-check_service gateway 9103 pulse-gateway
-check_service intel-worker 9104 pulse-intel-worker
+check_service ingest 9101 wireroom-ingest
+check_service enricher 9102 wireroom-enricher
+check_service gateway 9103 wireroom-gateway
+check_service intel-worker 9104 wireroom-intel-worker
 
 echo "==> gateway public API (:$gateway_port)"
 headers="$(curl -s -D - -o /dev/null --max-time 5 "http://127.0.0.1:$gateway_port/healthz" || true)"
@@ -84,14 +84,14 @@ grep -qi 'content-type: application/problem+json' <<<"$problem" && pass "unknown
 echo "==> ingestion (M1): items flow from live feeds into Postgres and NATS ITEMS"
 items=0
 for _ in $(seq 1 60); do
-  items="$(docker compose exec -T postgres psql -U pulse -d pulse -tAc 'SELECT count(*) FROM items' | tr -d '[:space:]')"
+  items="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc 'SELECT count(*) FROM items' | tr -d '[:space:]')"
   [[ "${items:-0}" -gt 0 ]] && break
   sleep 5
 done
 [[ "${items:-0}" -gt 0 ]] && pass "items stored ($items)" || fail "no items stored after 5 minutes"
-sources_total="$(docker compose exec -T postgres psql -U pulse -d pulse -tAc 'SELECT count(*) FROM sources WHERE removed_at IS NULL' | tr -d '[:space:]')"
+sources_total="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc 'SELECT count(*) FROM sources WHERE removed_at IS NULL' | tr -d '[:space:]')"
 [[ "${sources_total:-0}" -ge 200 ]] && pass "sources registered ($sources_total)" || fail "sources registered: $sources_total"
-polled="$(docker compose exec -T postgres psql -U pulse -d pulse -tAc 'SELECT count(*) FROM source_state WHERE polls_total > 0' | tr -d '[:space:]')"
+polled="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc 'SELECT count(*) FROM source_state WHERE polls_total > 0' | tr -d '[:space:]')"
 [[ "${polled:-0}" -gt 0 ]] && pass "source health recorded ($polled sources polled)" || fail "no source health recorded"
 items_stream="$(curl -s --max-time 5 'http://127.0.0.1:8222/jsz?streams=true' | "${python_bin:-python3}" -c '
 import json, sys
@@ -100,7 +100,7 @@ streams = [s for a in d.get("account_details", []) for s in a.get("stream_detail
 print(next((s["state"]["messages"] for s in streams if s["name"] == "ITEMS"), 0))
 ' 2>/dev/null || echo 0)"
 [[ "${items_stream:-0}" -gt 0 ]] && pass "ITEMS stream has messages ($items_stream)" || fail "ITEMS stream is empty"
-dupes="$(docker compose exec -T postgres psql -U pulse -d pulse -tAc 'SELECT count(*) - count(DISTINCT url) FROM items WHERE url IS NOT NULL' | tr -d '[:space:]')"
+dupes="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc 'SELECT count(*) - count(DISTINCT url) FROM items WHERE url IS NOT NULL' | tr -d '[:space:]')"
 [[ "${dupes:-1}" -eq 0 ]] && pass "no duplicate URLs" || fail "$dupes duplicate URLs"
 
 echo

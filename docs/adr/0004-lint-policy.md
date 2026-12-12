@@ -11,7 +11,7 @@ Lints are set once in the root `Cargo.toml` under `[workspace.lints]`; every cra
 - `unsafe_code = "forbid"`: no crate needs `unsafe`; adding it requires a new ADR.
 - `missing_docs`, `unreachable_pub`, `rust_2018_idioms`: warn, so they fail under `-D warnings`.
 - `clippy::pedantic`: enabled, with this reviewed allow-list:
-  - `module_name_repetitions`: `pulse_config::ConfigError`-style names read better at call sites.
+  - `module_name_repetitions`: `wireroom_config::ConfigError`-style names read better at call sites.
   - `must_use_candidate`: too noisy on small getters; `#[must_use]` is added where ignoring a
     result is a real bug (builders).
   - `missing_errors_doc`: error enums are documented per variant instead of per function.

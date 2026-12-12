@@ -1,0 +1,18 @@
+[package]
+name = "wireroom-intel-worker"
+description = "Scheduled intelligence jobs: briefs, trending, Signal Index, retention."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+wireroom-storage.workspace = true
+wireroom-telemetry.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

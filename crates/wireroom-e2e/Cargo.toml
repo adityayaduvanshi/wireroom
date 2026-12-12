@@ -1,0 +1,31 @@
+[package]
+name = "wireroom-e2e"
+description = "End-to-end tests spanning Wireroom services (ingest, bus, enricher, storage)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+wireroom-bus.workspace = true
+wireroom-config.workspace = true
+wireroom-core.workspace = true
+wireroom-enrich.workspace = true
+wireroom-enricher.workspace = true
+wireroom-ingest.workspace = true
+wireroom-sources.workspace = true
+wireroom-storage.workspace = true
+wireroom-testkit.workspace = true
+async-nats.workspace = true
+sqlx.workspace = true
+tempfile.workspace = true
+time.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+wiremock.workspace = true
+
+[lints]
+workspace = true

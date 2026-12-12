@@ -1,21 +1,21 @@
-# Pulse local stack. `docker compose up -d` starts infrastructure + all services.
+# Wireroom local stack. `docker compose up -d` starts infrastructure + all services.
 # Optional profiles: `--profile llm` (Ollama), `--profile translate` (LibreTranslate),
 # `--profile observability` (Prometheus + Grafana).
-name: pulse
+name: wireroom
 
-# One image for every Pulse binary. Only `migrate` declares `build:` (several services building the
+# One image for every Wireroom binary. Only `migrate` declares `build:` (several services building the
 # same tag race on export); the others reuse the image and never try to pull it.
-x-pulse: &pulse
-  image: pulse:local
+x-wireroom: &wireroom
+  image: wireroom:local
   pull_policy: never
   restart: unless-stopped
-  environment: &pulse-env
-    PULSE_ENV: production
-    PULSE__DATABASE__URL: "postgres://pulse:${POSTGRES_PASSWORD:-pulse}@postgres:5432/pulse"
-    PULSE__MEILISEARCH__API_KEY: "${MEILI_MASTER_KEY:-pulse-dev-master-key-change-me}"
+  environment: &wireroom-env
+    WIREROOM_ENV: production
+    WIREROOM__DATABASE__URL: "postgres://wireroom:${POSTGRES_PASSWORD:-wireroom}@postgres:5432/wireroom"
+    WIREROOM__MEILISEARCH__API_KEY: "${MEILI_MASTER_KEY:-wireroom-dev-master-key-change-me}"
     RUST_LOG: "${RUST_LOG:-}"
 
-x-pulse-deps: &pulse-deps
+x-wireroom-deps: &wireroom-deps
   migrate:
     condition: service_completed_successfully
   nats:
@@ -30,14 +30,14 @@ services:
   postgres:
     image: timescale/timescaledb-ha:pg18.7-ts2.32.3   # PostgreSQL 18 + TimescaleDB + PostGIS
     environment:
-      POSTGRES_USER: pulse
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-pulse}"
-      POSTGRES_DB: pulse
+      POSTGRES_USER: wireroom
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-wireroom}"
+      POSTGRES_DB: wireroom
     # Host port 55432 avoids clashing with a locally installed PostgreSQL.
-    ports: ["127.0.0.1:${PULSE_POSTGRES_PORT:-55432}:5432"]
+    ports: ["127.0.0.1:${WIREROOM_POSTGRES_PORT:-55432}:5432"]
     volumes: ["pgdata:/home/postgres/pgdata"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pulse -d pulse"]
+      test: ["CMD-SHELL", "pg_isready -U wireroom -d wireroom"]
       interval: 5s
       timeout: 3s
       retries: 30
@@ -58,7 +58,7 @@ services:
   meilisearch:
     image: getmeili/meilisearch:v1.60
     environment:
-      MEILI_MASTER_KEY: "${MEILI_MASTER_KEY:-pulse-dev-master-key-change-me}"
+      MEILI_MASTER_KEY: "${MEILI_MASTER_KEY:-wireroom-dev-master-key-change-me}"
       MEILI_ENV: development
       MEILI_NO_ANALYTICS: "true"
     ports: ["127.0.0.1:7700:7700"]
@@ -82,57 +82,57 @@ services:
       retries: 30
     restart: unless-stopped
 
-  # ---------------------------------------------------------------- pulse services
+  # ---------------------------------------------------------------- wireroom services
   migrate:
-    <<: *pulse
+    <<: *wireroom
     pull_policy: build
     build:
       context: .
       dockerfile: Dockerfile
     restart: "no"
-    command: ["pulse-admin", "bootstrap"]
+    command: ["wireroom-admin", "bootstrap"]
     depends_on:
       postgres:
         condition: service_healthy
 
   ingest:
-    <<: *pulse
-    command: ["pulse-ingest"]
+    <<: *wireroom
+    command: ["wireroom-ingest"]
     ports: ["127.0.0.1:9101:9101"]
     healthcheck: &probe
-      test: ["CMD", "pulse-admin", "probe", "http://127.0.0.1:9101/healthz"]
+      test: ["CMD", "wireroom-admin", "probe", "http://127.0.0.1:9101/healthz"]
       interval: 10s
       timeout: 3s
       retries: 3
       start_period: 5s
-    depends_on: *pulse-deps
+    depends_on: *wireroom-deps
 
   enricher:
-    <<: *pulse
-    command: ["pulse-enricher"]
+    <<: *wireroom
+    command: ["wireroom-enricher"]
     ports: ["127.0.0.1:9102:9102"]
     healthcheck:
       <<: *probe
-      test: ["CMD", "pulse-admin", "probe", "http://127.0.0.1:9102/healthz"]
-    depends_on: *pulse-deps
+      test: ["CMD", "wireroom-admin", "probe", "http://127.0.0.1:9102/healthz"]
+    depends_on: *wireroom-deps
 
   gateway:
-    <<: *pulse
-    command: ["pulse-gateway"]
-    ports: ["${PULSE_GATEWAY_PORT:-8080}:8080", "127.0.0.1:9103:9103"]
+    <<: *wireroom
+    command: ["wireroom-gateway"]
+    ports: ["${WIREROOM_GATEWAY_PORT:-8080}:8080", "127.0.0.1:9103:9103"]
     healthcheck:
       <<: *probe
-      test: ["CMD", "pulse-admin", "probe", "http://127.0.0.1:8080/healthz"]
-    depends_on: *pulse-deps
+      test: ["CMD", "wireroom-admin", "probe", "http://127.0.0.1:8080/healthz"]
+    depends_on: *wireroom-deps
 
   intel-worker:
-    <<: *pulse
-    command: ["pulse-intel-worker"]
+    <<: *wireroom
+    command: ["wireroom-intel-worker"]
     ports: ["127.0.0.1:9104:9104"]
     healthcheck:
       <<: *probe
-      test: ["CMD", "pulse-admin", "probe", "http://127.0.0.1:9104/healthz"]
-    depends_on: *pulse-deps
+      test: ["CMD", "wireroom-admin", "probe", "http://127.0.0.1:9104/healthz"]
+    depends_on: *wireroom-deps
 
   # ---------------------------------------------------------------- optional profiles
   ollama:

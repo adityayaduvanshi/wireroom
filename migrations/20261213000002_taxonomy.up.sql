@@ -1,5 +1,5 @@
 -- Taxonomy tables. Content is owned by config/taxonomy/*.yaml and written by
--- `pulse-admin taxonomy sync`; the API reads it from here.
+-- `wireroom-admin taxonomy sync`; the API reads it from here.
 
 CREATE TABLE continents (
     id   text PRIMARY KEY CHECK (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),

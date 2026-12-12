@@ -14,7 +14,7 @@
   `draining` after a shutdown signal so load balancers stop routing before connections close.
 - Database pools are created with `connect_lazy`: a service starts and reports *not ready* while a
   dependency is down, instead of crash-looping.
-- Container health checks use `pulse-admin probe <url>`, because the distroless runtime image has no
+- Container health checks use `wireroom-admin probe <url>`, because the distroless runtime image has no
   shell or curl.
 
 ## Consequences

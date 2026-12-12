@@ -1,0 +1,30 @@
+[package]
+name = "wireroom-enrich"
+description = "Wireroom enrichment pipeline: composable stages that turn raw items into validated Items."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+wireroom-config.workspace = true
+wireroom-core.workspace = true
+hex.workspace = true
+html-escape.workspace = true
+lingua.workspace = true
+metrics.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tracing.workspace = true
+ulid.workspace = true
+url.workspace = true
+whatlang.workspace = true
+
+[dev-dependencies]
+insta.workspace = true
+
+[lints]
+workspace = true

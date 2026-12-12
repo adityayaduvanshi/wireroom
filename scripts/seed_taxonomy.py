@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate Pulse taxonomy seed files from authoritative public sources.
+"""Regenerate Wireroom taxonomy seed files from authoritative public sources.
 
 Dev-only tool (see docs/adr/0002-taxonomy-seeding.md). Uses the Python standard library only.
 
@@ -25,7 +25,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-USER_AGENT = "pulse-taxonomy-seed/0.1 (open-source dev tool; one-off download)"
+USER_AGENT = "wireroom-taxonomy-seed/0.1 (open-source dev tool; one-off download)"
 
 URLS = {
     "m49.html": "https://unstats.un.org/unsd/methodology/m49/overview/",

@@ -1,4 +1,4 @@
--- Source definitions (mirrored from config/sources/*.yaml by pulse-ingest) and per-source
+-- Source definitions (mirrored from config/sources/*.yaml by wireroom-ingest) and per-source
 -- scheduling/health state. Health lives in source_state (one row per source) rather than a
 -- separate table: it is written by the same statement that releases the poll lease.
 

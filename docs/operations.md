@@ -6,11 +6,11 @@ This guide grows with each milestone. It currently covers the M0 foundation.
 
 | Service | Public port | Ops port (`/healthz`, `/readyz`, `/metrics`) |
 |---|---|---|
-| `pulse-gateway` | 8080 (host: `PULSE_GATEWAY_PORT`) | 9103 |
-| `pulse-ingest` | — | 9101 |
-| `pulse-enricher` | — | 9102 |
-| `pulse-intel-worker` | — | 9104 |
-| PostgreSQL | host 55432 (`PULSE_POSTGRES_PORT`) | — |
+| `wireroom-gateway` | 8080 (host: `WIREROOM_GATEWAY_PORT`) | 9103 |
+| `wireroom-ingest` | — | 9101 |
+| `wireroom-enricher` | — | 9102 |
+| `wireroom-intel-worker` | — | 9104 |
+| PostgreSQL | host 55432 (`WIREROOM_POSTGRES_PORT`) | — |
 | NATS | 4222 (monitoring 8222) | — |
 | Meilisearch | 7700 | — |
 | Redis | 6379 | — |
@@ -33,14 +33,14 @@ Optional profiles: `--profile llm` (Ollama), `--profile translate` (LibreTransla
 
 ## Release step: migrations and taxonomy
 
-The one-shot `migrate` service runs `pulse-admin bootstrap` (apply migrations, then sync the
-taxonomy). Every Pulse service waits for it to succeed. Manually:
+The one-shot `migrate` service runs `wireroom-admin bootstrap` (apply migrations, then sync the
+taxonomy). Every Wireroom service waits for it to succeed. Manually:
 
 ```bash
-docker compose run --rm migrate pulse-admin migrate run
-docker compose run --rm migrate pulse-admin migrate revert     # undo the latest migration
-docker compose run --rm migrate pulse-admin taxonomy sync
-docker compose run --rm migrate pulse-admin config check       # print effective config, secrets redacted
+docker compose run --rm migrate wireroom-admin migrate run
+docker compose run --rm migrate wireroom-admin migrate revert     # undo the latest migration
+docker compose run --rm migrate wireroom-admin taxonomy sync
+docker compose run --rm migrate wireroom-admin config check       # print effective config, secrets redacted
 ```
 
 ## Scaling
@@ -52,8 +52,8 @@ rate limits and WebSocket fan-out arrives with M1-M3.
 ## Backup and restore (PostgreSQL)
 
 ```bash
-docker compose exec -T postgres pg_dump -U pulse -Fc pulse > pulse-$(date +%F).dump
-docker compose exec -T postgres pg_restore -U pulse -d pulse --clean --if-exists < pulse-YYYY-MM-DD.dump
+docker compose exec -T postgres pg_dump -U wireroom -Fc wireroom > wireroom-$(date +%F).dump
+docker compose exec -T postgres pg_restore -U wireroom -d wireroom --clean --if-exists < wireroom-YYYY-MM-DD.dump
 ```
 
 TimescaleDB hypertables need `timescaledb_pre_restore()` / `timescaledb_post_restore()` around a
@@ -63,13 +63,13 @@ restore once hypertables exist (M5); the full runbook lands in M8.
 
 1. `scripts/seed_taxonomy.sh` (add `--refresh` to re-download sources), or edit
    `config/taxonomy/blocs.yaml` / add `config/taxonomy/custom_categories.yaml`.
-2. `cargo run -p pulse-admin -- taxonomy validate`
-3. Commit, deploy, run `pulse-admin taxonomy sync`.
+2. `cargo run -p wireroom-admin -- taxonomy validate`
+3. Commit, deploy, run `wireroom-admin taxonomy sync`.
 
 ## Troubleshooting
 
 - **`/readyz` returns 503**: the JSON body lists each check with its error. A `postgres` failure
-  usually means the database is unreachable or credentials are wrong (`PULSE__DATABASE__URL`).
-- **Port already in use**: set `PULSE_POSTGRES_PORT` / `PULSE_GATEWAY_PORT` in `.env`.
-- **Config errors at startup**: the process prints every invalid field; `pulse-admin config check`
+  usually means the database is unreachable or credentials are wrong (`WIREROOM__DATABASE__URL`).
+- **Port already in use**: set `WIREROOM_POSTGRES_PORT` / `WIREROOM_GATEWAY_PORT` in `.env`.
+- **Config errors at startup**: the process prints every invalid field; `wireroom-admin config check`
   shows the merged result.

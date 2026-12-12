@@ -26,4 +26,4 @@ through new dependencies.
 
 - One YAML implementation across the workspace, with error messages that point at the offending file.
 - If `serde-saphyr` stops being maintained, `serde_norway` is the fallback; the switch is limited to
-  `pulse-config` because no other crate parses YAML directly.
+  `wireroom-config` because no other crate parses YAML directly.

@@ -11,16 +11,16 @@ publish = false
 
 [workspace.dependencies]
 # internal
-pulse-core = { path = "crates/pulse-core" }
-pulse-config = { path = "crates/pulse-config" }
-pulse-telemetry = { path = "crates/pulse-telemetry" }
-pulse-storage = { path = "crates/pulse-storage" }
-pulse-testkit = { path = "crates/pulse-testkit" }
-pulse-bus = { path = "crates/pulse-bus" }
-pulse-sources = { path = "crates/pulse-sources" }
-pulse-enrich = { path = "crates/pulse-enrich" }
-pulse-ingest = { path = "services/pulse-ingest" }
-pulse-enricher = { path = "services/pulse-enricher" }
+wireroom-core = { path = "crates/wireroom-core" }
+wireroom-config = { path = "crates/wireroom-config" }
+wireroom-telemetry = { path = "crates/wireroom-telemetry" }
+wireroom-storage = { path = "crates/wireroom-storage" }
+wireroom-testkit = { path = "crates/wireroom-testkit" }
+wireroom-bus = { path = "crates/wireroom-bus" }
+wireroom-sources = { path = "crates/wireroom-sources" }
+wireroom-enrich = { path = "crates/wireroom-enrich" }
+wireroom-ingest = { path = "services/wireroom-ingest" }
+wireroom-enricher = { path = "services/wireroom-enricher" }
 
 # async / http
 tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "signal", "net", "time", "sync", "io-util"] }

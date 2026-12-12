@@ -1,10 +1,10 @@
-# Pulse — Implementation Plan
+# Wireroom — Implementation Plan
 
 Living document. Updated at the end of every milestone (§0 of `CLAUDE.md`).
 
 ## 1. Understanding of the system
 
-Pulse is an **API-first** platform that continuously collects news, world events and market data from
+Wireroom is an **API-first** platform that continuously collects news, world events and market data from
 free/public sources worldwide, normalizes everything into one `Item` schema, enriches it (language,
 geo, entities, category, sentiment, importance, clusters), stores it (Postgres + TimescaleDB +
 PostGIS as truth, Meilisearch for filtering/search) and serves it through:
@@ -18,12 +18,12 @@ PostGIS as truth, Meilisearch for filtering/search) and serves it through:
 No authentication in this version; per-IP limits (Redis-backed) protect it. All services are
 stateless and talk through NATS JetStream; every external dependency sits behind a trait.
 
-Data flow: `sources → pulse-ingest → NATS RAW → pulse-enricher (N replicas) → Postgres + outbox →
-Meilisearch + NATS ITEMS → pulse-gateway (N replicas) → clients`.
+Data flow: `sources → wireroom-ingest → NATS RAW → wireroom-enricher (N replicas) → Postgres + outbox →
+Meilisearch + NATS ITEMS → wireroom-gateway (N replicas) → clients`.
 
 ## 2. Workspace layout
 
-The repository root **is** the `pulse/` workspace from §3 of the spec.
+The repository root **is** the `wireroom/` workspace from §3 of the spec.
 
 ```
 Cargo.toml  rust-toolchain.toml  deny.toml  Dockerfile  docker-compose.yml  .env.example
@@ -31,8 +31,8 @@ config/{default,development,production}.yaml
 config/taxonomy/{iptc_media_topics,regions_m49,countries,languages,blocs}.yaml
 config/sources/  config/rules/        (populated from M1 / M4)
 migrations/                           (sqlx, reversible up/down pairs)
-crates/pulse-*                        (libraries)
-services/pulse-*                      (binaries)
+crates/wireroom-*                        (libraries)
+services/wireroom-*                      (binaries)
 scripts/  docs/  deploy/  dashboard/  .github/workflows/
 ```
 
@@ -42,22 +42,22 @@ Crates are created **when their milestone starts** — no empty placeholder crat
 
 | Crate | Milestone | Purpose / reason |
 |---|---|---|
-| `pulse-core` | M0 | Domain types (`Item`, newtype codes, `Region`, `EventData`, `MarketData`, taxonomy model). No I/O, so it is trivially testable and every other crate can depend on it. |
-| `pulse-config` | M0 | Typed config via `figment` (YAML + `PULSE__*` env overrides) with startup validation; taxonomy YAML loader + cross-reference validation. |
-| `pulse-telemetry` | M0 | Shared tracing (JSON logs), Prometheus recorder, ops HTTP server (`/healthz`, `/readyz`, `/metrics`), readiness-check trait, shutdown signal. Keeps every binary identical in operational behaviour. |
-| `pulse-storage` | M0 | Postgres pool, embedded migrations, taxonomy sync, Postgres readiness check. Grows repositories in M1+. |
-| `pulse-testkit` | M0 | Testcontainers helpers (Postgres/Timescale/PostGIS now; NATS/Meili/Redis later), fixtures. |
-| `pulse-bus` | M1 | NATS JetStream streams (RAW/ITEMS/DLQ), subjects, msg-id dedupe, pull consumer, dead letters, NATS readiness. |
-| `pulse-sources` | M1 | `Source` trait, YAML definitions + registry, shared `FetchContext` (robots.txt, per-domain Redis/memory rate limits, concurrency caps, conditional GET, retries), polling policy, `rss` adapter. |
-| `pulse-enrich` | M1 | Composable `Stage` pipeline: normalize, dedupe keys, language (lingua + whatlang), source defaults. |
-| `pulse-e2e` | M1 | Test-only crate: end-to-end tests across ingest, bus, enricher and storage. |
-| `pulse-filter` | M2 | `Filter` parsing/validation + SQL / Meili / in-memory compilers. |
-| `pulse-search` | M2 | `SearchIndex` trait + Meilisearch impl. |
-| `pulse-geo` | M4 | Gazetteer, geocoding, GeoJSON builders. |
-| `pulse-intel` | M5b | Briefs, trending, Signal Index, anomalies. |
-| `pulse-mcp` | M5b | MCP Streamable-HTTP server. |
+| `wireroom-core` | M0 | Domain types (`Item`, newtype codes, `Region`, `EventData`, `MarketData`, taxonomy model). No I/O, so it is trivially testable and every other crate can depend on it. |
+| `wireroom-config` | M0 | Typed config via `figment` (YAML + `WIREROOM__*` env overrides) with startup validation; taxonomy YAML loader + cross-reference validation. |
+| `wireroom-telemetry` | M0 | Shared tracing (JSON logs), Prometheus recorder, ops HTTP server (`/healthz`, `/readyz`, `/metrics`), readiness-check trait, shutdown signal. Keeps every binary identical in operational behaviour. |
+| `wireroom-storage` | M0 | Postgres pool, embedded migrations, taxonomy sync, Postgres readiness check. Grows repositories in M1+. |
+| `wireroom-testkit` | M0 | Testcontainers helpers (Postgres/Timescale/PostGIS now; NATS/Meili/Redis later), fixtures. |
+| `wireroom-bus` | M1 | NATS JetStream streams (RAW/ITEMS/DLQ), subjects, msg-id dedupe, pull consumer, dead letters, NATS readiness. |
+| `wireroom-sources` | M1 | `Source` trait, YAML definitions + registry, shared `FetchContext` (robots.txt, per-domain Redis/memory rate limits, concurrency caps, conditional GET, retries), polling policy, `rss` adapter. |
+| `wireroom-enrich` | M1 | Composable `Stage` pipeline: normalize, dedupe keys, language (lingua + whatlang), source defaults. |
+| `wireroom-e2e` | M1 | Test-only crate: end-to-end tests across ingest, bus, enricher and storage. |
+| `wireroom-filter` | M2 | `Filter` parsing/validation + SQL / Meili / in-memory compilers. |
+| `wireroom-search` | M2 | `SearchIndex` trait + Meilisearch impl. |
+| `wireroom-geo` | M4 | Gazetteer, geocoding, GeoJSON builders. |
+| `wireroom-intel` | M5b | Briefs, trending, Signal Index, anomalies. |
+| `wireroom-mcp` | M5b | MCP Streamable-HTTP server. |
 
-Binaries: `pulse-ingest`, `pulse-enricher`, `pulse-gateway`, `pulse-intel-worker`, `pulse-admin` (CLI).
+Binaries: `wireroom-ingest`, `wireroom-enricher`, `wireroom-gateway`, `wireroom-intel-worker`, `wireroom-admin` (CLI).
 
 Key third-party crates (versions checked against crates.io on 2026-12-12): tokio 1.54, axum 0.8,
 tower 0.5, tower-http 0.7, serde 1, serde_json 1, serde-saphyr 3 (YAML, see ADR-0001), figment 0.10,
@@ -69,12 +69,12 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 
 - [x] **M0 — Foundation** (completed 2026-12-13; see report below)
   - [x] Workspace, toolchain pin, workspace lints (`forbid(unsafe_code)`, pedantic reviewed, `missing_docs`)
-  - [x] `pulse-core` domain types with validated newtypes + `insta` snapshot of `Item` JSON + `proptest`
-  - [x] `pulse-config` (figment + YAML provider + env overrides + validation) and taxonomy loader
-  - [x] `pulse-telemetry` (JSON logs, Prometheus, ops server, readiness, shutdown)
-  - [x] `pulse-storage` (pool, migrations skeleton, taxonomy sync, readiness) + `pulse-testkit`
+  - [x] `wireroom-core` domain types with validated newtypes + `insta` snapshot of `Item` JSON + `proptest`
+  - [x] `wireroom-config` (figment + YAML provider + env overrides + validation) and taxonomy loader
+  - [x] `wireroom-telemetry` (JSON logs, Prometheus, ops server, readiness, shutdown)
+  - [x] `wireroom-storage` (pool, migrations skeleton, taxonomy sync, readiness) + `wireroom-testkit`
   - [x] Service binaries start, log JSON, expose `/healthz`, `/readyz`, `/metrics`
-  - [x] `pulse-admin` CLI: `config check`, `migrate`, `taxonomy validate|sync`
+  - [x] `wireroom-admin` CLI: `config check`, `migrate`, `taxonomy validate|sync`
   - [x] Taxonomy seed files generated by `scripts/seed_taxonomy.sh` from UN M49, GeoNames, IPTC, Google canonical centroids; blocs hand-maintained
   - [x] Dockerfile (cargo-chef, non-root), docker-compose (Postgres+Timescale+PostGIS, NATS JetStream, Meilisearch, Redis; profiles for Ollama, LibreTranslate, Prometheus+Grafana)
   - [x] CI workflow (fmt, clippy, tests, deny, audit, docker build), `deny.toml`
@@ -88,7 +88,7 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   - [x] NATS JetStream RAW/ITEMS/DLQ with `Nats-Msg-Id` dedupe; enricher durable consumer with retries and dead-lettering
   - [x] Enricher stages: normalize, exact dedupe keys, language detection, source-default classification
   - [x] Postgres: sources/source_state (health), items hypertable, item_keys, transactional outbox + relay to ITEMS
-  - [x] 293 verified feeds, 68 countries, 32 languages; `pulse-admin sources validate|list|check`
+  - [x] 293 verified feeds, 68 countries, 32 languages; `wireroom-admin sources validate|list|check`
   - [x] Integration tests (bus, storage, e2e incl. restart without duplicates and hot reload); smoke test extended
 - [ ] **M2 — Filter API**
 - [ ] **M3 — Real-time**
@@ -148,8 +148,8 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 
 | Item | Deferred to | Reason |
 |---|---|---|
-| `Filter` struct in `pulse-core` | M2 | Designed together with its compilers and property tests. |
-| Meilisearch readiness check | M2 | Added with `pulse-search` (NATS and Redis checks landed in M1). |
+| `Filter` struct in `wireroom-core` | M2 | Designed together with its compilers and property tests. |
+| Meilisearch readiness check | M2 | Added with `wireroom-search` (NATS and Redis checks landed in M1). |
 | Geo point from source country centroid | M4 | Geo stage (with jitter and precision) is part of the gazetteer work. |
 | Hot reload inside docker compose on Windows hosts | — | Bind-mount file events do not reach Linux containers from Windows; edits apply on `docker compose restart ingest`. Native and Linux hosts reload live. |
 | ISO 3166-2 subdivisions, GeoNames cities | M4 | Need the gazetteer import pipeline. |

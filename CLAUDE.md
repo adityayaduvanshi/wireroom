@@ -1,4 +1,4 @@
-# MASTER PROMPT — "Pulse": Global Real-Time Intelligence, News & Markets Platform (Rust)
+# MASTER PROMPT — "Wireroom": Global Real-Time Intelligence, News & Markets Platform (Rust)
 
 You are a senior Rust backend engineer and systems architect. Build a production-grade, horizontally scalable platform that collects **all kinds of news, world events and market data from around the world**, enriches, classifies and **geolocates** it, and serves it to many client web applications through a **rich filter API (REST)**, **real-time push (WebSocket + SSE)**, **GeoJSON map layers**, **AI briefs**, and an **MCP endpoint for AI agents**. Also build a **test dashboard** (world map + live feed + filters) that exercises the whole API.
 
@@ -94,7 +94,7 @@ Read this entire document before writing any code. Then follow the "How you must
 ## 3. Workspace layout
 
 ```
-pulse/
+wireroom/
 ├── Cargo.toml                    # workspace, shared [workspace.dependencies], lints
 ├── rust-toolchain.toml
 ├── PLAN.md
@@ -119,25 +119,25 @@ pulse/
 │       └── blocs.yaml            # EU, G20, ASEAN, GCC, NATO, ...
 ├── migrations/                   # sqlx migrations
 ├── crates/
-│   ├── pulse-core/               # domain types: Item, Filter, Taxonomy, Region, errors, traits. NO I/O.
-│   ├── pulse-config/             # config loading/validation, hot reload watcher
-│   ├── pulse-bus/                # NATS JetStream abstraction (publish/consume, subjects, DLQ)
-│   ├── pulse-storage/            # Postgres repositories (sqlx), Timescale quote storage
-│   ├── pulse-search/             # SearchIndex trait + Meilisearch impl (+ Tantivy impl later)
-│   ├── pulse-sources/            # Source trait + adapters (rss, google_news, gdelt, yahoo, binance_ws, coinbase_ws, reddit, searxng, firecrawl, html)
-│   ├── pulse-enrich/             # normalize, canonicalize URL, dedupe, lang detect, geo, entities, classify, sentiment, importance, translate, cluster
-│   ├── pulse-filter/             # Filter parsing/validation + compilers: -> SQL, -> Meili filter string, -> in-memory matcher
-│   ├── pulse-geo/                # gazetteer, geocoding of text to points, bbox/radius helpers, GeoJSON builders
-│   ├── pulse-intel/              # briefs (LLM + extractive fallback), trending, country Signal Index, anomaly detection
-│   ├── pulse-mcp/                # MCP server: tools/resources mapped onto the API
-│   ├── pulse-telemetry/          # tracing/metrics/OTel setup shared by all binaries
-│   └── pulse-testkit/            # fixtures, testcontainers helpers, fake sources
+│   ├── wireroom-core/               # domain types: Item, Filter, Taxonomy, Region, errors, traits. NO I/O.
+│   ├── wireroom-config/             # config loading/validation, hot reload watcher
+│   ├── wireroom-bus/                # NATS JetStream abstraction (publish/consume, subjects, DLQ)
+│   ├── wireroom-storage/            # Postgres repositories (sqlx), Timescale quote storage
+│   ├── wireroom-search/             # SearchIndex trait + Meilisearch impl (+ Tantivy impl later)
+│   ├── wireroom-sources/            # Source trait + adapters (rss, google_news, gdelt, yahoo, binance_ws, coinbase_ws, reddit, searxng, firecrawl, html)
+│   ├── wireroom-enrich/             # normalize, canonicalize URL, dedupe, lang detect, geo, entities, classify, sentiment, importance, translate, cluster
+│   ├── wireroom-filter/             # Filter parsing/validation + compilers: -> SQL, -> Meili filter string, -> in-memory matcher
+│   ├── wireroom-geo/                # gazetteer, geocoding of text to points, bbox/radius helpers, GeoJSON builders
+│   ├── wireroom-intel/              # briefs (LLM + extractive fallback), trending, country Signal Index, anomaly detection
+│   ├── wireroom-mcp/                # MCP server: tools/resources mapped onto the API
+│   ├── wireroom-telemetry/          # tracing/metrics/OTel setup shared by all binaries
+│   └── wireroom-testkit/            # fixtures, testcontainers helpers, fake sources
 ├── services/
-│   ├── pulse-ingest/             # binary: scheduler + fetchers -> publishes RawItem to bus
-│   ├── pulse-enricher/           # binary: consumes RawItem -> enriches -> stores -> indexes -> publishes Item
-│   ├── pulse-gateway/            # binary: REST + WebSocket + SSE API
-│   ├── pulse-intel-worker/       # binary: scheduled jobs (briefs, Signal Index, trending, retention)
-│   └── pulse-admin/              # binary: CLI for sources, reindex, backfill, DLQ replay (no HTTP admin exposed publicly)
+│   ├── wireroom-ingest/             # binary: scheduler + fetchers -> publishes RawItem to bus
+│   ├── wireroom-enricher/           # binary: consumes RawItem -> enriches -> stores -> indexes -> publishes Item
+│   ├── wireroom-gateway/            # binary: REST + WebSocket + SSE API
+│   ├── wireroom-intel-worker/       # binary: scheduled jobs (briefs, Signal Index, trending, retention)
+│   └── wireroom-admin/              # binary: CLI for sources, reindex, backfill, DLQ replay (no HTTP admin exposed publicly)
 ├── dashboard/                    # Vite + React + TS test dashboard (see §13a)
 ├── scripts/
 │   ├── smoke.sh
@@ -152,17 +152,17 @@ pulse/
 └── .github/workflows/ci.yml
 ```
 
-Dependency rule: `pulse-core` depends on nothing internal. Services depend on crates, never on each other. All I/O behind traits so it can be tested and swapped.
+Dependency rule: `wireroom-core` depends on nothing internal. Services depend on crates, never on each other. All I/O behind traits so it can be tested and swapped.
 
 ---
 
 ## 4. Data flow
 
 ```
-[Sources] --poll/stream--> pulse-ingest --RawItem--> NATS stream RAW
+[Sources] --poll/stream--> wireroom-ingest --RawItem--> NATS stream RAW
                                                         |
                                                         v
-                                               pulse-enricher (N replicas, queue group)
+                                               wireroom-enricher (N replicas, queue group)
                                      normalize -> dedupe -> detect lang -> geo -> entities
                                      -> classify -> sentiment -> importance -> (translate) -> cluster
                                                         |
@@ -172,7 +172,7 @@ Dependency rule: `pulse-core` depends on nothing internal. Services depend on cr
                                                                                 subject: items.<type>.<continent>.<country>.<category>
                                                                                       |
                                                                                       v
-                                                                         pulse-gateway (N replicas)
+                                                                         wireroom-gateway (N replicas)
                                                                     REST /v1/*  |  WS /v1/ws  |  SSE /v1/stream
                                                                                       |
                                                                               client web apps
@@ -184,7 +184,7 @@ Dependency rule: `pulse-core` depends on nothing internal. Services depend on cr
 
 ---
 
-## 5. Unified data model (`pulse-core`)
+## 5. Unified data model (`wireroom-core`)
 
 ```rust
 pub enum ItemType { News, Quote, Crypto, Forex, Commodity, Index, Weather, Social, Event }
@@ -236,7 +236,7 @@ Requirements:
 
 ---
 
-## 6. Sources (`pulse-sources`) — dynamic, plugin-style
+## 6. Sources (`wireroom-sources`) — dynamic, plugin-style
 
 ### Trait
 ```rust
@@ -311,7 +311,7 @@ Layers are defined in `config/layers.yaml` (id, name, item filter, style hints: 
 
 ---
 
-## 7. Enrichment pipeline (`pulse-enrich`)
+## 7. Enrichment pipeline (`wireroom-enrich`)
 
 A pipeline of composable `Stage`s (trait), each pure-ish, individually testable, configurable on/off, with per-stage metrics and timeouts. A stage failure degrades gracefully (field left empty + logged), never drops the item, unless the stage is marked critical.
 
@@ -330,7 +330,7 @@ After enrichment: upsert to Postgres (transaction), index to search (with retry/
 
 ---
 
-## 8. Filter language (`pulse-filter`) — one grammar everywhere
+## 8. Filter language (`wireroom-filter`) — one grammar everywhere
 
 A single `Filter` struct (serde) used by REST query params, REST JSON body (`POST /v1/items/search`), WebSocket subscriptions, SSE query params, and webhook subscriptions.
 
@@ -347,7 +347,7 @@ Compilers:
 
 ---
 
-## 9. API (`pulse-gateway`)
+## 9. API (`wireroom-gateway`)
 
 ### General
 - Versioned under `/v1`. JSON. Errors as **RFC 9457 problem+json** with stable `type` URIs and a `request_id`.
@@ -385,7 +385,7 @@ GET  /v1/system/status              # ingest/enrich/bus/search health, per-sourc
 POST /v1/subscriptions/webhooks     # (milestone M7) filter + target URL + secret; HMAC-signed deliveries with retries
 POST /mcp                           # MCP Streamable HTTP endpoint (§9a)
 ```
-Admin operations (sources CRUD/enable/disable/test-fetch, reindex, backfill, DLQ replay) are **CLI only** (`pulse-admin`) in this version, or an `/admin/*` router that binds **only to a separate internal port** (default `127.0.0.1`), never the public listener.
+Admin operations (sources CRUD/enable/disable/test-fetch, reindex, backfill, DLQ replay) are **CLI only** (`wireroom-admin`) in this version, or an `/admin/*` router that binds **only to a separate internal port** (default `127.0.0.1`), never the public listener.
 
 ### WebSocket: `GET /v1/ws`
 - No auth. Optional `?client=<name>` label for metrics/logging only.
@@ -420,12 +420,12 @@ Requirements:
 ### SSE: `GET /v1/stream?<filter params>`
 One-way equivalent for simple clients; supports `Last-Event-ID` for catch-up.
 
-### 9a. MCP endpoint (`pulse-mcp`)
+### 9a. MCP endpoint (`wireroom-mcp`)
 Expose the platform to AI agents via MCP (Streamable HTTP at `/mcp`). Tools map directly onto existing services (no duplicate logic):
 `search_items(filter)`, `get_item(id)`, `get_cluster(id)`, `trending(filter)`, `get_brief(scope,key)`, `country_profile(code)`, `get_quotes(symbols)`, `quote_history(symbol, interval, from, to)`, `list_layers()`, `layer_events(id, bbox, from)`, `list_taxonomy()`.
 Tool inputs reuse the `Filter` JSON schema; outputs are compact JSON (cap result sizes). Include an MCP integration test.
 
-### 9b. Intelligence (`pulse-intel`, run by `pulse-intel-worker`)
+### 9b. Intelligence (`wireroom-intel`, run by `wireroom-intel-worker`)
 - **Briefs**: on a schedule (configurable, e.g. global every 30 min, continents hourly, top countries hourly, topics on demand), take the top clusters for the scope and ask the local LLM for a short neutral summary with bullet points, each bullet citing the item ids it came from. Strict prompt: summarize only the given items, no speculation. If the LLM is unavailable, produce an **extractive brief** (top headlines per cluster). Store briefs with model name, prompt version, input item ids. Push new briefs on the `briefs` WS channel.
 - **Trending**: clusters ranked by growth velocity (items/hour vs. baseline) and source diversity.
 - **Signal Index (per country, 0–100)**: transparent, configurable weighted blend of: news volume anomaly vs. 7/30-day baseline (z-score), share of negative sentiment, event severity in/near the country (from layers), category weights (e.g. conflict/disaster/unrest weigh more), and source diversity. Store as a Timescale time series; expose history; document the formula in `docs/signal-index.md` and show the component breakdown in the API so it's explainable. Label it clearly as an automated indicator, not an assessment.
@@ -462,7 +462,7 @@ Tool inputs reuse the `Filter` JSON schema; outputs are compact JSON (cap result
 ---
 
 ## 13. Quality bar
-- **Clean architecture**: domain in `pulse-core`, adapters at the edges, traits for every external dependency, dependency injection via constructor arguments / `Arc<dyn Trait>`; no global mutable state.
+- **Clean architecture**: domain in `wireroom-core`, adapters at the edges, traits for every external dependency, dependency injection via constructor arguments / `Arc<dyn Trait>`; no global mutable state.
 - Workspace-wide lints: `#![forbid(unsafe_code)]` (unless an ADR justifies it), `clippy::pedantic` warnings reviewed (allow-list documented), `missing_docs` on public items of library crates.
 - Config validated at startup with human-readable errors; secrets only from env/secret files, never committed. Provide `.env.example`.
 - **Tests**:
@@ -516,7 +516,7 @@ Purpose: see and test **every** API capability visually. It is a client of the p
 ## 14. Milestones (each must meet its acceptance criteria before moving on)
 
 **M0 — Foundation**
-Workspace, toolchain, lints, CI, Dockerfile, docker-compose (Postgres+Timescale+PostGIS, NATS JetStream, Meilisearch, Redis), `pulse-core` types, `pulse-config`, `pulse-telemetry`, migrations skeleton, taxonomy seed files + loader.
+Workspace, toolchain, lints, CI, Dockerfile, docker-compose (Postgres+Timescale+PostGIS, NATS JetStream, Meilisearch, Redis), `wireroom-core` types, `wireroom-config`, `wireroom-telemetry`, migrations skeleton, taxonomy seed files + loader.
 ✅ `docker compose up` starts all infra; every service binary starts, logs JSON, exposes `/healthz` & `/metrics`; CI green.
 
 **M1 — RSS ingestion end-to-end**
@@ -524,7 +524,7 @@ Workspace, toolchain, lints, CI, Dockerfile, docker-compose (Postgres+Timescale+
 ✅ Items flow into Postgres continuously; no duplicates on restart; source health visible; integration test passes.
 
 **M2 — Filter API**
-`pulse-filter` with SQL + Meili compilers (including `bbox` / `near` geo filters), Meilisearch indexing via outbox, REST endpoints (`/v1/items`, search, facets, taxonomy, sources, `/v1/geo/items`, `/v1/system/status`), problem+json errors, cursor pagination, OpenAPI docs, per-IP rate limits.
+`wireroom-filter` with SQL + Meili compilers (including `bbox` / `near` geo filters), Meilisearch indexing via outbox, REST endpoints (`/v1/items`, search, facets, taxonomy, sources, `/v1/geo/items`, `/v1/system/status`), problem+json errors, cursor pagination, OpenAPI docs, per-IP rate limits.
 ✅ Every filter field works and is documented with an example; property tests prove compiler consistency; `/docs` renders.
 
 **M3 — Real-time**
@@ -548,7 +548,7 @@ Event adapters (USGS, GDACS, NASA EONET, NASA FIRMS if key present, weather aler
 ✅ Live quote updates stream over WS for configured symbols on multiple exchanges; history endpoint returns candles; provider failure falls back automatically; dashboard markets panel shows live watchlist, sparklines, and exchange states.
 
 **M5b — Intelligence & MCP**
-`pulse-intel-worker` with briefs (Ollama + extractive fallback), Signal Index + history + component breakdown, anomaly signals, `/v1/briefs*`, `/v1/countries*`, `briefs`/`signals` WS channels, MCP endpoint with all tools from §9a.
+`wireroom-intel-worker` with briefs (Ollama + extractive fallback), Signal Index + history + component breakdown, anomaly signals, `/v1/briefs*`, `/v1/countries*`, `briefs`/`signals` WS channels, MCP endpoint with all tools from §9a.
 ✅ Briefs regenerate on schedule and cite real item ids; works with Ollama stopped (extractive fallback); dashboard shows briefs, choropleth, and country drawer; an MCP client can list and call every tool (integration test).
 
 **M6 — Translation & ML (feature-flagged)**
@@ -556,7 +556,7 @@ LibreTranslate translator with caching and budgets, `translate_to` support in RE
 ✅ Builds and passes tests both with and without `--features ml`; translated titles served when requested.
 
 **M7 — Extended sources & webhooks**
-`reddit`, `searxng`, `firecrawl`, YAML-defined `html` scraper (with optional headless), `weather`; webhook subscriptions with HMAC signatures, retries, DLQ, and SSRF protection; `pulse-admin` CLI for sources, reindex, backfill, DLQ replay; source hot reload.
+`reddit`, `searxng`, `firecrawl`, YAML-defined `html` scraper (with optional headless), `weather`; webhook subscriptions with HMAC signatures, retries, DLQ, and SSRF protection; `wireroom-admin` CLI for sources, reindex, backfill, DLQ replay; source hot reload.
 ✅ Adding a new RSS feed or YAML scraper requires no code change and no restart.
 
 **M8 — Hardening & launch readiness**

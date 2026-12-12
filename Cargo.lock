@@ -3311,276 +3311,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pulse-admin"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "futures",
- "pulse-config",
- "pulse-sources",
- "pulse-storage",
- "pulse-telemetry",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "pulse-bus"
-version = "0.1.0"
-dependencies = [
- "async-nats",
- "async-trait",
- "bytes",
- "futures",
- "hex",
- "metrics",
- "pulse-config",
- "pulse-core",
- "pulse-telemetry",
- "pulse-testkit",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "thiserror 2.0.21",
- "time",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "pulse-config"
-version = "0.1.0"
-dependencies = [
- "figment",
- "pulse-core",
- "serde",
- "serde-saphyr",
- "tempfile",
- "thiserror 2.0.21",
- "url",
-]
-
-[[package]]
-name = "pulse-core"
-version = "0.1.0"
-dependencies = [
- "insta",
- "proptest",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "time",
- "ulid",
- "url",
-]
-
-[[package]]
-name = "pulse-e2e"
-version = "0.1.0"
-dependencies = [
- "async-nats",
- "pulse-bus",
- "pulse-config",
- "pulse-core",
- "pulse-enrich",
- "pulse-enricher",
- "pulse-ingest",
- "pulse-sources",
- "pulse-storage",
- "pulse-testkit",
- "sqlx",
- "tempfile",
- "time",
- "tokio",
- "tokio-util",
- "wiremock",
-]
-
-[[package]]
-name = "pulse-enrich"
-version = "0.1.0"
-dependencies = [
- "hex",
- "html-escape",
- "insta",
- "lingua",
- "metrics",
- "pulse-config",
- "pulse-core",
- "serde_json",
- "sha2 0.11.3",
- "thiserror 2.0.21",
- "time",
- "tracing",
- "ulid",
- "url",
- "whatlang",
-]
-
-[[package]]
-name = "pulse-enricher"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bytes",
- "metrics",
- "pulse-bus",
- "pulse-config",
- "pulse-core",
- "pulse-enrich",
- "pulse-storage",
- "pulse-telemetry",
- "serde_json",
- "sqlx",
- "time",
- "tokio",
- "tokio-util",
- "tracing",
-]
-
-[[package]]
-name = "pulse-gateway"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "axum",
- "http-body-util",
- "pulse-config",
- "pulse-storage",
- "pulse-telemetry",
- "serde",
- "serde_json",
- "tokio",
- "tower",
- "tower-http 0.7.1",
- "tracing",
- "ulid",
-]
-
-[[package]]
-name = "pulse-ingest"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "metrics",
- "notify-debouncer-full",
- "pulse-bus",
- "pulse-config",
- "pulse-core",
- "pulse-sources",
- "pulse-storage",
- "pulse-telemetry",
- "serde_json",
- "sqlx",
- "thiserror 2.0.21",
- "time",
- "tokio",
- "tokio-util",
- "tracing",
- "ulid",
-]
-
-[[package]]
-name = "pulse-intel-worker"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "pulse-storage",
- "pulse-telemetry",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "pulse-sources"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "bytes",
- "feed-rs",
- "fred",
- "futures",
- "governor",
- "hex",
- "metrics",
- "pulse-config",
- "pulse-core",
- "pulse-telemetry",
- "pulse-testkit",
- "rand 0.10.5",
- "reqwest",
- "rustls",
- "serde",
- "serde-saphyr",
- "serde_json",
- "sha2 0.11.3",
- "tempfile",
- "texting_robots",
- "thiserror 2.0.21",
- "time",
- "tokio",
- "tokio-util",
- "tracing",
- "url",
- "wiremock",
-]
-
-[[package]]
-name = "pulse-storage"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "hex",
- "pulse-config",
- "pulse-core",
- "pulse-telemetry",
- "pulse-testkit",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "sqlx",
- "thiserror 2.0.21",
- "time",
- "tokio",
- "tracing",
- "ulid",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "pulse-telemetry"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "axum",
- "http-body-util",
- "metrics",
- "metrics-exporter-prometheus",
- "pulse-config",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "tower",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "pulse-testkit"
-version = "0.1.0"
-dependencies = [
- "testcontainers",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "quanta"
 version = "0.12.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5835,6 +5565,276 @@ dependencies = [
  "serde_json",
  "tokio",
  "url",
+]
+
+[[package]]
+name = "wireroom-admin"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "futures",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "url",
+ "wireroom-config",
+ "wireroom-sources",
+ "wireroom-storage",
+ "wireroom-telemetry",
+]
+
+[[package]]
+name = "wireroom-bus"
+version = "0.1.0"
+dependencies = [
+ "async-nats",
+ "async-trait",
+ "bytes",
+ "futures",
+ "hex",
+ "metrics",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tracing",
+ "wireroom-config",
+ "wireroom-core",
+ "wireroom-telemetry",
+ "wireroom-testkit",
+]
+
+[[package]]
+name = "wireroom-config"
+version = "0.1.0"
+dependencies = [
+ "figment",
+ "serde",
+ "serde-saphyr",
+ "tempfile",
+ "thiserror 2.0.21",
+ "url",
+ "wireroom-core",
+]
+
+[[package]]
+name = "wireroom-core"
+version = "0.1.0"
+dependencies = [
+ "insta",
+ "proptest",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "time",
+ "ulid",
+ "url",
+]
+
+[[package]]
+name = "wireroom-e2e"
+version = "0.1.0"
+dependencies = [
+ "async-nats",
+ "sqlx",
+ "tempfile",
+ "time",
+ "tokio",
+ "tokio-util",
+ "wiremock",
+ "wireroom-bus",
+ "wireroom-config",
+ "wireroom-core",
+ "wireroom-enrich",
+ "wireroom-enricher",
+ "wireroom-ingest",
+ "wireroom-sources",
+ "wireroom-storage",
+ "wireroom-testkit",
+]
+
+[[package]]
+name = "wireroom-enrich"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "html-escape",
+ "insta",
+ "lingua",
+ "metrics",
+ "serde_json",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "time",
+ "tracing",
+ "ulid",
+ "url",
+ "whatlang",
+ "wireroom-config",
+ "wireroom-core",
+]
+
+[[package]]
+name = "wireroom-enricher"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "metrics",
+ "serde_json",
+ "sqlx",
+ "time",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "wireroom-bus",
+ "wireroom-config",
+ "wireroom-core",
+ "wireroom-enrich",
+ "wireroom-storage",
+ "wireroom-telemetry",
+]
+
+[[package]]
+name = "wireroom-gateway"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "http-body-util",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower",
+ "tower-http 0.7.1",
+ "tracing",
+ "ulid",
+ "wireroom-config",
+ "wireroom-storage",
+ "wireroom-telemetry",
+]
+
+[[package]]
+name = "wireroom-ingest"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "metrics",
+ "notify-debouncer-full",
+ "serde_json",
+ "sqlx",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "ulid",
+ "wireroom-bus",
+ "wireroom-config",
+ "wireroom-core",
+ "wireroom-sources",
+ "wireroom-storage",
+ "wireroom-telemetry",
+]
+
+[[package]]
+name = "wireroom-intel-worker"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "tokio",
+ "tracing",
+ "wireroom-storage",
+ "wireroom-telemetry",
+]
+
+[[package]]
+name = "wireroom-sources"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "bytes",
+ "feed-rs",
+ "fred",
+ "futures",
+ "governor",
+ "hex",
+ "metrics",
+ "rand 0.10.5",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+ "sha2 0.11.3",
+ "tempfile",
+ "texting_robots",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "url",
+ "wiremock",
+ "wireroom-config",
+ "wireroom-core",
+ "wireroom-telemetry",
+ "wireroom-testkit",
+]
+
+[[package]]
+name = "wireroom-storage"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tracing",
+ "ulid",
+ "url",
+ "uuid",
+ "wireroom-config",
+ "wireroom-core",
+ "wireroom-telemetry",
+ "wireroom-testkit",
+]
+
+[[package]]
+name = "wireroom-telemetry"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "http-body-util",
+ "metrics",
+ "metrics-exporter-prometheus",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "tower",
+ "tracing",
+ "tracing-subscriber",
+ "wireroom-config",
+]
+
+[[package]]
+name = "wireroom-testkit"
+version = "0.1.0"
+dependencies = [
+ "testcontainers",
+ "thiserror 2.0.21",
 ]
 
 [[package]]

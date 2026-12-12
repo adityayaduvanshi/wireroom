@@ -19,7 +19,7 @@ from free sources and be reproducible.
 
 Option 3. `scripts/seed_taxonomy.sh` runs `scripts/seed_taxonomy.py` (Python standard library only,
 dev-only tool, not used in CI or at runtime), then validates the result with
-`pulse-admin taxonomy validate`. Sources:
+`wireroom-admin taxonomy validate`. Sources:
 
 | File | Source | Licence |
 |---|---|---|
@@ -39,4 +39,4 @@ overrides in the script.
 - Generated files carry a header with the source and date; they are reviewed in diffs like code.
 - ISO 3166-2 subdivisions and GeoNames cities need a much larger import; they come with the
   gazetteer in milestone M4.
-- Python is only needed to regenerate the data, not to build or run Pulse.
+- Python is only needed to regenerate the data, not to build or run Wireroom.

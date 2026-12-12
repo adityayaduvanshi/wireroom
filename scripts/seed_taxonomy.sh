@@ -22,5 +22,5 @@ fi
 "$python_bin" -I "$root/scripts/seed_taxonomy.py" --out "$root/config/taxonomy" --cache "$cache"
 
 if command -v cargo >/dev/null 2>&1; then
-  (cd "$root" && cargo run --quiet -p pulse-admin -- taxonomy validate)
+  (cd "$root" && cargo run --quiet -p wireroom-admin -- taxonomy validate)
 fi

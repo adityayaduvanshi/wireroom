@@ -1,0 +1,15 @@
+[package]
+name = "wireroom-testkit"
+description = "Test helpers for Wireroom: disposable infrastructure containers and fixtures."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+testcontainers.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

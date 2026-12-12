@@ -1,0 +1,28 @@
+//! Wireroom configuration.
+//!
+//! * [`ConfigLoader`] merges `config/default.yaml`, `config/<WIREROOM_ENV>.yaml` and `WIREROOM__*`
+//!   environment overrides (`WIREROOM__DATABASE__URL=...`), then validates the result.
+//! * [`load_taxonomy`] reads `config/taxonomy/*.yaml` into a validated [`wireroom_core::Taxonomy`].
+//!
+//! YAML is parsed with `serde-saphyr` (see ADR-0001).
+
+pub mod app;
+pub mod duration;
+pub mod load;
+pub mod pipeline;
+pub mod secret;
+pub mod taxonomy;
+
+pub use app::{
+    AppConfig, ConfigIssue, DatabaseConfig, GatewayConfig, LogFormat, MeilisearchConfig,
+    NatsConfig, OpsConfig, RedisConfig, ServicesConfig, TaxonomyConfig, TelemetryConfig,
+};
+pub use duration::HumanDuration;
+pub use load::{ConfigError, ConfigLoader};
+pub use pipeline::{
+    CircuitBreakerConfig, DomainLimits, EnricherConfig, FetchConfig, IngestConfig,
+    LanguageDetectionConfig, PollDefaults, RateLimitBackend, RobotsConfig, SourcesConfig,
+    StreamConfig, StreamsConfig,
+};
+pub use secret::Secret;
+pub use taxonomy::{TaxonomyLoadError, load_taxonomy, load_taxonomy_data};

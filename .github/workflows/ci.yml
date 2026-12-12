@@ -42,15 +42,15 @@ jobs:
       postgres:
         image: timescale/timescaledb-ha:pg18.7-ts2.32.3
         env:
-          POSTGRES_USER: pulse
-          POSTGRES_PASSWORD: pulse
-          POSTGRES_DB: pulse
+          POSTGRES_USER: wireroom
+          POSTGRES_PASSWORD: wireroom
+          POSTGRES_DB: wireroom
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U pulse -d pulse"
+          --health-cmd "pg_isready -U wireroom -d wireroom"
           --health-interval 5s --health-timeout 3s --health-retries 30
     env:
-      DATABASE_URL: postgres://pulse:pulse@localhost:5432/pulse
+      DATABASE_URL: postgres://wireroom:wireroom@localhost:5432/wireroom
       SQLX_OFFLINE: "false"
     steps:
       - uses: actions/checkout@v7
@@ -66,7 +66,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-      - run: cargo run --quiet -p pulse-admin -- taxonomy validate
+      - run: cargo run --quiet -p wireroom-admin -- taxonomy validate
 
   deny:
     runs-on: ubuntu-latest
@@ -93,6 +93,6 @@ jobs:
         with:
           context: .
           push: false
-          tags: pulse:ci
+          tags: wireroom:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max

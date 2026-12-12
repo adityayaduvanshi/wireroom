@@ -1,0 +1,35 @@
+[package]
+name = "wireroom-enricher"
+description = "Consumes raw items, enriches, stores and publishes them via a transactional outbox."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "wireroom-enricher"
+path = "src/main.rs"
+
+[dependencies]
+wireroom-bus.workspace = true
+wireroom-config.workspace = true
+wireroom-core.workspace = true
+wireroom-enrich.workspace = true
+wireroom-storage.workspace = true
+wireroom-telemetry.workspace = true
+anyhow.workspace = true
+bytes.workspace = true
+metrics.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

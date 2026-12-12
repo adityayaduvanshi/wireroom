@@ -17,12 +17,12 @@ The spec needs PostgreSQL with both TimescaleDB and PostGIS in one image.
 ## Decision
 
 Use `timescale/timescaledb-ha:pg18.7-ts2.32.3` (PostgreSQL 18, TimescaleDB 2.32, PostGIS 3.7) in
-`docker-compose.yml`, CI and `pulse-testkit`. The tag is pinned and must be changed in all three
+`docker-compose.yml`, CI and `wireroom-testkit`. The tag is pinned and must be changed in all three
 places together.
 
-In compose, Postgres is published on host port **55432** (`PULSE_POSTGRES_PORT`), not 5432, so it
+In compose, Postgres is published on host port **55432** (`WIREROOM_POSTGRES_PORT`), not 5432, so it
 does not collide with a locally installed PostgreSQL. The gateway's host port is configurable with
-`PULSE_GATEWAY_PORT` (default 8080).
+`WIREROOM_GATEWAY_PORT` (default 8080).
 
 ## Consequences
 

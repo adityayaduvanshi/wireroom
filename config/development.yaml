@@ -1,9 +1,9 @@
 # Local development (cargo run against `docker compose up -d` infrastructure).
 telemetry:
-  log_filter: "info,pulse_core=debug,pulse_config=debug,pulse_storage=debug,pulse_telemetry=debug,pulse_ingest=debug,pulse_enricher=debug,pulse_gateway=debug,pulse_intel_worker=debug,sqlx=warn"
+  log_filter: "info,wireroom_core=debug,wireroom_config=debug,wireroom_storage=debug,wireroom_telemetry=debug,wireroom_ingest=debug,wireroom_enricher=debug,wireroom_gateway=debug,wireroom_intel_worker=debug,sqlx=warn"
 
 database:
-  url: "postgres://pulse:pulse@localhost:55432/pulse"   # docker compose maps Postgres to 55432
+  url: "postgres://wireroom:wireroom@localhost:55432/wireroom"   # docker compose maps Postgres to 55432
   run_migrations: true
 
 services:
