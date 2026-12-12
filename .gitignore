@@ -6,6 +6,7 @@
 .env.*
 !.env.example
 /data/
+/scripts/.cache/
 node_modules/
 dist/
 .DS_Store

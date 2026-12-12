@@ -1,0 +1,88 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "services/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+# internal
+pulse-core = { path = "crates/pulse-core" }
+pulse-config = { path = "crates/pulse-config" }
+pulse-telemetry = { path = "crates/pulse-telemetry" }
+pulse-storage = { path = "crates/pulse-storage" }
+pulse-testkit = { path = "crates/pulse-testkit" }
+
+# async / http
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "signal", "net", "time", "sync", "io-util"] }
+tokio-util = { version = "0.7.20", features = ["rt"] }
+async-trait = "0.1.92"
+axum = { version = "0.8.9", default-features = false, features = ["http1", "http2", "json", "query", "tokio", "tower-log", "tracing", "matched-path"] }
+tower = { version = "0.5.3", features = ["util", "timeout"] }
+tower-http = { version = "0.7.1", features = ["trace", "cors", "compression-gzip", "compression-br", "timeout", "request-id", "catch-panic", "limit", "util", "sensitive-headers"] }
+
+# serialization / config
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+serde-saphyr = { version = "3.0.0", default-features = false, features = ["deserialize", "serialize", "figment"] }
+figment = { version = "0.10.19", features = ["env"] }
+
+# domain
+ulid = { version = "3.0.0", features = ["serde"] }
+time = { version = "0.3.55", features = ["serde", "serde-well-known", "macros", "formatting", "parsing"] }
+url = { version = "2.5.9", features = ["serde"] }
+
+# errors
+thiserror = "2.0.21"
+anyhow = "1.0.105"
+
+# observability
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json", "fmt", "ansi"] }
+metrics = "0.25.1"
+metrics-exporter-prometheus = { version = "0.19.0", default-features = false }
+
+# storage
+sqlx = { version = "0.9.1", default-features = false, features = ["macros", "migrate", "json", "postgres", "runtime-tokio", "tls-rustls-ring-webpki", "time"] }
+
+# cli
+clap = { version = "4.6.10", features = ["derive", "env"] }
+
+# testing
+insta = { version = "1.49.0", features = ["json"] }
+proptest = "1.12.0"
+tempfile = "3.27.0"
+http-body-util = "0.1.5"
+testcontainers = "0.29.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Reviewed pedantic allow-list (see docs/adr/0004-lint-policy.md)
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+# Panics in non-test code are forbidden (CLAUDE.md section 0.5)
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev.package."*"]
+opt-level = 1
