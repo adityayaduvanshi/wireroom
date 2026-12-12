@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Smoke test for the local stack.
+#
+#   scripts/smoke.sh            # docker compose up -d --build, then check
+#   SKIP_UP=1 scripts/smoke.sh  # check an already running stack
+#
+# Checks: every service is healthy and ready, exposes Prometheus metrics, logs JSON; the gateway
+# answers on its public port with request ids and problem+json; migrations and taxonomy are loaded.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+
+if [[ -f .env ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source .env
+  set +a
+fi
+gateway_port="${PULSE_GATEWAY_PORT:-8080}"
+python_bin="$(command -v python3 || command -v python || true)"
+
+failures=0
+pass() { printf '  \033[32mok\033[0m   %s\n' "$1"; }
+fail() { printf '  \033[31mFAIL\033[0m %s\n' "$1"; failures=$((failures + 1)); }
+
+if [[ "${SKIP_UP:-0}" != "1" ]]; then
+  echo "==> docker compose up"
+  docker compose up -d --build --wait --wait-timeout 300 \
+    postgres nats meilisearch redis ingest enricher gateway intel-worker
+fi
+
+echo "==> migrations and taxonomy"
+if [[ "$(docker compose ps -a --format '{{.Service}} {{.ExitCode}}' migrate)" == "migrate 0" ]]; then
+  pass "migrate job exited 0"
+else
+  fail "migrate job did not exit 0"
+fi
+countries="$(docker compose exec -T postgres psql -U pulse -d pulse -tAc 'SELECT count(*) FROM countries' | tr -d '[:space:]')"
+if [[ "${countries:-0}" -ge 249 ]]; then pass "taxonomy synced ($countries countries)"; else fail "taxonomy not synced (countries=$countries)"; fi
+
+http_status() { curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$1" || true; }
+
+check_service() {
+  local service="$1" port="$2" name="$3"
+  echo "==> $service"
+  [[ "$(http_status "http://127.0.0.1:$port/healthz")" == "200" ]] && pass "/healthz" || fail "/healthz on :$port"
+  local ready
+  ready="$(curl -s --max-time 5 "http://127.0.0.1:$port/readyz" || true)"
+  [[ "$ready" == *'"status":"ready"'* ]] && pass "/readyz ready" || fail "/readyz: $ready"
+  local metrics
+  metrics="$(curl -s --max-time 5 "http://127.0.0.1:$port/metrics" || true)"
+  [[ "$metrics" == *"pulse_build_info{"*"service=\"$name\""* ]] && pass "/metrics exposes pulse_build_info" \
+    || fail "/metrics missing pulse_build_info for $name"
+  local logs
+  logs="$(docker compose logs --no-log-prefix --no-color "$service" 2>/dev/null | head -n 20)"
+  if [[ -n "$python_bin" ]] && printf '%s\n' "$logs" | "$python_bin" -c '
+import json, sys
+lines = [l for l in sys.stdin.read().splitlines() if l.strip()]
+assert lines, "no log lines"
+for l in lines:
+    json.loads(l)
+'; then
+    pass "logs are JSON lines"
+  else
+    fail "logs are not JSON lines"
+  fi
+}
+
+check_service ingest 9101 pulse-ingest
+check_service enricher 9102 pulse-enricher
+check_service gateway 9103 pulse-gateway
+check_service intel-worker 9104 pulse-intel-worker
+
+echo "==> gateway public API (:$gateway_port)"
+headers="$(curl -s -D - -o /dev/null --max-time 5 "http://127.0.0.1:$gateway_port/healthz" || true)"
+[[ "$headers" == *" 200"* ]] && pass "/healthz 200" || fail "/healthz"
+grep -qi '^x-request-id:' <<<"$headers" && pass "x-request-id header" || fail "x-request-id header missing"
+problem="$(curl -s -D - --max-time 5 "http://127.0.0.1:$gateway_port/v1/does-not-exist" || true)"
+grep -qi 'content-type: application/problem+json' <<<"$problem" && pass "unknown route -> problem+json" \
+  || fail "unknown route is not problem+json"
+[[ "$(http_status "http://127.0.0.1:$gateway_port/readyz")" == "200" ]] && pass "/readyz 200" || fail "/readyz"
+
+echo
+if [[ "$failures" -eq 0 ]]; then
+  echo "smoke test passed"
+else
+  echo "smoke test FAILED ($failures check(s))"
+  exit 1
+fi
