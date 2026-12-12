@@ -23,6 +23,7 @@ macro_rules! bounded_f32 {
         $(#[$meta])*
         #[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Serialize, Deserialize)]
         #[serde(try_from = "f32", into = "f32")]
+        #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
         pub struct $name(f32);
 
         impl $name {
@@ -109,6 +110,7 @@ bounded_f32!(
 /// Source reliability tier: `1` (most reliable, e.g. wire services) ..= `5` (least).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(try_from = "u8", into = "u8")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ReliabilityTier(u8);
 
 impl ReliabilityTier {

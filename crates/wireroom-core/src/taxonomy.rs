@@ -15,6 +15,7 @@ use crate::item::Region;
 
 /// A category (IPTC Media Topic or custom).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Category {
     /// Slug id.
     pub id: CategoryId,
@@ -36,6 +37,7 @@ pub struct Category {
 
 /// A UN M49 region at continent level.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Continent {
     /// Slug id.
     pub id: ContinentId,
@@ -48,6 +50,7 @@ pub struct Continent {
 
 /// A UN M49 sub-region or intermediate region.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Subregion {
     /// Slug id.
     pub id: SubregionId,
@@ -64,6 +67,7 @@ pub struct Subregion {
 
 /// An ISO 3166-1 country or area.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Country {
     /// Alpha-2 code.
     pub code: CountryCode,
@@ -98,6 +102,7 @@ pub struct Country {
 
 /// An ISO 639-1 language.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Language {
     /// ISO 639-1 code.
     pub code: LanguageCode,
@@ -110,6 +115,7 @@ pub struct Language {
 
 /// A political / economic bloc defined as a list of member countries.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Bloc {
     /// Id (e.g. `EU`).
     pub id: BlocId,

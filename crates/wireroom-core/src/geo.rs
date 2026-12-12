@@ -19,6 +19,7 @@ pub enum GeoError {
 /// A WGS84 point.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(try_from = "RawPoint")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct GeoPoint {
     lat: f64,
     lon: f64,
@@ -73,6 +74,7 @@ impl GeoPoint {
 /// How precisely an item's [`GeoPoint`] locates it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum GeoPrecision {
     /// Coordinates from the source itself (e.g. an earthquake epicentre).
     Exact,
@@ -87,6 +89,7 @@ pub enum GeoPrecision {
 /// Geographic reach of a story.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum GeoScope {
     /// Local (city / region) relevance.
     Local,
@@ -98,6 +101,7 @@ pub enum GeoScope {
 
 /// A GeoJSON position: `[longitude, latitude]`.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(value_type = Vec<f64>))]
 pub struct Position(pub [f64; 2]);
 
 impl Position {
@@ -109,6 +113,7 @@ impl Position {
 /// A GeoJSON geometry (RFC 7946) restricted to the types Wireroom uses.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", content = "coordinates")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum Geometry {
     /// A single position.
     Point(Position),

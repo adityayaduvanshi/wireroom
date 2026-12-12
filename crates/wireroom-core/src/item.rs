@@ -24,6 +24,7 @@ pub const MAX_SUMMARY_CHARS: usize = 2_000;
 /// Kind of content an item represents.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum ItemType {
     /// News article / headline.
     News,
@@ -189,6 +190,7 @@ impl fmt::Display for EventKind {
 /// Lifecycle state of an event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum EventStatus {
     /// Ongoing / currently in effect.
     Active,
@@ -202,6 +204,7 @@ pub enum EventStatus {
 
 /// A source-native severity measure (e.g. magnitude 6.1, alert level "red").
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct NativeSeverity {
     /// Numeric value, when the source provides one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -215,6 +218,7 @@ pub struct NativeSeverity {
 
 /// Event-specific data for [`ItemType::Event`] items.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct EventData {
     /// Event kind.
     pub kind: EventKind,
@@ -247,6 +251,7 @@ pub struct EventData {
 /// Session state of the market a quote comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum MarketState {
     /// Pre-market session.
     Pre,
@@ -264,6 +269,7 @@ pub enum MarketState {
 
 /// Market data for quote-like items.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct MarketData {
     /// Symbol / ticker.
     pub symbol: Symbol,
@@ -291,6 +297,7 @@ pub struct MarketData {
 
 /// Reference to the source an item came from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct SourceRef {
     /// Source id.
     pub id: SourceId,
@@ -308,6 +315,7 @@ pub struct SourceRef {
 
 /// A translated title / summary.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Translation {
     /// Target language.
     pub lang: LanguageCode,
@@ -320,6 +328,7 @@ pub struct Translation {
 
 /// Geographic attribution of an item.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Region {
     /// Continent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -350,6 +359,7 @@ impl Region {
 
 /// Named entities mentioned in an item.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Entities {
     /// People.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -368,6 +378,7 @@ pub struct Entities {
 /// Which pipeline stage produced a field value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum ProvenanceSource {
     /// Taken from the source definition defaults or the source's own data.
     SourceDefault,
@@ -384,6 +395,7 @@ pub enum ProvenanceSource {
 /// Enriched fields whose provenance is tracked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub enum ClassifiedField {
     /// `language`
     Language,
@@ -411,6 +423,7 @@ pub enum ClassifiedField {
 
 /// Provenance of one field.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Provenance {
     /// Producing stage.
     pub source: ProvenanceSource,
@@ -424,6 +437,7 @@ pub struct Provenance {
 /// Per-field provenance for debugging and quality measurement.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(transparent)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ClassificationMeta(pub BTreeMap<ClassifiedField, Provenance>);
 
 impl ClassificationMeta {
@@ -446,8 +460,10 @@ impl ClassificationMeta {
 
 /// The unified item. One schema for news, quotes, events and everything else.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Item {
-    /// Sortable unique id.
+    /// Sortable unique id (ULID).
+    #[cfg_attr(feature = "openapi", schema(value_type = String, example = "01JF0000000000000000000000"))]
     pub id: Ulid,
     /// Content type.
     pub item_type: ItemType,
@@ -510,8 +526,9 @@ pub struct Item {
     pub sentiment: Option<Sentiment>,
     /// Importance score.
     pub importance: Importance,
-    /// Story cluster.
+    /// Story cluster (ULID).
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>))]
     pub cluster_id: Option<Ulid>,
     /// Market data (market item types only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -829,4 +846,23 @@ mod tests {
             ProvenanceSource::Ml
         );
     }
+}
+
+#[cfg(feature = "openapi")]
+mod openapi {
+    use utoipa::openapi::RefOr;
+    use utoipa::openapi::schema::{ObjectBuilder, Schema, Type};
+
+    impl utoipa::PartialSchema for super::EventKind {
+        fn schema() -> RefOr<Schema> {
+            ObjectBuilder::new()
+                .schema_type(Type::String)
+                .description(Some(
+                    "earthquake, wildfire, flood, cyclone, volcano, drought, severe-weather, flight, outage, or a configured kebab-case kind",
+                ))
+                .into()
+        }
+    }
+
+    impl utoipa::ToSchema for super::EventKind {}
 }
