@@ -51,8 +51,8 @@ Crates are created **when their milestone starts** — no empty placeholder crat
 | `wireroom-sources` | M1 | `Source` trait, YAML definitions + registry, shared `FetchContext` (robots.txt, per-domain Redis/memory rate limits, concurrency caps, conditional GET, retries), polling policy, `rss` adapter. |
 | `wireroom-enrich` | M1 | Composable `Stage` pipeline: normalize, dedupe keys, language (lingua + whatlang), source defaults. |
 | `wireroom-e2e` | M1 | Test-only crate: end-to-end tests across ingest, bus, enricher and storage. |
-| `wireroom-filter` | M2 | `Filter` parsing/validation + SQL / Meili / in-memory compilers. |
-| `wireroom-search` | M2 | `SearchIndex` trait + Meilisearch impl. |
+| `wireroom-filter` | M2 | `Filter` wire format (query/JSON), strict validation against the taxonomy, and three compilers with identical semantics: in-memory matcher, parameterized SQL, escaped Meilisearch expression (ADR-0010). |
+| `wireroom-search` | M2 | `SearchIndex` trait + Meilisearch implementation over its REST API (no SDK; ADR-0010). |
 | `wireroom-geo` | M4 | Gazetteer, geocoding, GeoJSON builders. |
 | `wireroom-intel` | M5b | Briefs, trending, Signal Index, anomalies. |
 | `wireroom-mcp` | M5b | MCP Streamable-HTTP server. |
@@ -90,7 +90,14 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   - [x] Postgres: sources/source_state (health), items hypertable, item_keys, transactional outbox + relay to ITEMS
   - [x] 293 verified feeds, 68 countries, 32 languages; `wireroom-admin sources validate|list|check`
   - [x] Integration tests (bus, storage, e2e incl. restart without duplicates and hot reload); smoke test extended
-- [ ] **M2 — Filter API**
+- [x] **M2 — Filter API** (completed 2026-12-13; see report below)
+  - [x] `wireroom-filter`: one grammar for query params and JSON; strict validation (unknown fields/codes, limits) with per-field errors
+  - [x] Compilers: in-memory matcher, parameterized SQL (incl. `bbox`/`near` via PostGIS), escaped Meilisearch filter
+  - [x] Property test: matcher = SQL = Meilisearch on random items × filters
+  - [x] Search indexing via the outbox (`indexed_at`), `wireroom-admin search reindex` (atomic swap), auto-index on bootstrap
+  - [x] REST: `/v1/items`, `POST /v1/items/search`, `/v1/items/{id}`, `/v1/facets`, `/v1/geo/items` (+ clustering), `/v1/taxonomy/*`, `/v1/languages`, `/v1/sources`, `/v1/system/status`
+  - [x] problem+json (RFC 9457), signed cursors (keyset for Postgres, offset for search), ETags, per-IP rate limits (Redis) with `RateLimit-*`
+  - [x] OpenAPI 3.1 at `/openapi.json`, Scalar docs at `/docs`; `docs/api.md` documents every filter field with an example
 - [ ] **M3 — Real-time**
 - [ ] **M3b — Test dashboard v1**
 - [ ] **M4 — Global enrichment**
@@ -149,13 +156,11 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 | Item | Deferred to | Reason |
 |---|---|---|
 | `Filter` struct in `wireroom-core` | M2 | Designed together with its compilers and property tests. |
-| Meilisearch readiness check | M2 | Added with `wireroom-search` (NATS and Redis checks landed in M1). |
 | Geo point from source country centroid | M4 | Geo stage (with jitter and precision) is part of the gazetteer work. |
 | Hot reload inside docker compose on Windows hosts | — | Bind-mount file events do not reach Linux containers from Windows; edits apply on `docker compose restart ingest`. Native and Linux hosts reload live. |
 | ISO 3166-2 subdivisions, GeoNames cities | M4 | Need the gazetteer import pipeline. |
 | Firecrawl compose profile | M7 | Self-hosted Firecrawl is a multi-container stack; added with its adapter. |
 | Dashboard compose service | M3b | Dashboard does not exist before M3b. |
+| `layer` filter field | M4b | Shorthand for a map layer's filter; needs `config/layers.yaml`. |
 | Grafana starter dashboard JSON | M8 | Metrics worth charting appear from M1 on; spec puts it in M8. |
-| `ClientIdentity` extractor, per-IP rate limits | M2 | Built with the `/v1` API they protect. |
-| `docs/api.md`, `docs/sources.md` | M2 / M1 | Nothing to document before the API and sources exist. |
 | Coverage measurement (`cargo llvm-cov`) | M8 | Target applies to the finished library crates. |

@@ -7,10 +7,9 @@ them into one `Item` schema, enriches and geolocates them, and serves them throu
 API, WebSocket/SSE push, GeoJSON map layers, AI briefs and an MCP endpoint. A test dashboard
 exercises the whole API.
 
-> **Status: milestone M0 (foundation).** The workspace, domain model, configuration, taxonomy,
-> storage, observability and container stack are in place. Every service starts, logs JSON and
-> exposes health and metrics endpoints. Ingestion, the `/v1` API, real-time delivery and the
-> dashboard arrive in later milestones; see [`PLAN.md`](PLAN.md).
+> **Status: milestone M2.** 292 verified feeds (68 countries, 32 languages) are ingested, enriched,
+> stored and indexed continuously, and served by the `/v1` filter API with OpenAPI docs at `/docs`.
+> Real-time delivery (WebSocket/SSE) and the dashboard come next; see [`PLAN.md`](PLAN.md).
 
 ## Quickstart
 
@@ -21,8 +20,9 @@ git clone https://github.com/adityayaduvanshi/wireroom.git && cd wireroom
 cp .env.example .env             # optional: change ports/passwords
 docker compose up -d --build      # infrastructure + all services
 scripts/smoke.sh                  # verify everything is healthy
-curl -i http://localhost:8080/healthz
-curl -s http://localhost:8080/readyz
+curl -s 'http://localhost:8080/v1/items?country=IN&from=24h&limit=5'
+curl -s 'http://localhost:8080/v1/items?q=climate&lang=en'
+# interactive API docs: http://localhost:8080/docs   (import /openapi.json into Postman)
 ```
 
 `http://localhost:9101/metrics` … `:9104/metrics` expose Prometheus metrics for ingest, enricher,
@@ -58,7 +58,7 @@ After changing a SQL query, refresh the offline query data with
 | `services/` | Binaries: `wireroom-ingest`, `wireroom-enricher`, `wireroom-gateway`, `wireroom-intel-worker`, `wireroom-admin` |
 | `config/` | YAML configuration and taxonomies |
 | `migrations/` | Reversible SQL migrations |
-| `docs/` | Architecture, operations, ADRs |
+| `docs/` | API guide (`api.md`), sources guide, architecture, operations, ADRs |
 | `scripts/` | Smoke test, taxonomy seeding |
 
 ## Data sources and licences

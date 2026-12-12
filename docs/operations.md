@@ -43,6 +43,19 @@ docker compose run --rm migrate wireroom-admin taxonomy sync
 docker compose run --rm migrate wireroom-admin config check       # print effective config, secrets redacted
 ```
 
+## Search index
+
+The enricher indexes every stored item into Meilisearch through the outbox (`outbox.indexed_at`);
+`/v1/system/status` shows `pipeline.outbox_unindexed` and `search.documents`.
+
+```bash
+docker compose run --rm migrate wireroom-admin search stats
+docker compose run --rm migrate wireroom-admin search reindex   # rebuild from Postgres, atomic swap
+```
+
+`bootstrap` (the compose `migrate` job) reindexes automatically when the index is empty but items
+exist, e.g. on a fresh Meilisearch volume.
+
 ## Scaling
 
 All services are stateless; scale with `docker compose up -d --scale enricher=3`. The gateway and
