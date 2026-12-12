@@ -1,0 +1,185 @@
+# Pulse local stack. `docker compose up -d` starts infrastructure + all services.
+# Optional profiles: `--profile llm` (Ollama), `--profile translate` (LibreTranslate),
+# `--profile observability` (Prometheus + Grafana).
+name: pulse
+
+# One image for every Pulse binary. Only `migrate` declares `build:` (several services building the
+# same tag race on export); the others reuse the image and never try to pull it.
+x-pulse: &pulse
+  image: pulse:local
+  pull_policy: never
+  restart: unless-stopped
+  environment: &pulse-env
+    PULSE_ENV: production
+    PULSE__DATABASE__URL: "postgres://pulse:${POSTGRES_PASSWORD:-pulse}@postgres:5432/pulse"
+    PULSE__MEILISEARCH__API_KEY: "${MEILI_MASTER_KEY:-pulse-dev-master-key-change-me}"
+    RUST_LOG: "${RUST_LOG:-}"
+
+x-pulse-deps: &pulse-deps
+  migrate:
+    condition: service_completed_successfully
+  nats:
+    condition: service_healthy
+  meilisearch:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+
+services:
+  # ---------------------------------------------------------------- infrastructure
+  postgres:
+    image: timescale/timescaledb-ha:pg18.7-ts2.32.3   # PostgreSQL 18 + TimescaleDB + PostGIS
+    environment:
+      POSTGRES_USER: pulse
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-pulse}"
+      POSTGRES_DB: pulse
+    # Host port 55432 avoids clashing with a locally installed PostgreSQL.
+    ports: ["127.0.0.1:${PULSE_POSTGRES_PORT:-55432}:5432"]
+    volumes: ["pgdata:/home/postgres/pgdata"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulse -d pulse"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  nats:
+    image: nats:2.15-alpine
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports: ["127.0.0.1:4222:4222", "127.0.0.1:8222:8222"]
+    volumes: ["natsdata:/data"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8222/healthz?js-enabled-only=true"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.60
+    environment:
+      MEILI_MASTER_KEY: "${MEILI_MASTER_KEY:-pulse-dev-master-key-change-me}"
+      MEILI_ENV: development
+      MEILI_NO_ANALYTICS: "true"
+    ports: ["127.0.0.1:7700:7700"]
+    volumes: ["meilidata:/meili_data"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7700/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.6-alpine
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["redisdata:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- pulse services
+  migrate:
+    <<: *pulse
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: "no"
+    command: ["pulse-admin", "bootstrap"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ingest:
+    <<: *pulse
+    command: ["pulse-ingest"]
+    ports: ["127.0.0.1:9101:9101"]
+    healthcheck: &probe
+      test: ["CMD", "pulse-admin", "probe", "http://127.0.0.1:9101/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    depends_on: *pulse-deps
+
+  enricher:
+    <<: *pulse
+    command: ["pulse-enricher"]
+    ports: ["127.0.0.1:9102:9102"]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "pulse-admin", "probe", "http://127.0.0.1:9102/healthz"]
+    depends_on: *pulse-deps
+
+  gateway:
+    <<: *pulse
+    command: ["pulse-gateway"]
+    ports: ["${PULSE_GATEWAY_PORT:-8080}:8080", "127.0.0.1:9103:9103"]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "pulse-admin", "probe", "http://127.0.0.1:8080/healthz"]
+    depends_on: *pulse-deps
+
+  intel-worker:
+    <<: *pulse
+    command: ["pulse-intel-worker"]
+    ports: ["127.0.0.1:9104:9104"]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "pulse-admin", "probe", "http://127.0.0.1:9104/healthz"]
+    depends_on: *pulse-deps
+
+  # ---------------------------------------------------------------- optional profiles
+  ollama:
+    image: ollama/ollama:0.40.22
+    profiles: ["llm"]
+    ports: ["127.0.0.1:11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+    restart: unless-stopped
+
+  libretranslate:
+    image: libretranslate/libretranslate:v1.10.0
+    profiles: ["translate"]
+    environment:
+      LT_LOAD_ONLY: "en,de,fr,es,it,pt,ru,zh,ja,ar,hi"
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: ["libretranslate:/home/libretranslate/.local"]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    profiles: ["observability"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - "./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"
+      - "prometheus:/prometheus"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    profiles: ["observability"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    ports: ["127.0.0.1:3001:3000"]
+    volumes:
+      - "./deploy/grafana/provisioning:/etc/grafana/provisioning:ro"
+      - "grafana:/var/lib/grafana"
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  natsdata:
+  meilidata:
+  redisdata:
+  ollama:
+  libretranslate:
+  prometheus:
+  grafana:

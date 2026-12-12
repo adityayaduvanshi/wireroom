@@ -1,0 +1,19 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: pulse
+    static_configs:
+      - targets: ["ingest:9101"]
+        labels: { component: ingest }
+      - targets: ["enricher:9102"]
+        labels: { component: enricher }
+      - targets: ["gateway:9103"]
+        labels: { component: gateway }
+      - targets: ["intel-worker:9104"]
+        labels: { component: intel-worker }
+  - job_name: nats
+    metrics_path: /varz
+    static_configs:
+      - targets: ["nats:8222"]
