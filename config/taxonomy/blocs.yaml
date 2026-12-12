@@ -1,0 +1,61 @@
+# Hand-maintained. Political / economic blocs as lists of ISO 3166-1 alpha-2 member countries.
+# Filterable as `bloc=EU`. Verify memberships when updating `as_of`; supranational members
+# (e.g. the EU in the G20) cannot be expressed as countries and are mentioned in `note`.
+blocs:
+  - id: EU
+    name: "European Union"
+    as_of: "2026-06-01"
+    members: [AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE]
+  - id: G7
+    name: "Group of Seven"
+    as_of: "2026-06-01"
+    members: [CA, FR, DE, IT, JP, GB, US]
+    note: "The European Union also participates."
+  - id: G20
+    name: "Group of Twenty"
+    as_of: "2026-06-01"
+    members: [AR, AU, BR, CA, CN, FR, DE, IN, ID, IT, JP, KR, MX, RU, SA, ZA, TR, GB, US]
+    note: "The European Union and the African Union are also members."
+  - id: ASEAN
+    name: "Association of Southeast Asian Nations"
+    as_of: "2026-06-01"
+    members: [BN, KH, ID, LA, MY, MM, PH, SG, TH, VN, TL]
+  - id: GCC
+    name: "Gulf Cooperation Council"
+    as_of: "2026-06-01"
+    members: [BH, KW, OM, QA, SA, AE]
+  - id: NATO
+    name: "North Atlantic Treaty Organization"
+    as_of: "2026-06-01"
+    members: [AL, BE, BG, CA, HR, CZ, DK, EE, FI, FR, DE, GR, HU, IS, IT, LV, LT, LU, ME, NL, MK, NO, PL, PT, RO, SK, SI, ES, SE, TR, GB, US]
+  - id: BRICS
+    name: "BRICS"
+    as_of: "2026-06-01"
+    members: [BR, RU, IN, CN, ZA, EG, ET, IR, AE, ID]
+    note: "Saudi Arabia was invited but has not formally confirmed membership."
+  - id: AU
+    name: "African Union"
+    as_of: "2026-06-01"
+    members: [DZ, AO, BJ, BW, BF, BI, CV, CM, CF, TD, KM, CG, CD, CI, DJ, EG, GQ, ER, SZ, ET, GA, GM, GH, GN, GW, KE, LS, LR, LY, MG, MW, ML, MR, MU, MA, MZ, NA, NE, NG, RW, EH, ST, SN, SC, SL, SO, ZA, SS, SD, TZ, TG, TN, UG, ZM, ZW]
+    note: "Includes members whose participation is currently suspended. EH = Sahrawi Arab Democratic Republic."
+  - id: OPEC
+    name: "Organization of the Petroleum Exporting Countries"
+    as_of: "2026-06-01"
+    members: [DZ, CG, GQ, GA, IR, IQ, KW, LY, NG, SA, AE, VE]
+  - id: MERCOSUR
+    name: "Southern Common Market (Mercosur)"
+    as_of: "2026-06-01"
+    members: [AR, BR, PY, UY, BO]
+    note: "Venezuela is suspended and not listed."
+  - id: USMCA
+    name: "United States-Mexico-Canada Agreement"
+    as_of: "2026-06-01"
+    members: [US, MX, CA]
+  - id: SCO
+    name: "Shanghai Cooperation Organisation"
+    as_of: "2026-06-01"
+    members: [CN, IN, KZ, KG, PK, RU, TJ, UZ, IR, BY]
+  - id: FIVEEYES
+    name: "Five Eyes"
+    as_of: "2026-06-01"
+    members: [AU, CA, NZ, GB, US]
