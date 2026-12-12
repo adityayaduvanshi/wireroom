@@ -1,0 +1,26 @@
+[package]
+name = "wireroom-filter"
+description = "Wireroom filter grammar: parsing, validation, and compilers to SQL, Meilisearch and an in-memory matcher."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+wireroom-config.workspace = true
+wireroom-core.workspace = true
+form_urlencoded.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+ulid.workspace = true
+utoipa.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true
