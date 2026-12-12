@@ -108,12 +108,6 @@
   url: "https://www.elnacional.com/feed/"
   defaults: { language: es, region: { country: VE }, scope: national }
   reliability_tier: 2
-- id: 14ymedio
-  type: rss
-  name: "14ymedio"
-  url: "https://www.14ymedio.com/rss/"
-  defaults: { language: es, region: { country: CU }, scope: national }
-  reliability_tier: 3
 - id: prensa-libre
   type: rss
   name: "Prensa Libre"
