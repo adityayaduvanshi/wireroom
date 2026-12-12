@@ -4,6 +4,14 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+/// The `f64` whose shortest decimal form equals the `f32`'s shortest decimal form.
+pub fn shortest_f64(value: f32) -> f64 {
+    value
+        .to_string()
+        .parse()
+        .unwrap_or_else(|_| f64::from(value))
+}
+
 /// A number was outside its allowed range or not finite.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 #[error("{kind} must be a finite number in {min}..={max}, got {value}")]
@@ -21,8 +29,8 @@ pub struct RangeError {
 macro_rules! bounded_f32 {
     ($(#[$meta:meta])* $name:ident, $kind:literal, $min:expr, $max:expr) => {
         $(#[$meta])*
-        #[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Serialize, Deserialize)]
-        #[serde(try_from = "f32", into = "f32")]
+        #[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Deserialize)]
+        #[serde(try_from = "f32")]
         #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
         pub struct $name(f32);
 
@@ -67,6 +75,14 @@ macro_rules! bounded_f32 {
         impl From<$name> for f32 {
             fn from(value: $name) -> Self {
                 value.0
+            }
+        }
+
+        impl Serialize for $name {
+            /// Serializes the shortest decimal form of the `f32` (`0.6`, not `0.6000000238418579`),
+            /// even when serialized through `serde_json::Value` (which stores `f64`).
+            fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                serializer.serialize_f64(shortest_f64(self.0))
             }
         }
 
@@ -172,6 +188,15 @@ mod tests {
         assert!(serde_json::from_str::<Importance>("1.5").is_err());
         assert!(ReliabilityTier::new(0).is_err());
         assert!(ReliabilityTier::new(6).is_err());
+    }
+
+    #[test]
+    fn serializes_shortest_form_even_via_value() {
+        let i = Importance::new(0.6).unwrap();
+        assert_eq!(serde_json::to_string(&i).unwrap(), "0.6");
+        assert_eq!(serde_json::to_value(i).unwrap().to_string(), "0.6");
+        let back: Importance = serde_json::from_value(serde_json::to_value(i).unwrap()).unwrap();
+        assert_eq!(back, i);
     }
 
     #[test]
