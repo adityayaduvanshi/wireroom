@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO languages (code, name, iso639_3)\n         SELECT * FROM UNNEST($1::text[], $2::text[], $3::text[])\n         ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, iso639_3 = EXCLUDED.iso639_3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0c5ba40833857981029942c6d94ec526f6ca1bf299aab4579671db2cb52fde4d"
+}

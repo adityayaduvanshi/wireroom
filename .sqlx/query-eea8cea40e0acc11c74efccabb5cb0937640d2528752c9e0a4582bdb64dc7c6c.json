@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO categories (id, name, iptc_code, parent_id, aliases, definition)\n         SELECT id, name, iptc_code, parent_id,\n                CASE WHEN aliases = '' THEN '{}'::text[] ELSE string_to_array(aliases, ',') END,\n                definition\n         FROM UNNEST($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[])\n              AS t(id, name, iptc_code, parent_id, aliases, definition)\n         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, iptc_code = EXCLUDED.iptc_code,\n             parent_id = EXCLUDED.parent_id, aliases = EXCLUDED.aliases,\n             definition = EXCLUDED.definition",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "eea8cea40e0acc11c74efccabb5cb0937640d2528752c9e0a4582bdb64dc7c6c"
+}

@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n            (SELECT count(*) FROM continents)   AS \"continents!\",\n            (SELECT count(*) FROM subregions)   AS \"subregions!\",\n            (SELECT count(*) FROM languages)    AS \"languages!\",\n            (SELECT count(*) FROM countries)    AS \"countries!\",\n            (SELECT count(*) FROM categories)   AS \"categories!\",\n            (SELECT count(*) FROM blocs)        AS \"blocs!\",\n            (SELECT count(*) FROM bloc_members) AS \"bloc_members!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "continents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "subregions!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "languages!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "countries!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "categories!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "blocs!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "bloc_members!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "ddc5eaa3892b39a88ceae6e34830bce6bfb6c85310fc9537a83d1c7bc017c53f"
+}

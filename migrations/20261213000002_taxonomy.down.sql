@@ -1,0 +1,7 @@
+DROP TABLE IF EXISTS bloc_members;
+DROP TABLE IF EXISTS blocs;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS countries;
+DROP TABLE IF EXISTS languages;
+DROP TABLE IF EXISTS subregions;
+DROP TABLE IF EXISTS continents;

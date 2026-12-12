@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM subregions WHERE id <> ALL($1::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7d737a2466a82f8fa8dd21d1c457f6f6117922f7012ee543d40310c7e72b5de9"
+}

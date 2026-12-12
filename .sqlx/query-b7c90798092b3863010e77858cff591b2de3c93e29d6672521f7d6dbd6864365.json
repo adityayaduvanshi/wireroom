@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO countries (code, alpha3, numeric, name, continent_id, subregion_id, centroid,\n                                languages, capital, population, geoname_id)\n         SELECT code, alpha3, numeric, name, continent_id, subregion_id,\n                CASE WHEN lat IS NULL OR lon IS NULL THEN NULL\n                     ELSE ST_SetSRID(ST_MakePoint(lon, lat), 4326)::geography END,\n                CASE WHEN langs = '' THEN '{}'::text[] ELSE string_to_array(langs, ',') END,\n                capital, population, geoname_id\n         FROM UNNEST($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[],\n                     $7::float8[], $8::float8[], $9::text[], $10::text[], $11::int8[], $12::int4[])\n              AS t(code, alpha3, numeric, name, continent_id, subregion_id, lat, lon, langs,\n                   capital, population, geoname_id)\n         ON CONFLICT (code) DO UPDATE SET alpha3 = EXCLUDED.alpha3, numeric = EXCLUDED.numeric,\n             name = EXCLUDED.name, continent_id = EXCLUDED.continent_id,\n             subregion_id = EXCLUDED.subregion_id, centroid = EXCLUDED.centroid,\n             languages = EXCLUDED.languages, capital = EXCLUDED.capital,\n             population = EXCLUDED.population, geoname_id = EXCLUDED.geoname_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Float8Array",
+        "Float8Array",
+        "TextArray",
+        "TextArray",
+        "Int8Array",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b7c90798092b3863010e77858cff591b2de3c93e29d6672521f7d6dbd6864365"
+}

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO subregions (id, name, m49, continent_id, parent_id)\n         SELECT * FROM UNNEST($1::text[], $2::text[], $3::text[], $4::text[], $5::text[])\n         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, m49 = EXCLUDED.m49,\n             continent_id = EXCLUDED.continent_id, parent_id = EXCLUDED.parent_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "78da6b62caa24cadf96ea9abc2efae176dc8d13a02a6bca4bc13972a148dc280"
+}

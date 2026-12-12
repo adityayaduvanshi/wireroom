@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO blocs (id, name, as_of, note)\n         SELECT id, name, as_of::date, note\n         FROM UNNEST($1::text[], $2::text[], $3::text[], $4::text[]) AS t(id, name, as_of, note)\n         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, as_of = EXCLUDED.as_of,\n             note = EXCLUDED.note",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9ff365fcd6084b7dab1ae0e2be258e0e4b1c065fc1b8fec9b436f3a6b264995a"
+}

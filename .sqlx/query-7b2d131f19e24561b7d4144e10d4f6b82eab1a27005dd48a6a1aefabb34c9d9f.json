@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO bloc_members (bloc_id, country_code)\n         SELECT * FROM UNNEST($1::text[], $2::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7b2d131f19e24561b7d4144e10d4f6b82eab1a27005dd48a6a1aefabb34c9d9f"
+}

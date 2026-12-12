@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO continents (id, name, m49)\n         SELECT * FROM UNNEST($1::text[], $2::text[], $3::text[])\n         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, m49 = EXCLUDED.m49",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4844566393a2ca63e196aed54656d74a79210efa9a96738fe0dda99354504860"
+}
