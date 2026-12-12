@@ -84,10 +84,74 @@ pub async fn pending_count(pool: &PgPool) -> Result<i64, StorageError> {
 /// Deletes relayed rows older than `older_than_hours`.
 pub async fn prune_published(pool: &PgPool, older_than_hours: i32) -> Result<u64, StorageError> {
     Ok(sqlx::query!(
-        "DELETE FROM outbox WHERE published_at < now() - make_interval(hours => $1)",
+        "DELETE FROM outbox WHERE published_at < now() - make_interval(hours => $1)
+           AND indexed_at < now() - make_interval(hours => $1)",
         older_than_hours
     )
     .execute(pool)
     .await?
     .rows_affected())
+}
+
+/// A pending search-index row.
+#[derive(Debug, Clone)]
+pub struct IndexRow {
+    /// Row id.
+    pub id: i64,
+    /// Encoded item.
+    pub payload: serde_json::Value,
+}
+
+/// A locked batch of rows not yet indexed into search.
+pub struct IndexBatch {
+    tx: Transaction<'static, Postgres>,
+    /// The rows to index.
+    pub rows: Vec<IndexRow>,
+}
+
+/// Locks up to `limit` rows not yet indexed, oldest first.
+pub async fn claim_unindexed(pool: &PgPool, limit: i64) -> Result<IndexBatch, StorageError> {
+    let mut tx = pool.begin().await?;
+    let rows = sqlx::query_as!(
+        IndexRow,
+        "SELECT id, payload FROM outbox
+         WHERE indexed_at IS NULL
+         ORDER BY id LIMIT $1
+         FOR UPDATE SKIP LOCKED",
+        limit
+    )
+    .fetch_all(&mut *tx)
+    .await?;
+    Ok(IndexBatch { tx, rows })
+}
+
+impl IndexBatch {
+    /// Marks all rows indexed and commits.
+    pub async fn complete(mut self) -> Result<(), StorageError> {
+        let ids: Vec<i64> = self.rows.iter().map(|r| r.id).collect();
+        sqlx::query!(
+            "UPDATE outbox SET indexed_at = now(), index_attempts = index_attempts + 1, index_error = NULL
+             WHERE id = ANY($1)",
+            &ids
+        )
+        .execute(&mut *self.tx)
+        .await?;
+        self.tx.commit().await?;
+        Ok(())
+    }
+
+    /// Records a failure for all rows (they stay pending) and commits.
+    pub async fn fail(mut self, error: &str) -> Result<(), StorageError> {
+        let ids: Vec<i64> = self.rows.iter().map(|r| r.id).collect();
+        sqlx::query!(
+            "UPDATE outbox SET index_attempts = index_attempts + 1, index_error = left($2, 1000)
+             WHERE id = ANY($1)",
+            &ids,
+            error
+        )
+        .execute(&mut *self.tx)
+        .await?;
+        self.tx.commit().await?;
+        Ok(())
+    }
 }

@@ -11,6 +11,7 @@
 
 pub mod items;
 pub mod outbox;
+pub mod query;
 pub mod sources;
 pub mod taxonomy;
 

@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n            (SELECT count(*) FROM items) AS \"items_total!\",\n            (SELECT count(*) FROM items WHERE ingested_at > now() - interval '1 hour') AS \"items_last_hour!\",\n            (SELECT count(*) FROM outbox WHERE published_at IS NULL) AS \"outbox_unpublished!\",\n            (SELECT count(*) FROM outbox WHERE indexed_at IS NULL) AS \"outbox_unindexed!\",\n            (SELECT max(ingested_at) FROM items) AS last_ingested",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "items_total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "items_last_hour!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "outbox_unpublished!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "outbox_unindexed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "last_ingested",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "de4ed25fc04ef7f0d990577bfe2b514a32555d42a546fa1b8154291b3ff447da"
+}

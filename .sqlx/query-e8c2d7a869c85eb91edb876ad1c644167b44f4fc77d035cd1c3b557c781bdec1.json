@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE outbox SET indexed_at = now(), index_attempts = index_attempts + 1, index_error = NULL\n             WHERE id = ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e8c2d7a869c85eb91edb876ad1c644167b44f4fc77d035cd1c3b557c781bdec1"
+}
