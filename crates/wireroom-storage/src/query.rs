@@ -196,3 +196,28 @@ pub async fn pipeline_counts(
         row.last_ingested,
     ))
 }
+
+/// Catch-up: items matching `filter` with id greater than `since` (ULIDs sort by creation time),
+/// oldest first, at most `limit`. Returns the items and whether more were available.
+pub async fn items_since(
+    pool: &PgPool,
+    filter: &ValidFilter,
+    since: Ulid,
+    limit: i64,
+) -> Result<(Vec<Item>, bool), StorageError> {
+    let mut qb = QueryBuilder::<Postgres>::new("SELECT i.doc FROM items i WHERE i.id > ");
+    qb.push_bind(Uuid::from(since));
+    filter.push_sql(&mut qb);
+    qb.push(" ORDER BY i.id ASC LIMIT ").push_bind(limit + 1);
+    let rows = qb.build().fetch_all(pool).await?;
+    let more = i64::try_from(rows.len()).unwrap_or(i64::MAX) > limit;
+    let items = rows
+        .into_iter()
+        .take(usize::try_from(limit).unwrap_or(0))
+        .map(|row| {
+            let doc: serde_json::Value = row.try_get("doc")?;
+            Ok(serde_json::from_value(doc)?)
+        })
+        .collect::<Result<Vec<Item>, StorageError>>()?;
+    Ok((items, more))
+}

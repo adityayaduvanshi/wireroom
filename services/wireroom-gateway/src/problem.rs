@@ -60,6 +60,11 @@ impl Problem {
         self
     }
 
+    /// The body as JSON (for embedding in WebSocket `error` frames).
+    pub(crate) fn body_json(&self) -> serde_json::Value {
+        serde_json::to_value(&*self.0).unwrap_or_default()
+    }
+
     pub(crate) fn bad_request(detail: impl Into<String>) -> Self {
         Self::new(StatusCode::BAD_REQUEST, "bad-request", "Bad Request").detail(detail)
     }

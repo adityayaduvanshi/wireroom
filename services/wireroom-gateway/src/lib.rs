@@ -7,6 +7,7 @@ mod identity;
 mod openapi;
 mod problem;
 mod ratelimit;
+mod realtime;
 mod state;
 
 use std::sync::Arc;
@@ -52,6 +53,8 @@ pub struct ApiDeps {
     pub stream_names: Vec<String>,
     /// Rate-limit counter backend.
     pub limiter: LimiterBackend,
+    /// Cancelled on shutdown: live connections get a `reconnect` frame and are closed.
+    pub shutdown: tokio_util::sync::CancellationToken,
 }
 
 /// The OpenAPI document as JSON (for type generation and drift checks).
@@ -75,6 +78,29 @@ pub fn build_router(deps: ApiDeps) -> Result<axum::Router, String> {
         LimiterBackend::Redis(client) => Arc::new(RedisCounter::new(client)),
     };
     let gateway = deps.gateway;
+    let hub = realtime::hub::Hub::new(Arc::clone(&deps.taxonomy), gateway.realtime.clone());
+    let realtime = Arc::new(realtime::Realtime {
+        hub: Arc::clone(&hub),
+        pool: deps.pool.clone(),
+        taxonomy: Arc::clone(&deps.taxonomy),
+        filter_limits: wireroom_filter::FilterLimits {
+            max_values_per_field: gateway.limits.max_values_per_field,
+            max_total_values: gateway.limits.max_total_values,
+            max_query_chars: gateway.limits.max_query_chars,
+        },
+        max_query_string_bytes: gateway.limits.max_query_string_bytes,
+        shutdown: deps.shutdown.clone(),
+    });
+    // Live delivery needs the bus; without it (unit tests) the endpoints still accept
+    // subscriptions and serve catch-up from Postgres.
+    if let Some(bus) = &deps.bus {
+        tokio::spawn(Arc::clone(&hub).run(bus.client().clone(), deps.shutdown.clone()));
+    }
+    tokio::spawn(Arc::clone(&realtime).run_system_channel(deps.readiness.clone()));
+    let realtime_routes = axum::Router::new()
+        .route("/v1/ws", axum::routing::get(realtime::ws::handler))
+        .route("/v1/stream", axum::routing::get(realtime::sse::handler))
+        .with_state(realtime);
     let state = Arc::new(AppState {
         pool: deps.pool,
         search: deps.search,
@@ -94,6 +120,7 @@ pub fn build_router(deps: ApiDeps) -> Result<axum::Router, String> {
             gateway.rate_limit.requests_per_minute,
         )),
         trusted: TrustedProxies::parse(&gateway.rate_limit.trusted_proxies),
+        extra: realtime_routes,
     };
     Ok(app::router(&gateway, deps.readiness, Some(api)))
 }

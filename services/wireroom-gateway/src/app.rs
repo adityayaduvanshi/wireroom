@@ -94,6 +94,8 @@ pub(crate) struct Api {
     pub(crate) state: SharedState,
     pub(crate) limiter: Arc<RateLimiter>,
     pub(crate) trusted: TrustedProxies,
+    /// Additional `/v1` routes with their own state (WebSocket, SSE).
+    pub(crate) extra: Router,
 }
 
 /// Serves the OpenAPI document.
@@ -128,6 +130,7 @@ pub(crate) fn router(config: &GatewayConfig, readiness: Readiness, api: Option<A
     let mut app = health_router(readiness);
     if let Some(api) = api {
         let v1 = crate::api::router(api.state)
+            .merge(api.extra)
             .layer(axum::middleware::from_fn_with_state(
                 api.limiter,
                 ratelimit::limit,
@@ -170,6 +173,7 @@ mod tests {
                 max_query_chars: 256,
                 max_query_string_bytes: 8192,
             },
+            realtime: wireroom_config::RealtimeConfig::default(),
         }
     }
 

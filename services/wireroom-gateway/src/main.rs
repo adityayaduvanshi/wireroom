@@ -5,7 +5,7 @@
 //! * `/openapi.json` and interactive docs at `/docs`;
 //! * `/healthz` and `/readyz` publicly, `/metrics` on the internal ops listener.
 //!
-//! WebSocket and SSE arrive in milestone M3.
+//! * `/v1/ws` (WebSocket) and `/v1/stream` (SSE) real-time delivery.
 
 use std::sync::Arc;
 
@@ -99,6 +99,7 @@ async fn main() -> anyhow::Result<()> {
             streams.dlq.name.clone(),
         ],
         limiter: limiter_backend,
+        shutdown: ctx.shutdown.clone(),
     })
     .map_err(anyhow::Error::msg)?;
 
