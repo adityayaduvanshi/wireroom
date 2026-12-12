@@ -7,19 +7,44 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "wireroom-gateway"
+path = "src/main.rs"
+
 [dependencies]
+wireroom-bus.workspace = true
 wireroom-config.workspace = true
+wireroom-core = { workspace = true, features = ["openapi"] }
+wireroom-filter.workspace = true
+wireroom-search.workspace = true
 wireroom-storage.workspace = true
 wireroom-telemetry.workspace = true
 anyhow.workspace = true
+async-nats.workspace = true
+async-trait.workspace = true
 axum.workspace = true
+base64.workspace = true
+fred.workspace = true
+hex.workspace = true
+hmac.workspace = true
+ipnet.workspace = true
+metrics.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
 tokio.workspace = true
 tower.workspace = true
 tower-http.workspace = true
 tracing.workspace = true
 ulid.workspace = true
+utoipa.workspace = true
+utoipa-scalar.workspace = true
 
 [dev-dependencies]
 http-body-util.workspace = true

@@ -18,7 +18,18 @@ use tower_http::trace::{DefaultOnResponse, TraceLayer};
 use wireroom_config::GatewayConfig;
 use wireroom_telemetry::{Readiness, health_router};
 
+use std::sync::Arc;
+
+use axum::Json;
+use axum::routing::get;
+use utoipa::OpenApi;
+use utoipa_scalar::{Scalar, Servable};
+
+use crate::identity::TrustedProxies;
+use crate::openapi::ApiDoc;
 use crate::problem;
+use crate::ratelimit::{self, RateLimiter};
+use crate::state::SharedState;
 
 /// Header carrying the request id (generated as a ULID unless the client sent one).
 pub(crate) const REQUEST_ID_HEADER: HeaderName = HeaderName::from_static("x-request-id");
@@ -57,7 +68,14 @@ fn cors(config: &GatewayConfig) -> CorsLayer {
     let layer = CorsLayer::new()
         .allow_methods([Method::GET, Method::POST, Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE, header::IF_NONE_MATCH, LAST_EVENT_ID])
-        .expose_headers([REQUEST_ID_HEADER, header::ETAG, header::RETRY_AFTER])
+        .expose_headers([
+            REQUEST_ID_HEADER,
+            header::ETAG,
+            header::RETRY_AFTER,
+            HeaderName::from_static("ratelimit-limit"),
+            HeaderName::from_static("ratelimit-remaining"),
+            HeaderName::from_static("ratelimit-reset"),
+        ])
         .max_age(Duration::from_secs(600));
     if config.cors_allowed_origins.iter().any(|o| o == "*") {
         layer.allow_origin(Any)
@@ -71,8 +89,20 @@ fn cors(config: &GatewayConfig) -> CorsLayer {
     }
 }
 
-/// Builds the public router: health endpoints today; `/v1` lands in milestone M2.
-pub(crate) fn router(config: &GatewayConfig, readiness: Readiness) -> Router {
+/// What the `/v1` API needs (absent in health-only unit tests).
+pub(crate) struct Api {
+    pub(crate) state: SharedState,
+    pub(crate) limiter: Arc<RateLimiter>,
+    pub(crate) trusted: TrustedProxies,
+}
+
+/// Serves the OpenAPI document.
+async fn openapi_json() -> Json<utoipa::openapi::OpenApi> {
+    Json(ApiDoc::openapi())
+}
+
+/// Builds the public router: health endpoints, `/v1` (rate limited), `/openapi.json`, `/docs`.
+pub(crate) fn router(config: &GatewayConfig, readiness: Readiness, api: Option<Api>) -> Router {
     let middleware = ServiceBuilder::new()
         .layer(SetSensitiveRequestHeadersLayer::new([
             header::AUTHORIZATION,
@@ -85,6 +115,7 @@ pub(crate) fn router(config: &GatewayConfig, readiness: Readiness) -> Router {
                 .on_response(DefaultOnResponse::new().level(tracing::Level::INFO)),
         )
         .layer(PropagateRequestIdLayer::new(REQUEST_ID_HEADER))
+        .layer(axum::middleware::from_fn(problem::annotate))
         .layer(CatchPanicLayer::new())
         .layer(TimeoutLayer::with_status_code(
             StatusCode::SERVICE_UNAVAILABLE,
@@ -94,9 +125,20 @@ pub(crate) fn router(config: &GatewayConfig, readiness: Readiness) -> Router {
         .layer(CompressionLayer::new())
         .layer(cors(config));
 
-    health_router(readiness)
-        .fallback(problem::not_found)
-        .layer(middleware)
+    let mut app = health_router(readiness);
+    if let Some(api) = api {
+        let v1 = crate::api::router(api.state)
+            .layer(axum::middleware::from_fn_with_state(
+                api.limiter,
+                ratelimit::limit,
+            ))
+            .layer(axum::Extension(api.trusted));
+        app = app
+            .merge(v1)
+            .route("/openapi.json", get(openapi_json))
+            .merge(Scalar::with_url("/docs", ApiDoc::openapi()));
+    }
+    app.fallback(problem::not_found).layer(middleware)
 }
 
 #[cfg(test)]
@@ -114,11 +156,29 @@ mod tests {
             body_limit_bytes: 1024,
             cors_allowed_origins: origins.iter().map(ToString::to_string).collect(),
             shutdown_grace: HumanDuration::new(Duration::from_secs(1)),
+            cursor_secret: wireroom_config::Secret::new("0123456789abcdef".into()),
+            rate_limit: wireroom_config::ApiRateLimit {
+                requests_per_minute: 60,
+                backend: wireroom_config::RateLimitBackend::Memory,
+                trusted_proxies: vec![],
+            },
+            limits: wireroom_config::ApiLimits {
+                default_page_size: 20,
+                max_page_size: 100,
+                max_values_per_field: 50,
+                max_total_values: 200,
+                max_query_chars: 256,
+                max_query_string_bytes: 8192,
+            },
         }
     }
 
     fn app(origins: &[&str]) -> Router {
-        router(&config(origins), Readiness::new(Duration::from_secs(1)))
+        router(
+            &config(origins),
+            Readiness::new(Duration::from_secs(1)),
+            None,
+        )
     }
 
     #[tokio::test]
