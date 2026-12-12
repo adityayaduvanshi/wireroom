@@ -23,6 +23,8 @@ There is no authentication. Requests are rate limited per client IP (default 600
 | GET | `/v1/languages` | ISO 639-1 languages |
 | GET | `/v1/sources` | Configured sources with health |
 | GET | `/v1/system/status` | Dependencies, pipeline counters, bus lag, search index, source health |
+| GET | `/v1/ws` | WebSocket: live items for any number of filters, `system` channel, catch-up |
+| GET | `/v1/stream` | Server-Sent Events: live items for one filter (query parameters), `Last-Event-ID` resume |
 | GET | `/healthz`, `/readyz` | Liveness / readiness |
 
 ## The filter language
@@ -189,6 +191,89 @@ the `x-request-id` response header) and, for invalid filters, an `errors` list:
 | `rate-limited` | 429 | Per-IP budget used; see `Retry-After` |
 | `unavailable` | 503 | A dependency (e.g. the search engine) is down |
 | `internal` | 500 | Unexpected error; quote the `request_id` |
+
+## Real-time: WebSocket `/v1/ws`
+
+Connect to `ws://<host>/v1/ws` (optional `?client=<name>` label for logs/metrics). Frames are JSON
+text messages carrying `"v": 1`. The server greets with `hello` (your limits and the available
+channels).
+
+Client → server:
+
+```json
+{ "op": "subscribe",   "id": "eu-tech", "filter": { "continent": ["europe"], "category": ["science-technology"], "importance_min": 0.5 } }
+{ "op": "subscribe",   "id": "gb", "filter": { "country": ["GB"] }, "since": "01M9P7ENB9XSAYEKVRWFAX5ZY1" }
+{ "op": "subscribe",   "id": "health", "channel": "system" }
+{ "op": "unsubscribe", "id": "eu-tech" }
+{ "op": "list" }
+{ "op": "ping", "ts": 1765560000 }
+```
+
+Server → client:
+
+```json
+{ "v": 1, "op": "hello", "connection": "17", "limits": { "max_subscriptions": 20, "max_message_bytes": 65536, "messages_per_second": 20, "catchup_limit": 1000 }, "channels": ["system"] }
+{ "v": 1, "op": "subscribed", "id": "eu-tech" }
+{ "v": 1, "op": "item", "sub": ["eu-tech", "gb"], "data": { /* Item, same JSON as REST */ } }
+{ "v": 1, "op": "caught_up", "id": "gb", "count": 42, "truncated": false, "live_buffered": 3 }
+{ "v": 1, "op": "lag", "dropped": 120 }
+{ "v": 1, "op": "system", "data": { "status": "ok", "checks": [...], "items_total": 15210, "items_last_hour": 812, "outbox_unpublished": 0 } }
+{ "v": 1, "op": "error", "id": "eu-tech", "problem": { /* problem+json */ } }
+{ "v": 1, "op": "pong", "ts": 1765560000 }
+{ "v": 1, "op": "reconnect", "after_ms": 2000 }
+```
+
+* **Filters** are the same `Filter` JSON as `POST /v1/items/search`, validated the same way
+  (an invalid filter yields an `error` frame with `invalid-filter` problem details). `q` (full
+  text) is not available live. An item matching several of your subscriptions arrives **once**,
+  with all their ids in `sub`.
+* **Catch-up**: `since` is the id of the last item you received. The server replays matching items
+  with a larger id from the database (oldest first, at most `catchup_limit`, at most
+  `catchup_max_age` old; `truncated: true` means there were more), sends `caught_up`, then
+  continues live. Live items that arrive during the replay are held back and merged, so there are
+  no gaps and no duplicates at the boundary; items with an id at or below `since` are never sent.
+  Reconnect with the id of the last item you received.
+* **Backpressure**: each connection has a bounded queue (`send_queue`). If you read too slowly the
+  oldest queued messages are dropped and you get `lag` with the count (policy `drop_oldest`), or
+  the connection is closed with code 1013 (policy `disconnect`); reconnect with `since`.
+* **Limits** (per client IP and connection, configurable under `gateway.realtime`): concurrent
+  connections, subscriptions per connection (filters + channels), message size, messages per
+  second. The server pings every `ping_interval` and closes connections silent for `idle_timeout`.
+* **Channels**: `system` (pipeline health every `system_interval`). `briefs` and `signals` arrive
+  with milestone M5b; `translate_to` with M6.
+* **Deploys**: on shutdown each connection gets `reconnect` (with jittered `after_ms`) and close
+  code 1012; reconnect to any replica — replicas share nothing.
+
+```js
+let last = localStorage.getItem("last-item-id");
+const ws = new WebSocket("ws://localhost:8080/v1/ws?client=my-app");
+ws.onopen = () =>
+  ws.send(JSON.stringify({ op: "subscribe", id: "gb", filter: { country: ["GB"] }, ...(last && { since: last }) }));
+ws.onmessage = (e) => {
+  const msg = JSON.parse(e.data);
+  if (msg.op === "item") {
+    last = msg.data.id;
+    localStorage.setItem("last-item-id", last);
+    console.log(msg.sub, msg.data.title);
+  }
+};
+```
+
+## Real-time: Server-Sent Events `/v1/stream`
+
+One-way, one filter, given as the same query parameters as `GET /v1/items` (without `q`, `sort`,
+`limit`, `cursor`). Each item is an `item` event whose `id` is the item id, so browsers resume
+automatically with `Last-Event-ID` (or pass `?since=<id>`). Other events: `caught_up`, `lag`,
+`reconnect`; keep-alive comments every `sse_keepalive`.
+
+```bash
+curl -N "http://localhost:8080/v1/stream?country=IN&category=politics"
+```
+
+```js
+const es = new EventSource("http://localhost:8080/v1/stream?continent=europe&importance_min=0.6");
+es.addEventListener("item", (e) => console.log(JSON.parse(e.data).title));
+```
 
 ## Caching
 

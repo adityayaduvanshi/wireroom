@@ -98,7 +98,12 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   - [x] REST: `/v1/items`, `POST /v1/items/search`, `/v1/items/{id}`, `/v1/facets`, `/v1/geo/items` (+ clustering), `/v1/taxonomy/*`, `/v1/languages`, `/v1/sources`, `/v1/system/status`
   - [x] problem+json (RFC 9457), signed cursors (keyset for Postgres, offset for search), ETags, per-IP rate limits (Redis) with `RateLimit-*`
   - [x] OpenAPI 3.1 at `/openapi.json`, Scalar docs at `/docs`; `docs/api.md` documents every filter field with an example
-- [ ] **M3 — Real-time**
+- [x] **M3 — Real-time** (completed 2026-12-13; see report below)
+  - [x] `SubscriptionIndex` (inverted index) + property test against a full scan + criterion benchmark with 100k subscriptions
+  - [x] Gateway hub: NATS subjects planned from the union of local filters, `Nats-Msg-Id` dedupe, bounded per-connection queues with `drop_oldest` / `disconnect`
+  - [x] WebSocket `/v1/ws` protocol v1 (subscribe / unsubscribe / list / ping, `system` channel), limits per IP and connection, heartbeats, idle timeout, `reconnect` on shutdown
+  - [x] Catch-up via `since` with no gaps or duplicates at the boundary; SSE `/v1/stream` with `Last-Event-ID`
+  - [x] Two-replica test with 10,000 WebSocket subscribers (200 in CI); `docs/api.md` protocol guide; ADR-0011
 - [ ] **M3b — Test dashboard v1**
 - [ ] **M4 — Global enrichment**
 - [ ] **M4b — World-event layers**
@@ -151,7 +156,33 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   prior plus name-stripped re-scoring (ADR-0009). One feed (14ymedio) was dropped for spam.
 - Image: 127 MB (lingua language models account for most of the growth).
 
-## 8. Deferred (with reason)
+## 8. M2 report
+
+- Checks: fmt, clippy (pedantic, `-D warnings`), all workspace tests, `cargo deny check` OK;
+  `scripts/smoke.sh` 36/36 (14,702 items, 14,702 search documents, 292 sources healthy, DLQ empty).
+- Property test: 300 random items × 160 random filters per run; matcher, Postgres and Meilisearch
+  return identical id sets (it caught two real bugs: swapped Meilisearch bbox corners and `f32`
+  scores widened to `f64` on the way into the index).
+- Known gap: only topic feeds set a category, so ~84% of items have none until the M4 classifier.
+
+## 9. M3 report
+
+- Checks: fmt, clippy (pedantic, `-D warnings`), all workspace tests, `cargo deny check` OK;
+  smoke test extended with WebSocket handshake and SSE checks.
+- Acceptance run (`WIREROOM_RT_CLIENTS=10000`, release build, one Windows laptop, Postgres + NATS in
+  Docker): 10,000 WebSocket clients split over **two gateway replicas** with 7 different filters,
+  connected and subscribed in 10.4 s; 40 items published through the real path (Postgres outbox →
+  relay → NATS) produced **161,428 deliveries, every client receiving exactly the items the
+  reference matcher selects, no duplicates, nothing extra**.
+- Catch-up test publishes continuously while a client replays from `since`: no gaps, no duplicates,
+  history in id order. It found a real boundary bug during development (items committed before
+  the history query but published by the relay after the switch to live were sent twice).
+- Benchmark (criterion, 100k subscriptions, one item): inverted index 2.3 ms vs full scan 13.5 ms.
+- Not covered: a separate load-balancer process (replicas are addressed directly; they share
+  nothing, so a balancer adds no behaviour) and NATS outages mid-stream (clients recover with
+  `since`); load test with k6/goose is M8.
+
+## 10. Deferred (with reason)
 
 | Item | Deferred to | Reason |
 |---|---|---|
@@ -164,3 +195,7 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 | `layer` filter field | M4b | Shorthand for a map layer's filter; needs `config/layers.yaml`. |
 | Grafana starter dashboard JSON | M8 | Metrics worth charting appear from M1 on; spec puts it in M8. |
 | Coverage measurement (`cargo llvm-cov`) | M8 | Target applies to the finished library crates. |
+| WebSocket `briefs` / `signals` channels | M5b | They carry briefs and Signal Index changes, built in M5b. |
+| `translate_to` on WS/SSE | M6 | Needs the translator. |
+| Quote coalescing per symbol per connection | M5 | Quote streams arrive in M5; the queue design leaves room for per-symbol slots. |
+| Publish-sequence catch-up cursor | — | Closes the millisecond out-of-order commit window described in ADR-0011 if it ever matters. |

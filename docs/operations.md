@@ -58,9 +58,19 @@ exist, e.g. on a fresh Meilisearch volume.
 
 ## Scaling
 
-All services are stateless; scale with `docker compose up -d --scale enricher=3`. The gateway and
-workers keep no local state beyond in-memory caches. Multi-replica correctness for scheduling,
-rate limits and WebSocket fan-out arrives with M1-M3.
+All services are stateless; scale with `docker compose up -d --scale enricher=3`.
+
+* **Ingest**: replicas share sources through Postgres leases (ADR-0007); per-domain fetch limits
+  live in Redis.
+* **Enricher**: a JetStream queue consumer; add replicas freely. The outbox relay and search
+  indexer run in every replica and claim rows with `SKIP LOCKED`.
+* **Gateway**: put any number of replicas behind a load balancer, no sticky sessions. Each replica
+  subscribes only to the NATS subjects its own WebSocket/SSE clients need (ADR-0011). Rate limits
+  are shared via Redis; per-IP *connection* limits are per replica. On deploys, clients get a
+  `reconnect` frame and resume with `since`.
+* Real-time metrics: `wireroom_realtime_connections`, `wireroom_realtime_subscriptions`,
+  `wireroom_realtime_bus_subjects`, `wireroom_realtime_dropped_total`,
+  `wireroom_realtime_slow_disconnects_total`, `wireroom_realtime_deliveries_total`.
 
 ## Backup and restore (PostgreSQL)
 

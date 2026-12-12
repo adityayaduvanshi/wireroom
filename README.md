@@ -7,9 +7,10 @@ them into one `Item` schema, enriches and geolocates them, and serves them throu
 API, WebSocket/SSE push, GeoJSON map layers, AI briefs and an MCP endpoint. A test dashboard
 exercises the whole API.
 
-> **Status: milestone M2.** 292 verified feeds (68 countries, 32 languages) are ingested, enriched,
-> stored and indexed continuously, and served by the `/v1` filter API with OpenAPI docs at `/docs`.
-> Real-time delivery (WebSocket/SSE) and the dashboard come next; see [`PLAN.md`](PLAN.md).
+> **Status: milestone M3.** 292 verified feeds (68 countries, 32 languages) are ingested, enriched,
+> stored and indexed continuously, served by the `/v1` filter API (OpenAPI docs at `/docs`) and
+> pushed live over WebSocket (`/v1/ws`) and SSE (`/v1/stream`) with gap-free catch-up. The test
+> dashboard comes next; see [`PLAN.md`](PLAN.md).
 
 ## Quickstart
 
@@ -22,7 +23,16 @@ docker compose up -d --build      # infrastructure + all services
 scripts/smoke.sh                  # verify everything is healthy
 curl -s 'http://localhost:8080/v1/items?country=IN&from=24h&limit=5'
 curl -s 'http://localhost:8080/v1/items?q=climate&lang=en'
+curl -N 'http://localhost:8080/v1/stream?continent=europe'   # live items (SSE)
 # interactive API docs: http://localhost:8080/docs   (import /openapi.json into Postman)
+```
+
+First WebSocket subscription (browser console or Node 22+):
+
+```js
+const ws = new WebSocket("ws://localhost:8080/v1/ws");
+ws.onopen = () => ws.send(JSON.stringify({ op: "subscribe", id: "asia", filter: { continent: ["asia"] } }));
+ws.onmessage = (e) => console.log(JSON.parse(e.data));
 ```
 
 `http://localhost:9101/metrics` … `:9104/metrics` expose Prometheus metrics for ingest, enricher,
@@ -54,7 +64,7 @@ After changing a SQL query, refresh the offline query data with
 
 | Path | Contents |
 |---|---|
-| `crates/` | Libraries: `wireroom-core`, `wireroom-config`, `wireroom-telemetry`, `wireroom-storage`, `wireroom-testkit` |
+| `crates/` | Libraries: `wireroom-core`, `wireroom-config`, `wireroom-telemetry`, `wireroom-bus`, `wireroom-storage`, `wireroom-sources`, `wireroom-enrich`, `wireroom-filter`, `wireroom-search`, `wireroom-testkit` (+ test-only `wireroom-e2e`) |
 | `services/` | Binaries: `wireroom-ingest`, `wireroom-enricher`, `wireroom-gateway`, `wireroom-intel-worker`, `wireroom-admin` |
 | `config/` | YAML configuration and taxonomies |
 | `migrations/` | Reversible SQL migrations |
