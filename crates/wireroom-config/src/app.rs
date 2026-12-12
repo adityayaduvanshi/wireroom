@@ -161,6 +161,69 @@ pub struct GatewayConfig {
     pub rate_limit: ApiRateLimit,
     /// Request and filter limits.
     pub limits: ApiLimits,
+    /// WebSocket / SSE delivery.
+    pub realtime: RealtimeConfig,
+}
+
+/// What to do when a client cannot keep up.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OverflowPolicy {
+    /// Drop the oldest queued messages and tell the client how many were dropped.
+    DropOldest,
+    /// Close the connection (the client reconnects and catches up with `since`).
+    Disconnect,
+}
+
+/// Real-time delivery settings and per-client limits.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RealtimeConfig {
+    /// Concurrent WebSocket/SSE connections per client IP (per gateway replica).
+    pub max_connections_per_ip: u32,
+    /// Subscriptions per connection.
+    pub max_subscriptions_per_connection: u32,
+    /// Largest accepted client message in bytes.
+    pub max_message_bytes: usize,
+    /// Client messages per second per connection (burst = this value).
+    pub client_messages_per_second: u32,
+    /// Outgoing messages queued per connection before the overflow policy applies.
+    pub send_queue: usize,
+    /// Overflow policy.
+    pub overflow: OverflowPolicy,
+    /// Server ping interval.
+    pub ping_interval: HumanDuration,
+    /// Close connections silent for this long.
+    pub idle_timeout: HumanDuration,
+    /// Maximum items replayed by `since` / `Last-Event-ID`.
+    pub catchup_limit: u32,
+    /// Oldest point a `since` catch-up may reach back to.
+    pub catchup_max_age: HumanDuration,
+    /// SSE keep-alive comment interval.
+    pub sse_keepalive: HumanDuration,
+    /// Interval of `system` channel updates.
+    pub system_interval: HumanDuration,
+}
+
+impl Default for RealtimeConfig {
+    /// The values of `config/default.yaml`.
+    fn default() -> Self {
+        use std::time::Duration;
+        Self {
+            max_connections_per_ip: 50,
+            max_subscriptions_per_connection: 20,
+            max_message_bytes: 65_536,
+            client_messages_per_second: 20,
+            send_queue: 1024,
+            overflow: OverflowPolicy::DropOldest,
+            ping_interval: HumanDuration::new(Duration::from_secs(20)),
+            idle_timeout: HumanDuration::new(Duration::from_secs(60)),
+            catchup_limit: 1000,
+            catchup_max_age: HumanDuration::new(Duration::from_hours(24)),
+            sse_keepalive: HumanDuration::new(Duration::from_secs(15)),
+            system_interval: HumanDuration::new(Duration::from_secs(10)),
+        }
+    }
 }
 
 /// Per-client (IP) rate limiting of the public API.
@@ -265,6 +328,28 @@ impl AppConfig {
             push(
                 "gateway.limits.max_total_values",
                 "must be >= max_values_per_field > 0",
+            );
+        }
+        let r = &g.realtime;
+        if r.max_connections_per_ip == 0
+            || r.max_subscriptions_per_connection == 0
+            || r.send_queue == 0
+        {
+            push(
+                "gateway.realtime",
+                "connection, subscription and queue limits must be > 0",
+            );
+        }
+        if r.max_message_bytes < 256 || r.client_messages_per_second == 0 {
+            push(
+                "gateway.realtime",
+                "max_message_bytes must be >= 256 and client_messages_per_second > 0",
+            );
+        }
+        if r.ping_interval.get().is_zero() || r.idle_timeout <= r.ping_interval {
+            push(
+                "gateway.realtime.idle_timeout",
+                "must be longer than ping_interval (> 0)",
             );
         }
         if l.max_query_chars == 0 || l.max_query_string_bytes < 64 {

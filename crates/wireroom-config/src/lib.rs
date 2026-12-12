@@ -15,8 +15,8 @@ pub mod taxonomy;
 
 pub use app::{
     ApiLimits, ApiRateLimit, AppConfig, ConfigIssue, DatabaseConfig, GatewayConfig, LogFormat,
-    MeilisearchConfig, NatsConfig, OpsConfig, RedisConfig, ServicesConfig, TaxonomyConfig,
-    TelemetryConfig,
+    MeilisearchConfig, NatsConfig, OpsConfig, OverflowPolicy, RealtimeConfig, RedisConfig,
+    ServicesConfig, TaxonomyConfig, TelemetryConfig,
 };
 pub use duration::HumanDuration;
 pub use load::{ConfigError, ConfigLoader};
