@@ -38,6 +38,7 @@ fn pipeline() -> &'static Pipeline {
             summary_max_chars: 120,
             language: LanguageDetectionConfig {
                 min_confidence: 0.5,
+                expected_language_weight: 20.0,
             },
         };
         Pipeline::standard(taxonomy(), &cfg)
@@ -237,4 +238,43 @@ fn stage_order_is_stable() {
         pipeline().stage_names(),
         vec!["normalize", "dedupe_keys", "language", "source_defaults"]
     );
+}
+
+#[test]
+fn expected_language_prior_fixes_short_name_heavy_headlines() {
+    let mut defaults = gb_politics();
+    defaults.region = Region {
+        country: Some(CountryCode::parse("CZ").unwrap()),
+        ..Region::default()
+    };
+    for title in [
+        "Three people die in fire at retirement home in Rýmařov",
+        "Two dead after fire causes partial collapse of retirement apartment building",
+        "A cat instead of a child: Sundance to screen Czech feature film",
+        "Magnitude-5.3 earthquake jolts Sarangani, Davao Occidental",
+    ] {
+        let item = pipeline()
+            .run(raw(title, None, defaults.clone()), NOW)
+            .unwrap()
+            .item;
+        assert_eq!(item.language.as_str(), "en", "{title}");
+    }
+}
+
+#[test]
+fn clearly_different_language_still_wins_over_the_prior() {
+    let mut defaults = gb_politics();
+    defaults.language = Some("ko".parse().unwrap());
+    let item = pipeline()
+        .run(
+            raw(
+                "財政赤字に苦しむベルギー、首相辞任…緊縮案合意できず",
+                None,
+                defaults,
+            ),
+            NOW,
+        )
+        .unwrap()
+        .item;
+    assert_eq!(item.language.as_str(), "ja");
 }

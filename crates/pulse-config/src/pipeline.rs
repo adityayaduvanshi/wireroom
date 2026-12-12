@@ -159,6 +159,11 @@ pub struct StreamsConfig {
 pub struct LanguageDetectionConfig {
     /// Minimum confidence for a detected language to override the source default.
     pub min_confidence: f64,
+    /// Prior weight for the source's expected language (and the feed-declared language).
+    /// Detector scores for those languages are multiplied by this before picking the winner,
+    /// so short, name-heavy headlines are not misread as another language while clearly
+    /// different text still wins. `1.0` disables the prior.
+    pub expected_language_weight: f64,
 }
 
 /// Enricher worker.
@@ -283,6 +288,10 @@ pub(crate) fn validate(
             });
         }
     }
+    validate_enricher(enricher, issues);
+}
+
+fn validate_enricher(enricher: &EnricherConfig, issues: &mut Vec<ConfigIssue>) {
     positive(issues, "enricher.concurrency", enricher.concurrency > 0);
     positive(issues, "enricher.max_deliver", enricher.max_deliver > 0);
     positive(issues, "enricher.outbox_batch", enricher.outbox_batch > 0);
@@ -291,6 +300,13 @@ pub(crate) fn validate(
         "enricher.summary_max_chars",
         enricher.summary_max_chars > 0,
     );
+    let weight = enricher.language.expected_language_weight;
+    if weight.is_nan() || weight < 1.0 {
+        issues.push(ConfigIssue {
+            field: "enricher.language.expected_language_weight".into(),
+            problem: "must be at least 1.0".into(),
+        });
+    }
     if !(0.0..=1.0).contains(&enricher.language.min_confidence) {
         issues.push(ConfigIssue {
             field: "enricher.language.min_confidence".into(),

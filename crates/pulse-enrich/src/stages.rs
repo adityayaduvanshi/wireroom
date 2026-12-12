@@ -1,5 +1,7 @@
 //! M1 stages: normalize, dedupe keys, language detection, source-default classification.
 
+use std::collections::{HashMap, HashSet};
+
 use lingua::{LanguageDetector, LanguageDetectorBuilder};
 use pulse_core::{
     CategoryId, ClassifiedField, Confidence, Importance, LanguageCode, Provenance,
@@ -131,20 +133,84 @@ impl Stage for DedupeKeysStage {
     }
 }
 
+/// Drops capitalized words that do not start a sentence (names of people and places), keeping
+/// the words that carry the language. Scripts without case are unaffected.
+fn strip_proper_nouns(text: &str) -> String {
+    let mut out = Vec::new();
+    let mut sentence_start = true;
+    for word in text.split_whitespace() {
+        let capitalized = word
+            .chars()
+            .find(|c| c.is_alphabetic())
+            .is_some_and(char::is_uppercase);
+        if sentence_start || !capitalized {
+            out.push(word);
+        }
+        sentence_start = word.ends_with(['.', '!', '?', ':', ';']);
+    }
+    out.join(" ")
+}
+
 /// Language detection: `lingua` on title + summary; falls back to the feed-declared language,
 /// the source default, then `whatlang`.
 pub struct LanguageStage {
     detector: LanguageDetector,
     min_confidence: f64,
+    expected_weight: f64,
 }
 
 impl LanguageStage {
     /// Builds the detector for all languages compiled into this binary.
-    pub fn new(min_confidence: f64) -> Self {
+    pub fn new(min_confidence: f64, expected_weight: f64) -> Self {
         Self {
             detector: LanguageDetectorBuilder::from_all_languages().build(),
             min_confidence,
+            expected_weight: expected_weight.max(1.0),
         }
+    }
+
+    fn scores(&self, text: &str) -> HashMap<String, f64> {
+        self.detector
+            .compute_language_confidence_values(text)
+            .into_iter()
+            .map(|(lang, p)| (lang.iso_code_639_1().to_string(), p))
+            .collect()
+    }
+
+    /// Best language and its confidence. Scores of the full text and of the text without
+    /// mid-sentence capitalized words (mostly foreign names, whose letters can make the detector
+    /// rule out the real language) are averaged, then the expected languages get a prior.
+    fn detect(&self, text: &str, expected: &[String]) -> Option<(String, f64)> {
+        let full = self.scores(text);
+        let stripped_text = strip_proper_nouns(text);
+        let stripped = if stripped_text.split_whitespace().count() >= 3 {
+            self.scores(&stripped_text)
+        } else {
+            full.clone()
+        };
+        let weighted: Vec<(String, f64)> = full
+            .keys()
+            .chain(stripped.keys())
+            .collect::<HashSet<_>>()
+            .into_iter()
+            .map(|code| {
+                let p = (full.get(code).unwrap_or(&0.0) + stripped.get(code).unwrap_or(&0.0)) / 2.0;
+                let w = if expected.contains(code) {
+                    self.expected_weight
+                } else {
+                    1.0
+                };
+                (code.clone(), p * w)
+            })
+            .collect();
+        let total: f64 = weighted.iter().map(|(_, p)| p).sum();
+        if total <= 0.0 {
+            return None;
+        }
+        weighted
+            .into_iter()
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(code, p)| (code, p / total))
     }
 
     fn known(taxonomy: &Taxonomy, code: &str) -> Option<LanguageCode> {
@@ -163,13 +229,23 @@ impl Stage for LanguageStage {
             Some(s) => format!("{}. {s}", draft.title),
             None => draft.title.clone(),
         };
-        if let Some((lang, confidence)) = self
-            .detector
-            .compute_language_confidence_values(text.as_str())
-            .into_iter()
-            .next()
+        let declared = draft
+            .raw
+            .language
+            .as_deref()
+            .and_then(|l| l.split(['-', '_']).next())
+            .and_then(|l| Self::known(ctx.taxonomy, l));
+        let expected: Vec<String> = [
+            declared.as_ref(),
+            draft.raw.source.defaults.language.as_ref(),
+        ]
+        .into_iter()
+        .flatten()
+        .map(|c| c.as_str().to_owned())
+        .collect();
+        if let Some((code, confidence)) = self.detect(&text, &expected)
             && confidence >= self.min_confidence
-            && let Some(code) = Self::known(ctx.taxonomy, &lang.iso_code_639_1().to_string())
+            && let Some(code) = Self::known(ctx.taxonomy, &code)
         {
             draft.language = Some(code);
             draft.classification.record(
@@ -178,12 +254,6 @@ impl Stage for LanguageStage {
             );
             return Ok(());
         }
-        let declared = draft
-            .raw
-            .language
-            .as_deref()
-            .and_then(|l| l.split(['-', '_']).next())
-            .and_then(|l| Self::known(ctx.taxonomy, l));
         if let Some(code) = declared {
             draft.language = Some(code);
             draft.classification.record(
@@ -342,5 +412,22 @@ impl Stage for SourceDefaultsStage {
             ),
         );
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::strip_proper_nouns;
+
+    #[test]
+    fn strips_mid_sentence_names_only() {
+        assert_eq!(
+            strip_proper_nouns("Three people die in fire in Rýmařov. Police said"),
+            "Three people die in fire in Police said"
+        );
+        assert_eq!(
+            strip_proper_nouns("政府は予算案を決定"),
+            "政府は予算案を決定"
+        );
     }
 }

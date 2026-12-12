@@ -82,7 +82,10 @@ impl Pipeline {
                     summary_max_chars: config.summary_max_chars,
                 }),
                 Box::new(DedupeKeysStage),
-                Box::new(LanguageStage::new(config.language.min_confidence)),
+                Box::new(LanguageStage::new(
+                    config.language.min_confidence,
+                    config.language.expected_language_weight,
+                )),
                 Box::new(SourceDefaultsStage),
             ],
             taxonomy,

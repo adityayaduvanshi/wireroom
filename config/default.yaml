@@ -96,3 +96,4 @@ enricher:
   summary_max_chars: 600
   language:
     min_confidence: 0.5
+    expected_language_weight: 20.0   # prior for the source's expected language
