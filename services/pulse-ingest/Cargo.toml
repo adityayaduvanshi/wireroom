@@ -1,0 +1,18 @@
+[package]
+name = "pulse-ingest"
+description = "Source scheduler and fetchers; publishes raw items to the bus."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+pulse-storage.workspace = true
+pulse-telemetry.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

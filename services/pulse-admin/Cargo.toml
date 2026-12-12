@@ -1,0 +1,22 @@
+[package]
+name = "pulse-admin"
+description = "Pulse operator CLI: config check, migrations, taxonomy, health probe."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+pulse-config.workspace = true
+pulse-storage.workspace = true
+pulse-telemetry.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[lints]
+workspace = true
