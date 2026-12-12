@@ -99,6 +99,8 @@ pub struct MeilisearchConfig {
     /// API key (master or scoped key).
     #[serde(default)]
     pub api_key: Option<Secret<String>>,
+    /// Name (uid) of the items index.
+    pub index: String,
 }
 
 /// Redis configuration.
@@ -153,6 +155,43 @@ pub struct GatewayConfig {
     pub cors_allowed_origins: Vec<String>,
     /// How long to wait for in-flight requests on shutdown.
     pub shutdown_grace: HumanDuration,
+    /// HMAC key that signs pagination cursors (at least 16 characters).
+    pub cursor_secret: Secret<String>,
+    /// Per-client rate limiting.
+    pub rate_limit: ApiRateLimit,
+    /// Request and filter limits.
+    pub limits: ApiLimits,
+}
+
+/// Per-client (IP) rate limiting of the public API.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ApiRateLimit {
+    /// Requests per client per minute (fixed window).
+    pub requests_per_minute: u32,
+    /// Counter backend (`redis` is correct across replicas).
+    pub backend: crate::pipeline::RateLimitBackend,
+    /// Proxies whose `X-Forwarded-For` is trusted (CIDRs, e.g. `10.0.0.0/8`).
+    #[serde(default)]
+    pub trusted_proxies: Vec<String>,
+}
+
+/// Request and filter limits.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ApiLimits {
+    /// Page size when `limit` is omitted.
+    pub default_page_size: usize,
+    /// Largest allowed `limit`.
+    pub max_page_size: usize,
+    /// Values allowed in one filter list field.
+    pub max_values_per_field: usize,
+    /// Values allowed across all filter fields.
+    pub max_total_values: usize,
+    /// Maximum `q` length in characters.
+    pub max_query_chars: usize,
+    /// Maximum raw query-string length in bytes.
+    pub max_query_string_bytes: usize,
 }
 
 /// A configuration problem.
@@ -181,6 +220,61 @@ fn check_scheme(issues: &mut Vec<ConfigIssue>, field: &str, url: &Url, allowed: 
 }
 
 impl AppConfig {
+    fn validate_api(&self, issues: &mut Vec<ConfigIssue>) {
+        let g = &self.gateway;
+        let mut push = |field: &str, problem: &str| {
+            issues.push(ConfigIssue {
+                field: field.into(),
+                problem: problem.into(),
+            });
+        };
+        if g.cursor_secret.expose().chars().count() < 16 {
+            push("gateway.cursor_secret", "must be at least 16 characters");
+        }
+        if g.rate_limit.requests_per_minute == 0 {
+            push(
+                "gateway.rate_limit.requests_per_minute",
+                "must be at least 1",
+            );
+        }
+        for (i, cidr) in g.rate_limit.trusted_proxies.iter().enumerate() {
+            if cidr.parse::<ipnet::IpNet>().is_err() && cidr.parse::<std::net::IpAddr>().is_err() {
+                issues.push(ConfigIssue {
+                    field: format!("gateway.rate_limit.trusted_proxies[{i}]"),
+                    problem: format!("`{cidr}` is not an IP address or CIDR"),
+                });
+            }
+        }
+        let l = &g.limits;
+        let mut push = |field: &str, problem: &str| {
+            issues.push(ConfigIssue {
+                field: field.into(),
+                problem: problem.into(),
+            });
+        };
+        if l.default_page_size == 0 || l.default_page_size > l.max_page_size {
+            push(
+                "gateway.limits.default_page_size",
+                "must be within 1..=max_page_size",
+            );
+        }
+        if l.max_page_size == 0 || l.max_page_size > 1000 {
+            push("gateway.limits.max_page_size", "must be within 1..=1000");
+        }
+        if l.max_values_per_field == 0 || l.max_total_values < l.max_values_per_field {
+            push(
+                "gateway.limits.max_total_values",
+                "must be >= max_values_per_field > 0",
+            );
+        }
+        if l.max_query_chars == 0 || l.max_query_string_bytes < 64 {
+            push(
+                "gateway.limits",
+                "max_query_chars must be > 0 and max_query_string_bytes >= 64",
+            );
+        }
+    }
+
     fn validate_cors(&self, issues: &mut Vec<ConfigIssue>) {
         for (i, origin) in self.gateway.cors_allowed_origins.iter().enumerate() {
             let valid = origin == "*"
@@ -278,6 +372,7 @@ impl AppConfig {
                 "must be greater than zero".into(),
             );
         }
+        self.validate_api(&mut issues);
         self.validate_cors(&mut issues);
         self.validate_listeners(&mut issues);
         crate::pipeline::validate(

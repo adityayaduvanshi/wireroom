@@ -25,6 +25,7 @@ nats:
 
 meilisearch:
   url: "http://localhost:7700"
+  index: items
 
 redis:
   url: "redis://localhost:6379/0"
@@ -48,6 +49,19 @@ gateway:
   body_limit_bytes: 262144
   cors_allowed_origins: ["*"]
   shutdown_grace: 20s
+  # Signs pagination cursors. Override in production: WIREROOM__GATEWAY__CURSOR_SECRET
+  cursor_secret: "wireroom-dev-cursor-secret-change-me"
+  rate_limit:
+    requests_per_minute: 600     # per client IP
+    backend: redis               # redis (shared across replicas) | memory
+    trusted_proxies: []          # CIDRs whose X-Forwarded-For is trusted, e.g. ["10.0.0.0/8"]
+  limits:
+    default_page_size: 20
+    max_page_size: 100
+    max_values_per_field: 50
+    max_total_values: 200
+    max_query_chars: 256
+    max_query_string_bytes: 8192
 
 sources:
   dir: sources              # relative to the config directory; *.yaml files, searched recursively

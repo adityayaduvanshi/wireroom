@@ -10,6 +10,7 @@ publish.workspace = true
 [dependencies]
 wireroom-core.workspace = true
 figment.workspace = true
+ipnet.workspace = true
 serde.workspace = true
 serde-saphyr.workspace = true
 thiserror.workspace = true
