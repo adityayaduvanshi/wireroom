@@ -1,0 +1,70 @@
+---
+source: crates/pulse-core/src/item.rs
+expression: item
+---
+{
+  "id": "01JF0000000000000000000000",
+  "item_type": "event",
+  "title": "M 6.1 - 20 km SW of Example",
+  "summary": "Lawmakers approved the annual budget on Thursday.",
+  "url": "https://www.bbc.co.uk/news/articles/abc123",
+  "source": {
+    "id": "bbc-world",
+    "name": "BBC News — World",
+    "domain": "bbc.co.uk",
+    "country": "GB",
+    "reliability_tier": 1
+  },
+  "published_at": "2026-12-12T09:30:00Z",
+  "ingested_at": "2026-12-12T09:31:05Z",
+  "updated_at": "2026-12-12T09:31:05Z",
+  "language": "en",
+  "category": "disaster",
+  "region": {
+    "country": "JP"
+  },
+  "scope": "national",
+  "geo": {
+    "lat": 35.0,
+    "lon": 139.0
+  },
+  "geo_precision": "exact",
+  "event": {
+    "kind": "earthquake",
+    "severity": 0.7,
+    "native_severity": {
+      "value": 6.1,
+      "unit": "Mw"
+    },
+    "status": "active",
+    "starts_at": "2026-12-12T08:00:00Z",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.0,
+        35.0
+      ]
+    }
+  },
+  "entities": {
+    "orgs": [
+      "Parliament"
+    ]
+  },
+  "sentiment": 0.1,
+  "importance": 0.62,
+  "classification": {
+    "language": {
+      "source": "ml",
+      "confidence": 0.98
+    },
+    "category": {
+      "source": "rule",
+      "confidence": 0.8,
+      "detail": "rule:politics-election"
+    }
+  },
+  "extra": {
+    "usgs_id": "us7000abcd"
+  }
+}
