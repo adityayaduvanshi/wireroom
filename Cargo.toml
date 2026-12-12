@@ -21,6 +21,9 @@ wireroom-sources = { path = "crates/wireroom-sources" }
 wireroom-enrich = { path = "crates/wireroom-enrich" }
 wireroom-ingest = { path = "services/wireroom-ingest" }
 wireroom-enricher = { path = "services/wireroom-enricher" }
+wireroom-filter = { path = "crates/wireroom-filter" }
+wireroom-search = { path = "crates/wireroom-search" }
+wireroom-gateway = { path = "services/wireroom-gateway" }
 
 # async / http
 tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "signal", "net", "time", "sync", "io-util"] }
@@ -77,6 +80,14 @@ lingua = { version = "1.8.0", default-features = false, features = [
 ] }
 whatlang = "0.18.0"
 uuid = { version = "1.29.3", features = ["v4"] }
+
+# api / search
+utoipa = { version = "6.0.0", features = ["axum_extras", "time", "url"] }
+utoipa-scalar = { version = "0.4.0", features = ["axum"] }
+hmac = "0.13.0"
+base64 = "0.23.1"
+ipnet = { version = "2.12.3", features = ["serde"] }
+form_urlencoded = "1.2.3"
 
 # storage
 sqlx = { version = "0.9.1", default-features = false, features = ["macros", "migrate", "json", "postgres", "runtime-tokio", "tls-rustls-ring-webpki", "time", "uuid"] }

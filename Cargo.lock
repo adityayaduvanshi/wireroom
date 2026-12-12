@@ -2042,6 +2042,9 @@ name = "ipnet"
 version = "2.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "is_terminal_polyfill"
@@ -3598,6 +3601,8 @@ dependencies = [
  "rustls",
  "rustls-pki-types",
  "rustls-platform-verifier",
+ "serde",
+ "serde_json",
  "sync_wrapper",
  "tokio",
  "tokio-rustls",
@@ -5016,6 +5021,43 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
+name = "utoipa"
+version = "6.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8765fe27aeff71012a3f90fa474cf1df863a7d0dd81ed25de4e63fff2544994f"
+dependencies = [
+ "indexmap 2.15.0",
+ "serde",
+ "serde_json",
+ "utoipa-gen",
+]
+
+[[package]]
+name = "utoipa-gen"
+version = "6.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d935f1c83fdf8b88f09bbe050d0cea78ea4afee6d7b0317403228c1200b2c8ab"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "regex",
+ "syn 3.0.10",
+ "url",
+]
+
+[[package]]
+name = "utoipa-scalar"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8eb5bc76936ceb2bb790a62bec7fb99e22b8ecffca739e3d5a5afec0081ea7f3"
+dependencies = [
+ "axum",
+ "serde",
+ "serde_json",
+ "utoipa",
+]
+
+[[package]]
 name = "uuid"
 version = "1.29.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5578,8 +5620,10 @@ dependencies = [
  "serde_json",
  "tokio",
  "tracing",
+ "ulid",
  "url",
  "wireroom-config",
+ "wireroom-search",
  "wireroom-sources",
  "wireroom-storage",
  "wireroom-telemetry",
@@ -5613,6 +5657,7 @@ name = "wireroom-config"
 version = "0.1.0"
 dependencies = [
  "figment",
+ "ipnet",
  "serde",
  "serde-saphyr",
  "tempfile",
@@ -5633,6 +5678,7 @@ dependencies = [
  "time",
  "ulid",
  "url",
+ "utoipa",
 ]
 
 [[package]]
@@ -5640,20 +5686,31 @@ name = "wireroom-e2e"
 version = "0.1.0"
 dependencies = [
  "async-nats",
+ "axum",
+ "http-body-util",
+ "proptest",
+ "serde_json",
  "sqlx",
  "tempfile",
  "time",
  "tokio",
  "tokio-util",
+ "tower",
+ "ulid",
+ "url",
  "wiremock",
  "wireroom-bus",
  "wireroom-config",
  "wireroom-core",
  "wireroom-enrich",
  "wireroom-enricher",
+ "wireroom-filter",
+ "wireroom-gateway",
  "wireroom-ingest",
+ "wireroom-search",
  "wireroom-sources",
  "wireroom-storage",
+ "wireroom-telemetry",
  "wireroom-testkit",
 ]
 
@@ -5695,8 +5752,26 @@ dependencies = [
  "wireroom-config",
  "wireroom-core",
  "wireroom-enrich",
+ "wireroom-search",
  "wireroom-storage",
  "wireroom-telemetry",
+]
+
+[[package]]
+name = "wireroom-filter"
+version = "0.1.0"
+dependencies = [
+ "form_urlencoded",
+ "proptest",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror 2.0.21",
+ "time",
+ "ulid",
+ "utoipa",
+ "wireroom-config",
+ "wireroom-core",
 ]
 
 [[package]]
@@ -5704,16 +5779,34 @@ name = "wireroom-gateway"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "async-nats",
+ "async-trait",
  "axum",
+ "base64 0.23.1",
+ "fred",
+ "hex",
+ "hmac",
  "http-body-util",
+ "ipnet",
+ "metrics",
  "serde",
  "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "thiserror 2.0.21",
+ "time",
  "tokio",
  "tower",
  "tower-http 0.7.1",
  "tracing",
  "ulid",
+ "utoipa",
+ "utoipa-scalar",
+ "wireroom-bus",
  "wireroom-config",
+ "wireroom-core",
+ "wireroom-filter",
+ "wireroom-search",
  "wireroom-storage",
  "wireroom-telemetry",
 ]
@@ -5750,6 +5843,27 @@ dependencies = [
  "tracing",
  "wireroom-storage",
  "wireroom-telemetry",
+]
+
+[[package]]
+name = "wireroom-search"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tracing",
+ "ulid",
+ "wireroom-config",
+ "wireroom-core",
+ "wireroom-filter",
+ "wireroom-telemetry",
+ "wireroom-testkit",
 ]
 
 [[package]]
@@ -5805,6 +5919,7 @@ dependencies = [
  "uuid",
  "wireroom-config",
  "wireroom-core",
+ "wireroom-filter",
  "wireroom-telemetry",
  "wireroom-testkit",
 ]
