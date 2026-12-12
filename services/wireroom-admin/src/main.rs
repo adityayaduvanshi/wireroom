@@ -2,6 +2,7 @@
 //! HTTP surface).
 
 mod probe;
+mod search;
 mod sources;
 
 use std::time::Duration;
@@ -40,6 +41,11 @@ enum Command {
     Sources {
         #[command(subcommand)]
         command: sources::SourcesCommand,
+    },
+    /// Search index maintenance.
+    Search {
+        #[command(subcommand)]
+        command: search::SearchCommand,
     },
     /// Apply migrations, then sync the taxonomy (container release step).
     Bootstrap,
@@ -155,10 +161,15 @@ async fn main() -> anyhow::Result<()> {
             let config = ConfigLoader::from_env().load()?;
             sources::run(&config, command).await?;
         }
+        Command::Search { command } => {
+            let config = load_config()?;
+            search::run(&config, command).await?;
+        }
         Command::Bootstrap => {
             let config = load_config()?;
             run_migrations(&config).await?;
             sync(&config).await?;
+            search::index_if_empty(&config).await?;
         }
     }
     Ok(())

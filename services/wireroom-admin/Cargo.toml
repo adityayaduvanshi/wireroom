@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 wireroom-config.workspace = true
+wireroom-search.workspace = true
 wireroom-sources.workspace = true
 wireroom-storage.workspace = true
 wireroom-telemetry.workspace = true
@@ -19,6 +20,7 @@ serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+ulid.workspace = true
 url.workspace = true
 
 [lints]
