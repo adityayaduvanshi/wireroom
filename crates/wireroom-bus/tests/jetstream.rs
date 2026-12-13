@@ -56,6 +56,8 @@ fn raw(guid: &str) -> RawItem {
         authors: vec![],
         categories: vec![],
         extra: serde_json::Value::Null,
+        location: None,
+        event: None,
     }
 }
 

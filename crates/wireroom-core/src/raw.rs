@@ -4,8 +4,8 @@ use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
 use crate::codes::{CategoryId, LanguageCode, Tag};
-use crate::geo::GeoScope;
-use crate::item::{ItemType, Region, SourceRef};
+use crate::geo::{GeoPoint, GeoScope};
+use crate::item::{EventData, ItemType, Region, SourceRef};
 
 /// Per-source defaults applied by the enricher when nothing more specific is known.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -63,6 +63,17 @@ pub struct SourceSnapshot {
     pub defaults: SourceDefaults,
 }
 
+/// Where a source says an item is (event adapters): exact coordinates, plus the country when the
+/// source names it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RawLocation {
+    /// Coordinates given by the source.
+    pub point: GeoPoint,
+    /// ISO 3166-1 alpha-2 country, as given (unvalidated).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+}
+
 /// An item exactly as a source adapter produced it. Field values are untrusted and unnormalized;
 /// the enricher validates and normalizes them.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -112,6 +123,12 @@ pub struct RawItem {
     /// Adapter-specific extras.
     #[serde(default, skip_serializing_if = "serde_json::Value::is_null")]
     pub extra: serde_json::Value,
+    /// Source coordinates (event adapters).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub location: Option<RawLocation>,
+    /// Event data (event adapters).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event: Option<EventData>,
 }
 
 impl RawItem {
@@ -130,7 +147,16 @@ impl RawItem {
                     .map(|u| format!("url:{}", u.trim()))
             })
             .unwrap_or_else(|| format!("title:{}", self.title.trim()));
-        format!("{}|{key}", self.source.reference.id)
+        // Events are revised in place (magnitude, alert level, position): each revision is a
+        // distinct message, so it is not dropped as a duplicate.
+        match (&self.event, self.updated_at) {
+            (Some(_), Some(updated)) => format!(
+                "{}|{key}@{}",
+                self.source.reference.id,
+                updated.unix_timestamp()
+            ),
+            _ => format!("{}|{key}", self.source.reference.id),
+        }
     }
 }
 
@@ -163,6 +189,8 @@ mod tests {
             authors: vec![],
             categories: vec![],
             extra: serde_json::Value::Null,
+            location: None,
+            event: None,
         }
     }
 

@@ -20,7 +20,7 @@ pub use item::{
     ItemError, ItemType, MarketData, MarketState, NativeSeverity, Provenance, ProvenanceSource,
     Region, SourceRef, Translation,
 };
-pub use raw::{RawItem, SourceDefaults, SourceSnapshot};
+pub use raw::{RawItem, RawLocation, SourceDefaults, SourceSnapshot};
 pub use scores::{Confidence, Importance, RangeError, ReliabilityTier, Sentiment, Severity};
 pub use taxonomy::{
     Bloc, Category, Continent, Country, Language, Subregion, Taxonomy, TaxonomyData, TaxonomyError,

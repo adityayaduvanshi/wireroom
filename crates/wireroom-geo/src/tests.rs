@@ -188,3 +188,24 @@ fn jitter_is_deterministic_and_bounded() {
     assert_eq!(a, jitter(base, "seed", 0.1));
     assert!((a.lat() - 10.0).abs() <= 0.1 && (a.lon() - 20.0).abs() <= 0.1);
 }
+
+#[test]
+fn reverse_geocodes_to_the_nearest_city() {
+    let g = gazetteer();
+    // Just off Tokyo Bay.
+    let (city, km) = g
+        .nearest_city(GeoPoint::new(35.5, 139.9).unwrap(), 100.0)
+        .unwrap();
+    assert_eq!(city.country.as_str(), "JP");
+    assert!(km < 60.0, "{km}");
+    // Across the antimeridian (Fiji).
+    let (city, _) = g
+        .nearest_city(GeoPoint::new(-17.8, 179.9).unwrap(), 300.0)
+        .unwrap();
+    assert_eq!(city.country.as_str(), "FJ");
+    // Mid-Pacific: nothing within range.
+    assert!(
+        g.nearest_city(GeoPoint::new(-30.0, -140.0).unwrap(), 200.0)
+            .is_none()
+    );
+}

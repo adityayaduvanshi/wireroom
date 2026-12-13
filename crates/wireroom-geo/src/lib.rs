@@ -243,6 +243,15 @@ pub struct Gazetteer {
     countries: Vec<(CountryCode, Option<GeoPoint>)>,
     weak_countries: HashSet<CountryCode>,
     thresholds: Thresholds,
+    /// City indexes by 1° cell (`floor(lat)`, `floor(lon)`), for reverse geocoding.
+    grid: HashMap<(i16, i16), Vec<u32>>,
+}
+
+/// The 1° grid cell of a point.
+fn cell(point: GeoPoint) -> (i16, i16) {
+    // Latitude and longitude are range-checked by `GeoPoint`, so the casts cannot overflow.
+    #[allow(clippy::cast_possible_truncation)]
+    (point.lat().floor() as i16, point.lon().floor() as i16)
 }
 
 impl std::fmt::Debug for Gazetteer {
@@ -473,6 +482,12 @@ impl Gazetteer {
             .match_kind(MatchKind::LeftmostLongest)
             .build(&keys)
             .map_err(|e| GazetteerError::Build(e.to_string()))?;
+        let mut grid: HashMap<(i16, i16), Vec<u32>> = HashMap::new();
+        for (i, city) in cities.iter().enumerate() {
+            if let Ok(i) = u32::try_from(i) {
+                grid.entry(cell(city.point)).or_default().push(i);
+            }
+        }
         Ok(Self {
             matcher,
             patterns,
@@ -481,6 +496,7 @@ impl Gazetteer {
             countries,
             weak_countries,
             thresholds,
+            grid,
         })
     }
 
@@ -686,6 +702,44 @@ impl Gazetteer {
             }
         }
         None
+    }
+
+    /// Reverse geocoding: the gazetteer city nearest to `point`, if one lies within `max_km`,
+    /// with its distance in kilometres.
+    pub fn nearest_city(&self, point: GeoPoint, max_km: f64) -> Option<(&City, f64)> {
+        const KM_PER_DEGREE: f64 = 111.2;
+        let lat_span = (max_km / KM_PER_DEGREE).ceil().min(90.0);
+        let cos = point.lat().to_radians().cos().max(0.01);
+        let lon_span = (max_km / (KM_PER_DEGREE * cos)).ceil().min(180.0);
+        // Both spans are small non-negative whole numbers (≤ 180).
+        #[allow(clippy::cast_possible_truncation)]
+        let (lat_span, lon_span) = (lat_span as i16, lon_span as i16);
+        let (lat0, lon0) = cell(point);
+        let mut best: Option<(&City, f64)> = None;
+        for dlat in -lat_span..=lat_span {
+            let lat = lat0 + dlat;
+            if !(-90..90).contains(&lat) {
+                continue;
+            }
+            for dlon in -lon_span..=lon_span {
+                // Wrap across the antimeridian.
+                let lon = (lon0 + dlon + 180).rem_euclid(360) - 180;
+                let Some(indexes) = self.grid.get(&(lat, lon)) else {
+                    continue;
+                };
+                for &i in indexes {
+                    let Some(city) = usize::try_from(i).ok().and_then(|i| self.cities.get(i))
+                    else {
+                        continue;
+                    };
+                    let d = point.distance_km(city.point);
+                    if d <= max_km && best.is_none_or(|(_, b)| d < b) {
+                        best = Some((city, d));
+                    }
+                }
+            }
+        }
+        best
     }
 
     /// A jittered point near `country`'s centroid (fallback placement).
