@@ -312,7 +312,7 @@ impl FetchContext {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::ratelimit::MemoryLimiter;
     use std::num::NonZeroU32;
@@ -356,7 +356,7 @@ mod tests {
         }
     }
 
-    fn ctx(config: FetchConfig) -> FetchContext {
+    pub(crate) fn ctx(config: FetchConfig) -> FetchContext {
         FetchContext::new(
             config,
             Arc::new(MemoryLimiter::new(NonZeroU32::new(6000).unwrap())),

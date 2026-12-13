@@ -1,0 +1,17 @@
+# GDELT 2.0 Global Knowledge Graph: articles GDELT saw worldwide in the last 15 minutes
+# (https://www.gdeltproject.org, free and open). Titles + links only; each item is credited to
+# its publisher. Caps keep the volume predictable (~600 items/hour per feed at most).
+- id: gdelt-english
+  type: gdelt
+  name: "GDELT - English-language news"
+  defaults: { item_type: news, scope: international }
+  reliability_tier: 4
+  poll: { min_interval: 15m, max_interval: 15m }
+  options: { feed: english, max_items: 150, per_domain: 3 }
+- id: gdelt-translated
+  type: gdelt
+  name: "GDELT - news in 65 languages (machine-translation index)"
+  defaults: { item_type: news, scope: international }
+  reliability_tier: 4
+  poll: { min_interval: 15m, max_interval: 15m }
+  options: { feed: translation, max_items: 150, per_domain: 3 }

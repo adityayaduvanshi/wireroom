@@ -10,6 +10,7 @@
 pub mod definition;
 pub mod error;
 pub mod fetch;
+pub mod gdelt;
 pub mod policy;
 pub mod ratelimit;
 pub mod registry;

@@ -8,6 +8,7 @@ use wireroom_core::SourceId;
 
 use crate::definition::{DefinitionError, SourceDefinition, load_definitions};
 use crate::error::SourceError;
+use crate::gdelt::GdeltSource;
 use crate::rss::RssSource;
 use crate::source::SharedSource;
 
@@ -18,11 +19,16 @@ fn rss_factory(def: &SourceDefinition) -> Result<SharedSource, SourceError> {
     Ok(Arc::new(RssSource::from_definition(def)?))
 }
 
+fn gdelt_factory(def: &SourceDefinition) -> Result<SharedSource, SourceError> {
+    Ok(Arc::new(GdeltSource::from_definition(def)?))
+}
+
 /// Adapter types known to this build. Adding a source *type* means implementing [`crate::Source`]
 /// and registering a factory here.
 pub fn builtin_factories() -> HashMap<&'static str, AdapterFactory> {
     let mut map: HashMap<&'static str, AdapterFactory> = HashMap::new();
     map.insert("rss", rss_factory);
+    map.insert("gdelt", gdelt_factory);
     map
 }
 
