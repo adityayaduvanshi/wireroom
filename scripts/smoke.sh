@@ -134,6 +134,19 @@ grep -q "^event: item" <<<"$sse" && pass "SSE replays items" || fail "SSE replay
 bad_ws="$(http_status "$api/v1/stream?country=XX")"
 [[ "$bad_ws" == "400" ]] && pass "SSE rejects invalid filters" || fail "SSE invalid filter: $bad_ws"
 
+echo "==> test dashboard (M3b)"
+dash="http://127.0.0.1:${WIREROOM_DASHBOARD_PORT:-3000}"
+for _ in $(seq 1 30); do [[ "$(http_status "$dash/healthz")" == "200" ]] && break; sleep 2; done
+page="$(curl -s --max-time 5 "$dash/" || true)"
+grep -q '<div id="root">' <<<"$page" && pass "dashboard serves the app" || fail "dashboard page"
+proxied="$(curl -s --max-time 10 "$dash/v1/items?limit=1" | json_field 'len(d["data"])')"
+[[ "$proxied" == "1" ]] && pass "dashboard proxies /v1 to the gateway" || fail "dashboard /v1 proxy ($proxied)"
+geo="$(curl -s --max-time 10 "$dash/v1/geo/items?limit=10" | json_field 'len(d["features"])')"
+[[ "${geo:-0}" -gt 0 ]] && pass "items have map positions ($geo of 10)" || fail "no items with map positions"
+dash_ws="$(curl -s -i --max-time 3 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
+  -H 'Sec-WebSocket-Key: d2lyZXJvb20tc21va2UtdGVzdA==' "$dash/v1/ws" 2>/dev/null | head -1 || true)"
+grep -q " 101" <<<"$dash_ws" && pass "WebSocket upgrade through the dashboard proxy" || fail "dashboard WebSocket proxy: $dash_ws"
+
 echo
 if [[ "$failures" -eq 0 ]]; then
   echo "smoke test passed"

@@ -136,6 +136,18 @@ services:
       test: ["CMD", "wireroom-admin", "probe", "http://127.0.0.1:9104/healthz"]
     depends_on: *wireroom-deps
 
+  dashboard:
+    build:
+      context: ./dashboard
+    image: wireroom-dashboard:local
+    ports: ["${WIREROOM_DASHBOARD_PORT:-3000}:80"]
+    environment:
+      WIREROOM_GATEWAY_UPSTREAM: gateway:8080
+    depends_on:
+      gateway:
+        condition: service_healthy
+    restart: unless-stopped
+
   # ---------------------------------------------------------------- optional profiles
   ollama:
     image: ollama/ollama:0.40.22
