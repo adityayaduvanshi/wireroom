@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, item_count, source_count, lead_item_id, title, category, country,\n                first_published_at, last_published_at, top_importance\n         FROM clusters WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "source_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "source_count"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lead_item_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "lead_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "category",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "country",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "country"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "first_published_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "first_published_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "last_published_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "last_published_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "top_importance",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "top_importance"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2e83e73cfa645f7ca417269a2822e9d70a627f1c5571617701330b991ee66352"
+}

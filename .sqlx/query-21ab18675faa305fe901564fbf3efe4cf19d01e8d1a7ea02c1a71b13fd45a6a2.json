@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE items SET cluster_id = NULL, doc = doc - 'cluster_id' WHERE cluster_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "21ab18675faa305fe901564fbf3efe4cf19d01e8d1a7ea02c1a71b13fd45a6a2"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO clusters (id, first_published_at, last_published_at, item_count, source_count,\n                               lead_item_id, title, category, country, top_importance)\n         SELECT $1, min(published_at), max(published_at), count(*)::int, count(DISTINCT source_id)::int,\n                (array_agg(id ORDER BY importance DESC, published_at))[1],\n                (array_agg(title ORDER BY importance DESC, published_at))[1],\n                mode() WITHIN GROUP (ORDER BY category),\n                mode() WITHIN GROUP (ORDER BY country),\n                max(importance)\n         FROM items WHERE cluster_id = $1\n         HAVING count(*) > 1\n         ON CONFLICT (id) DO UPDATE SET\n             updated_at = now(),\n             first_published_at = EXCLUDED.first_published_at,\n             last_published_at = EXCLUDED.last_published_at,\n             item_count = EXCLUDED.item_count,\n             source_count = EXCLUDED.source_count,\n             lead_item_id = EXCLUDED.lead_item_id,\n             title = EXCLUDED.title,\n             category = EXCLUDED.category,\n             country = EXCLUDED.country,\n             top_importance = EXCLUDED.top_importance",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dbfb23b1c352c4a7ba37d9d32fa6238e85fc555d877e04a56f075aa24d172c53"
+}

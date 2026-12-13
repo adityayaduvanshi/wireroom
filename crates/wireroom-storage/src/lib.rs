@@ -9,6 +9,7 @@
 //! * [`outbox`]: relay support for the outbox.
 //! * [`PostgresReadiness`]: `/readyz` check.
 
+pub mod clusters;
 pub mod items;
 pub mod outbox;
 pub mod query;

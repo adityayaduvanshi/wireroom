@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_count FROM clusters WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "clusters",
+            "name": "item_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "04e275b6d64cec6e7b065e50144a6c6fa893840139cb88311a0192bf01697fd8"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "TRUNCATE clusters, item_terms",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "0a2dcc36201da869d9c93eed496028ac7890a22cfce47e3cb7fa69f64cfd2fec"
+}

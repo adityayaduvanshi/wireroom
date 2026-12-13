@@ -221,3 +221,82 @@ pub async fn items_since(
         .collect::<Result<Vec<Item>, StorageError>>()?;
     Ok((items, more))
 }
+
+/// A trending story.
+#[derive(Debug, Clone)]
+pub struct Trending {
+    /// The cluster.
+    pub cluster: crate::clusters::ClusterRow,
+    /// Matching items in the window.
+    pub items: i64,
+    /// Matching items in the recent part of the window.
+    pub recent: i64,
+    /// Distinct sources in the window.
+    pub sources: i64,
+    /// Ranking score (see [`trending`]).
+    pub score: f64,
+}
+
+/// Story clusters ranked by coverage velocity: `ln(1 + sources) × (recent rate + 0.2) /
+/// (earlier rate + 0.2)`, rates in items per hour over the last `recent_hours` versus the rest of
+/// the `window_hours`. Only clusters with at least two matching items in the window count; the
+/// filter applies to the items.
+pub async fn trending(
+    pool: &PgPool,
+    filter: &ValidFilter,
+    window_hours: i32,
+    recent_hours: i32,
+    limit: i64,
+) -> Result<Vec<Trending>, StorageError> {
+    let earlier_hours = f64::from((window_hours - recent_hours).max(1));
+    let mut qb = QueryBuilder::<Postgres>::new(
+        "WITH s AS (
+           SELECT i.cluster_id,
+                  count(*) AS items,
+                  count(*) FILTER (WHERE i.published_at > now() - make_interval(hours => ",
+    );
+    qb.push_bind(recent_hours)
+        .push(")) AS recent, count(DISTINCT i.source_id) AS sources FROM items i WHERE i.cluster_id IS NOT NULL AND i.published_at > now() - make_interval(hours => ")
+        .push_bind(window_hours)
+        .push(") AND i.published_at <= now() + interval '1 hour'");
+    filter.push_sql(&mut qb);
+    qb.push(
+        " GROUP BY i.cluster_id HAVING count(*) >= 2)
+         SELECT c.id, c.item_count, c.source_count, c.lead_item_id, c.title, c.category, c.country,
+                c.first_published_at, c.last_published_at, c.top_importance,
+                s.items, s.recent, s.sources,
+                ln(1 + s.sources) * (s.recent::float8 / ",
+    )
+    .push_bind(f64::from(recent_hours.max(1)))
+    .push(" + 0.2) / ((s.items - s.recent)::float8 / ")
+    .push_bind(earlier_hours)
+    .push(
+        " + 0.2) AS score
+         FROM s JOIN clusters c ON c.id = s.cluster_id
+         ORDER BY score DESC, c.last_published_at DESC LIMIT ",
+    )
+    .push_bind(limit);
+    let rows = qb.build().fetch_all(pool).await?;
+    rows.into_iter()
+        .map(|r| {
+            Ok(Trending {
+                cluster: crate::clusters::ClusterRow {
+                    id: Ulid::from(r.try_get::<Uuid, _>("id")?),
+                    item_count: r.try_get("item_count")?,
+                    source_count: r.try_get("source_count")?,
+                    lead_item_id: Ulid::from(r.try_get::<Uuid, _>("lead_item_id")?),
+                    title: r.try_get("title")?,
+                    category: r.try_get("category")?,
+                    country: r.try_get("country")?,
+                    first_published_at: r.try_get("first_published_at")?,
+                    last_published_at: r.try_get("last_published_at")?,
+                    top_importance: r.try_get("top_importance")?,
+                },
+                items: r.try_get("items")?,
+                recent: r.try_get("recent")?,
+                sources: r.try_get("sources")?,
+                score: r.try_get("score")?,
+            })
+        })
+        .collect()
+}

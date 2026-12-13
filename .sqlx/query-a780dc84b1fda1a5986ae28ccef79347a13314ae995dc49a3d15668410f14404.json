@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO item_terms (item_id, published_at, term)\n             SELECT $1, $2, unnest($3::text[])\n             ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a780dc84b1fda1a5986ae28ccef79347a13314ae995dc49a3d15668410f14404"
+}

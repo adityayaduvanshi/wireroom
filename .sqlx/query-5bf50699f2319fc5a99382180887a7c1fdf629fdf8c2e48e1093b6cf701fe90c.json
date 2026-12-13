@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO outbox (item_id, subject, msg_id, payload, published_at)\n         VALUES ($1, 'reenrich', $2, $3, now())",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5bf50699f2319fc5a99382180887a7c1fdf629fdf8c2e48e1093b6cf701fe90c"
+}

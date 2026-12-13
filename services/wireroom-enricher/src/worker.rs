@@ -12,7 +12,8 @@ use wireroom_bus::{Bus, RawDelivery, item_subject};
 use wireroom_config::EnricherConfig;
 use wireroom_core::RawItem;
 use wireroom_enrich::Pipeline;
-use wireroom_storage::items::{OutboxMessage, UpsertOutcome, upsert_item};
+use wireroom_storage::clusters::ClusterParams;
+use wireroom_storage::items::{OutboxMessage, UpsertOutcome, upsert_item_clustered};
 
 /// What happened to one raw item.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -63,7 +64,17 @@ impl EnricherWorker {
         let outbox = OutboxMessage {
             subject: item_subject(&enriched.item),
         };
-        match upsert_item(&self.pool, enriched.item, &enriched.keys, &outbox).await {
+        let clustering = ClusterParams::from_config(&self.config);
+        match upsert_item_clustered(
+            &self.pool,
+            enriched.item,
+            &enriched.keys,
+            &enriched.terms,
+            &outbox,
+            Some(&clustering),
+        )
+        .await
+        {
             Ok((outcome, _)) => {
                 metrics::counter!("wireroom_enricher_items_total", "outcome" => outcome.as_str(), "source" => source).increment(1);
                 Handled::Stored(outcome)

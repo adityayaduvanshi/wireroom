@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE items SET cluster_id = $3, doc = jsonb_set(doc, '{cluster_id}', to_jsonb($4::text))\n                 WHERE id = $1 AND published_at = $2\n                 RETURNING doc",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "doc",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "doc"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "48fea920adf2f4f6274400ef625d626581246297746c80df1f8b80955e9d2542"
+}

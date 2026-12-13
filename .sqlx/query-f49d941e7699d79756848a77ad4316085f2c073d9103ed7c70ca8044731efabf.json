@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT doc FROM items\n         WHERE geo IS NULL AND country IS NOT NULL AND id > $1\n         ORDER BY id LIMIT $2",
+  "query": "SELECT doc FROM items WHERE (published_at, id) > ($1, $2) ORDER BY published_at, id LIMIT $3",
   "describe": {
     "columns": [
       {
@@ -17,6 +17,7 @@
     ],
     "parameters": {
       "Left": [
+        "Timestamptz",
         "Uuid",
         "Int8"
       ]
@@ -25,5 +26,5 @@
       false
     ]
   },
-  "hash": "b67b0607752295ebce2cedb0c2490e6917f1dc6c7b1012b6a552a7c833d6a5b5"
+  "hash": "f49d941e7699d79756848a77ad4316085f2c073d9103ed7c70ca8044731efabf"
 }

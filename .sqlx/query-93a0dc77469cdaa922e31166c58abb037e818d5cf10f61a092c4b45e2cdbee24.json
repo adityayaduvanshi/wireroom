@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH cand AS (\n               SELECT t.item_id, count(*) AS shared\n               FROM item_terms t\n               WHERE t.term = ANY($1::text[]) AND t.published_at BETWEEN $2 AND $3 AND t.item_id <> $4\n               GROUP BY t.item_id\n               HAVING count(*) >= $5\n               ORDER BY count(*) DESC\n               LIMIT 50)\n           SELECT c.item_id AS \"item_id!\", c.shared AS \"shared!\",\n                  (SELECT count(*) FROM item_terms x WHERE x.item_id = c.item_id) AS \"total!\",\n                  i.published_at AS \"published_at!\", i.cluster_id\n           FROM cand c\n           JOIN items i ON i.id = c.item_id AND i.published_at BETWEEN $2 AND $3\n           WHERE i.language = $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_terms",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "shared!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "published_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "published_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "cluster_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "cluster_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Timestamptz",
+        "Timestamptz",
+        "Uuid",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      false,
+      true
+    ]
+  },
+  "hash": "93a0dc77469cdaa922e31166c58abb037e818d5cf10f61a092c4b45e2cdbee24"
+}

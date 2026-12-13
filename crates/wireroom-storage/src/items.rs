@@ -177,9 +177,23 @@ async fn write_row(
 /// row in the same transaction. Returns the outcome and the item as stored.
 pub async fn upsert_item(
     pool: &PgPool,
-    mut candidate: Item,
+    candidate: Item,
     keys: &[String],
     outbox: &OutboxMessage,
+) -> Result<(UpsertOutcome, Item), StorageError> {
+    upsert_item_clustered(pool, candidate, keys, &[], outbox, None).await
+}
+
+/// [`upsert_item`] plus story clustering: a new item with key `terms` joins (or forms) the
+/// cluster of the most similar recent item (see [`crate::clusters`]). For an existing item, its
+/// cluster and coverage-boosted importance are kept.
+pub async fn upsert_item_clustered(
+    pool: &PgPool,
+    mut candidate: Item,
+    keys: &[String],
+    terms: &[String],
+    outbox: &OutboxMessage,
+    clustering: Option<&crate::clusters::ClusterParams>,
 ) -> Result<(UpsertOutcome, Item), StorageError> {
     let mut tx = pool.begin().await?;
     lock_keys(&mut tx, keys).await?;
@@ -196,7 +210,11 @@ pub async fn upsert_item(
 
     let outcome = match existing {
         None => {
+            if let Some(params) = clustering {
+                crate::clusters::assign(&mut tx, &mut candidate, terms, params).await?;
+            }
             write_row(&mut tx, &candidate, true).await?;
+            crate::clusters::after_insert(&mut tx, &candidate, terms, clustering.is_some()).await?;
             UpsertOutcome::Inserted
         }
         Some(row) => {
@@ -205,6 +223,9 @@ pub async fn upsert_item(
             candidate.published_at = stored.published_at;
             candidate.ingested_at = stored.ingested_at;
             candidate.updated_at = stored.updated_at;
+            // Owned by clustering, not by the feed: keep them so a re-poll is not a change.
+            candidate.cluster_id = stored.cluster_id;
+            candidate.importance = stored.importance;
             if candidate == stored {
                 UpsertOutcome::Unchanged
             } else {
@@ -263,18 +284,19 @@ pub async fn count_items(pool: &PgPool, source_id: Option<&str>) -> Result<i64, 
     .await?)
 }
 
-/// Items that have a country but no map position, after `after` (by id), oldest id first.
-pub async fn items_missing_geo(
+/// Stored items in publication order (for re-enrichment), after `after` = `(published_at, id)`.
+pub async fn items_in_order(
     pool: &PgPool,
-    after: Option<ulid::Ulid>,
+    after: Option<(OffsetDateTime, ulid::Ulid)>,
     limit: i64,
 ) -> Result<Vec<Item>, StorageError> {
-    let after = after.map_or(Uuid::nil(), Uuid::from);
+    let (at, id) = after.map_or((OffsetDateTime::UNIX_EPOCH, Uuid::nil()), |(t, i)| {
+        (t, Uuid::from(i))
+    });
     let rows = sqlx::query_scalar!(
-        "SELECT doc FROM items
-         WHERE geo IS NULL AND country IS NOT NULL AND id > $1
-         ORDER BY id LIMIT $2",
-        after,
+        "SELECT doc FROM items WHERE (published_at, id) > ($1, $2) ORDER BY published_at, id LIMIT $3",
+        at,
+        id,
         limit
     )
     .fetch_all(pool)
@@ -284,39 +306,66 @@ pub async fn items_missing_geo(
         .collect()
 }
 
-/// Saves a changed map position of a stored item (backfill). The search index is refreshed
-/// through an outbox row that is marked as already published, so the item is **not**
-/// re-broadcast to live subscribers.
-pub async fn save_item_geo(pool: &PgPool, item: &Item) -> Result<(), StorageError> {
-    let (lat, lon) = item
-        .geo
-        .map_or((None, None), |g| (Some(g.lat()), Some(g.lon())));
-    let doc = serde_json::to_value(item)?;
+/// Saves a re-enriched stored item (classification, place, scores) and re-clusters it with
+/// `terms`. The search index follows via an outbox row marked as already published, so the item
+/// is **not** re-broadcast to live subscribers. Returns the item as stored.
+pub async fn save_reenriched(
+    pool: &PgPool,
+    mut item: Item,
+    terms: &[String],
+    clustering: Option<&crate::clusters::ClusterParams>,
+) -> Result<Item, StorageError> {
     let mut tx = pool.begin().await?;
-    sqlx::query!(
-        "UPDATE items SET
-             geo = CASE WHEN $3::float8 IS NULL THEN NULL
-                        ELSE ST_SetSRID(ST_MakePoint($4, $3), 4326)::geography END,
-             geo_precision = $5, doc = $6
-         WHERE id = $1 AND published_at = $2",
-        Uuid::from(item.id),
-        item.published_at,
-        lat,
-        lon,
-        enum_str(item.geo_precision.as_ref()),
-        doc,
-    )
-    .execute(&mut *tx)
-    .await?;
+    let id = Uuid::from(item.id);
+    let previous_cluster = item.cluster_id.take().map(Uuid::from);
+    sqlx::query!("DELETE FROM item_terms WHERE item_id = $1", id)
+        .execute(&mut *tx)
+        .await?;
+    if let Some(params) = clustering {
+        crate::clusters::assign(&mut tx, &mut item, terms, params).await?;
+    }
+    write_row(&mut tx, &item, false).await?;
+    crate::clusters::after_insert(&mut tx, &item, terms, clustering.is_some()).await?;
+    if let Some(old) = previous_cluster
+        && Some(old) != item.cluster_id.map(Uuid::from)
+    {
+        crate::clusters::refresh(&mut tx, old, true).await?;
+    }
     sqlx::query!(
         "INSERT INTO outbox (item_id, subject, msg_id, payload, published_at)
-         VALUES ($1, 'backfill', $2, $3, now())",
-        Uuid::from(item.id),
-        format!("backfill-geo-{}", item.id),
-        doc,
+         VALUES ($1, 'reenrich', $2, $3, now())",
+        id,
+        format!(
+            "reenrich-{}-{}",
+            item.id,
+            OffsetDateTime::now_utc().unix_timestamp_nanos()
+        ),
+        serde_json::to_value(&item)?,
     )
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
+    Ok(item)
+}
+
+/// Reads an operational setting.
+pub async fn get_setting(pool: &PgPool, key: &str) -> Result<Option<String>, StorageError> {
+    Ok(
+        sqlx::query_scalar!("SELECT value FROM settings WHERE key = $1", key)
+            .fetch_optional(pool)
+            .await?,
+    )
+}
+
+/// Writes an operational setting.
+pub async fn set_setting(pool: &PgPool, key: &str, value: &str) -> Result<(), StorageError> {
+    sqlx::query!(
+        "INSERT INTO settings (key, value) VALUES ($1, $2)
+         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()",
+        key,
+        value
+    )
+    .execute(pool)
+    .await?;
     Ok(())
 }

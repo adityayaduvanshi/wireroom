@@ -45,7 +45,13 @@ async fn main() -> anyhow::Result<()> {
         .await?;
 
     let taxonomy = Arc::new(load_taxonomy(&config.taxonomy.dir).context("cannot load taxonomy")?);
-    let pipeline = Arc::new(Pipeline::standard(taxonomy, &config.enricher));
+    let knowledge = wireroom_enrich::Knowledge::load(
+        &config.taxonomy.dir,
+        &config.enricher.rules_dir,
+        &taxonomy,
+    )
+    .context("cannot load enrichment reference data")?;
+    let pipeline = Arc::new(Pipeline::standard(taxonomy, &config.enricher, knowledge));
     tracing::info!(stages = ?pipeline.stage_names(), "pipeline ready");
 
     let worker = Arc::new(EnricherWorker::new(

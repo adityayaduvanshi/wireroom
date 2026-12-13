@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS settings;
+DROP TABLE IF EXISTS item_terms;
+DROP TABLE IF EXISTS clusters;
