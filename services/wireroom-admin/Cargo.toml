@@ -11,6 +11,7 @@ publish.workspace = true
 wireroom-config.workspace = true
 wireroom-search.workspace = true
 wireroom-sources.workspace = true
+wireroom-enrich.workspace = true
 wireroom-storage.workspace = true
 wireroom-telemetry.workspace = true
 anyhow.workspace = true

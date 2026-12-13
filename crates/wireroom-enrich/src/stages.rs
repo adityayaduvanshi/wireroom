@@ -1,4 +1,5 @@
-//! M1 stages: normalize, dedupe keys, language detection, source-default classification.
+//! Stages: normalize, dedupe keys, language detection, source-default classification, and
+//! country-centroid map placement.
 
 use std::collections::{HashMap, HashSet};
 
@@ -6,8 +7,8 @@ use lingua::{LanguageDetector, LanguageDetectorBuilder};
 use sha2::{Digest, Sha256};
 use time::{Duration, OffsetDateTime};
 use wireroom_core::{
-    CategoryId, ClassifiedField, Confidence, Importance, LanguageCode, Provenance,
-    ProvenanceSource, Tag, Taxonomy,
+    CategoryId, ClassifiedField, Confidence, GeoPoint, GeoPrecision, Importance, Item,
+    LanguageCode, Provenance, ProvenanceSource, Tag, Taxonomy,
 };
 
 use crate::draft::Draft;
@@ -411,6 +412,91 @@ impl Stage for SourceDefaultsStage {
                 Some(format!("tier {tier} baseline")),
             ),
         );
+        Ok(())
+    }
+}
+
+/// Largest offset (degrees) applied around a country centroid, so markers of the same country do
+/// not stack exactly. Deterministic per item.
+const CENTROID_JITTER_DEG: f64 = 0.35;
+
+/// A point near `country`'s centroid, jittered deterministically by `seed` (e.g. the item URL).
+pub fn country_point(taxonomy: &Taxonomy, country: &str, seed: &str) -> Option<GeoPoint> {
+    let centroid = taxonomy.country(country)?.centroid?;
+    let digest = Sha256::digest(seed.as_bytes());
+    let unit = |bytes: &[u8]| {
+        let mut raw = [0u8; 4];
+        raw.copy_from_slice(bytes);
+        f64::from(u32::from_le_bytes(raw)) / f64::from(u32::MAX) * 2.0 - 1.0
+    };
+    let lat = (centroid.lat() + unit(&digest[0..4]) * CENTROID_JITTER_DEG).clamp(-89.9, 89.9);
+    let mut lon = centroid.lon() + unit(&digest[4..8]) * CENTROID_JITTER_DEG;
+    if lon > 180.0 {
+        lon -= 360.0;
+    } else if lon < -180.0 {
+        lon += 360.0;
+    }
+    GeoPoint::new(lat, lon).ok()
+}
+
+fn centroid_provenance() -> Provenance {
+    provenance(
+        ProvenanceSource::SourceDefault,
+        0.3,
+        Some("country centroid".into()),
+    )
+}
+
+/// Places an already-stored item without coordinates at its country's centroid (backfill).
+/// Returns whether the item changed.
+pub fn place_item_at_country(item: &mut Item, taxonomy: &Taxonomy) -> bool {
+    if item.geo.is_some() {
+        return false;
+    }
+    let Some(country) = item.region.country.as_ref() else {
+        return false;
+    };
+    let seed = item
+        .url
+        .as_ref()
+        .map_or_else(|| item.title.clone(), ToString::to_string);
+    let Some(point) = country_point(taxonomy, country.as_str(), &seed) else {
+        return false;
+    };
+    item.geo = Some(point);
+    item.geo_precision = Some(GeoPrecision::Country);
+    item.classification
+        .record(ClassifiedField::Geo, centroid_provenance());
+    true
+}
+
+/// Gives items that have a country but no coordinates a map position at the country centroid
+/// (with jitter, precision `country`). The M4 gazetteer replaces this with city-level placement.
+pub struct GeoCentroidStage;
+
+impl Stage for GeoCentroidStage {
+    fn name(&self) -> &'static str {
+        "geo_centroid"
+    }
+
+    fn apply(&self, draft: &mut Draft, ctx: &StageContext<'_>) -> Result<(), StageError> {
+        if draft.geo.is_some() {
+            return Ok(());
+        }
+        let Some(country) = draft.region.country.as_ref() else {
+            return Ok(());
+        };
+        let seed = draft
+            .url
+            .as_ref()
+            .map_or_else(|| draft.title.clone(), ToString::to_string);
+        if let Some(point) = country_point(ctx.taxonomy, country.as_str(), &seed) {
+            draft.geo = Some(point);
+            draft.geo_precision = Some(GeoPrecision::Country);
+            draft
+                .classification
+                .record(ClassifiedField::Geo, centroid_provenance());
+        }
         Ok(())
     }
 }

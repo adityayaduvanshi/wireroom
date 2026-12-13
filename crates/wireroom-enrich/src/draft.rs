@@ -3,8 +3,8 @@
 use time::OffsetDateTime;
 use url::Url;
 use wireroom_core::{
-    CategoryId, ClassificationMeta, Entities, GeoScope, Importance, Item, ItemError, ItemType,
-    LanguageCode, RawItem, Region, Sentiment, Tag,
+    CategoryId, ClassificationMeta, Entities, GeoPoint, GeoPrecision, GeoScope, Importance, Item,
+    ItemError, ItemType, LanguageCode, RawItem, Region, Sentiment, Tag,
 };
 
 /// Mutable state shared by the stages.
@@ -36,6 +36,10 @@ pub struct Draft {
     pub region: Region,
     /// Scope.
     pub scope: Option<GeoScope>,
+    /// Map position.
+    pub geo: Option<GeoPoint>,
+    /// How precise `geo` is.
+    pub geo_precision: Option<GeoPrecision>,
     /// Entities.
     pub entities: Entities,
     /// Sentiment.
@@ -66,6 +70,8 @@ impl Draft {
             tags: Vec::new(),
             region: Region::default(),
             scope: None,
+            geo: None,
+            geo_precision: None,
             entities: Entities::default(),
             sentiment: None,
             importance: Importance::clamped(0.0),
@@ -106,8 +112,8 @@ impl Draft {
             tags: self.tags,
             region: self.region,
             scope: self.scope,
-            geo: None,
-            geo_precision: None,
+            geo: self.geo,
+            geo_precision: self.geo_precision,
             event: None,
             entities: self.entities,
             sentiment: self.sentiment,

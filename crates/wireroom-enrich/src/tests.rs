@@ -135,6 +135,27 @@ fn enriches_english_item_with_source_defaults() {
     );
     assert!((f32::from(item.importance) - 0.5).abs() < 1e-6);
     assert_eq!(item.extra["guid"], "g-1");
+    // Placed near the UK centroid (55.4, -3.4), jittered, deterministic.
+    let geo = item.geo.unwrap();
+    assert!(
+        (geo.lat() - 55.4).abs() <= 0.35 && (geo.lon() + 3.4).abs() <= 0.35,
+        "{geo:?}"
+    );
+    assert_eq!(
+        item.geo_precision,
+        Some(wireroom_core::GeoPrecision::Country)
+    );
+    assert_eq!(
+        item.classification
+            .get(ClassifiedField::Geo)
+            .unwrap()
+            .source,
+        ProvenanceSource::SourceDefault
+    );
+    let again = pipeline()
+        .run(raw("Parliament passes budget", None, gb_politics()), NOW)
+        .unwrap();
+    assert_eq!(again.item.geo, item.geo, "same URL, same jitter");
     assert_eq!(enriched.keys.len(), 2);
     assert!(
         enriched.keys[0].starts_with("url:") && enriched.keys[1].starts_with("guid:test-source:")
@@ -236,7 +257,13 @@ fn falls_back_to_title_key_without_url_or_guid() {
 fn stage_order_is_stable() {
     assert_eq!(
         pipeline().stage_names(),
-        vec!["normalize", "dedupe_keys", "language", "source_defaults"]
+        vec![
+            "normalize",
+            "dedupe_keys",
+            "language",
+            "source_defaults",
+            "geo_centroid"
+        ]
     );
 }
 

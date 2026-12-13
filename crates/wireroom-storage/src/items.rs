@@ -262,3 +262,61 @@ pub async fn count_items(pool: &PgPool, source_id: Option<&str>) -> Result<i64, 
     .fetch_one(pool)
     .await?)
 }
+
+/// Items that have a country but no map position, after `after` (by id), oldest id first.
+pub async fn items_missing_geo(
+    pool: &PgPool,
+    after: Option<ulid::Ulid>,
+    limit: i64,
+) -> Result<Vec<Item>, StorageError> {
+    let after = after.map_or(Uuid::nil(), Uuid::from);
+    let rows = sqlx::query_scalar!(
+        "SELECT doc FROM items
+         WHERE geo IS NULL AND country IS NOT NULL AND id > $1
+         ORDER BY id LIMIT $2",
+        after,
+        limit
+    )
+    .fetch_all(pool)
+    .await?;
+    rows.into_iter()
+        .map(|doc| serde_json::from_value(doc).map_err(StorageError::from))
+        .collect()
+}
+
+/// Saves a changed map position of a stored item (backfill). The search index is refreshed
+/// through an outbox row that is marked as already published, so the item is **not**
+/// re-broadcast to live subscribers.
+pub async fn save_item_geo(pool: &PgPool, item: &Item) -> Result<(), StorageError> {
+    let (lat, lon) = item
+        .geo
+        .map_or((None, None), |g| (Some(g.lat()), Some(g.lon())));
+    let doc = serde_json::to_value(item)?;
+    let mut tx = pool.begin().await?;
+    sqlx::query!(
+        "UPDATE items SET
+             geo = CASE WHEN $3::float8 IS NULL THEN NULL
+                        ELSE ST_SetSRID(ST_MakePoint($4, $3), 4326)::geography END,
+             geo_precision = $5, doc = $6
+         WHERE id = $1 AND published_at = $2",
+        Uuid::from(item.id),
+        item.published_at,
+        lat,
+        lon,
+        enum_str(item.geo_precision.as_ref()),
+        doc,
+    )
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query!(
+        "INSERT INTO outbox (item_id, subject, msg_id, payload, published_at)
+         VALUES ($1, 'backfill', $2, $3, now())",
+        Uuid::from(item.id),
+        format!("backfill-geo-{}", item.id),
+        doc,
+    )
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(())
+}

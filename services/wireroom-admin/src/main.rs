@@ -1,6 +1,7 @@
 //! `wireroom-admin`: operator CLI. Admin operations are CLI-only in this version (no public admin
 //! HTTP surface).
 
+mod items;
 mod probe;
 mod search;
 mod sources;
@@ -42,12 +43,18 @@ enum Command {
         #[command(subcommand)]
         command: sources::SourcesCommand,
     },
+    /// Stored item maintenance.
+    Items {
+        #[command(subcommand)]
+        command: items::ItemsCommand,
+    },
     /// Search index maintenance.
     Search {
         #[command(subcommand)]
         command: search::SearchCommand,
     },
-    /// Apply migrations, then sync the taxonomy (container release step).
+    /// Apply migrations, sync the taxonomy, backfill derived fields, prepare the search index
+    /// (container release step).
     Bootstrap,
     /// Exit 0 if `GET <url>` returns 2xx (for container health checks).
     Probe {
@@ -161,6 +168,10 @@ async fn main() -> anyhow::Result<()> {
             let config = ConfigLoader::from_env().load()?;
             sources::run(&config, command).await?;
         }
+        Command::Items { command } => {
+            let config = load_config()?;
+            items::run(&config, command).await?;
+        }
         Command::Search { command } => {
             let config = load_config()?;
             search::run(&config, command).await?;
@@ -169,6 +180,10 @@ async fn main() -> anyhow::Result<()> {
             let config = load_config()?;
             run_migrations(&config).await?;
             sync(&config).await?;
+            let placed = items::backfill_geo(&config, 500).await?;
+            if placed > 0 {
+                eprintln!("placed {placed} items at their country centroid");
+            }
             search::index_if_empty(&config).await?;
         }
     }

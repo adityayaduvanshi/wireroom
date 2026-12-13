@@ -8,7 +8,9 @@ use wireroom_config::EnricherConfig;
 use wireroom_core::{Item, RawItem, Taxonomy};
 
 use crate::draft::Draft;
-use crate::stages::{DedupeKeysStage, LanguageStage, NormalizeStage, SourceDefaultsStage};
+use crate::stages::{
+    DedupeKeysStage, GeoCentroidStage, LanguageStage, NormalizeStage, SourceDefaultsStage,
+};
 
 /// Context shared by all stages for one item.
 pub struct StageContext<'a> {
@@ -74,7 +76,8 @@ impl Pipeline {
         Self { stages, taxonomy }
     }
 
-    /// The M1 pipeline: normalize → dedupe keys → language → source defaults.
+    /// The standard pipeline: normalize → dedupe keys → language → source defaults →
+    /// country-centroid geo.
     pub fn standard(taxonomy: Arc<Taxonomy>, config: &EnricherConfig) -> Self {
         Self::new(
             vec![
@@ -87,6 +90,7 @@ impl Pipeline {
                     config.language.expected_language_weight,
                 )),
                 Box::new(SourceDefaultsStage),
+                Box::new(GeoCentroidStage),
             ],
             taxonomy,
         )
