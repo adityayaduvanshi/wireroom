@@ -306,6 +306,8 @@ pub fn parse_gkg(
             authors: Vec::new(),
             categories: Vec::new(),
             extra: serde_json::json!({ "publisher": domain, "gdelt": { "record": cols[COL_RECORD], "tone": tone } }),
+            location: None,
+            event: None,
         });
     }
     Ok(items)

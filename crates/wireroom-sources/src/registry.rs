@@ -7,7 +7,11 @@ use std::sync::Arc;
 use wireroom_core::SourceId;
 
 use crate::definition::{DefinitionError, SourceDefinition, load_definitions};
-use crate::error::SourceError;
+use crate::error::{ErrorKind, SourceError};
+use crate::events::{
+    eonet::EonetSource, firms::FirmsSource, gdacs::GdacsSource, meteoalarm::MeteoalarmSource,
+    opensky::OpenSkySource, usgs::UsgsSource,
+};
 use crate::gdelt::GdeltSource;
 use crate::rss::RssSource;
 use crate::source::SharedSource;
@@ -23,13 +27,40 @@ fn gdelt_factory(def: &SourceDefinition) -> Result<SharedSource, SourceError> {
     Ok(Arc::new(GdeltSource::from_definition(def)?))
 }
 
+fn shared<S: crate::Source + 'static>(source: S) -> SharedSource {
+    Arc::new(source)
+}
+
 /// Adapter types known to this build. Adding a source *type* means implementing [`crate::Source`]
 /// and registering a factory here.
 pub fn builtin_factories() -> HashMap<&'static str, AdapterFactory> {
     let mut map: HashMap<&'static str, AdapterFactory> = HashMap::new();
     map.insert("rss", rss_factory);
     map.insert("gdelt", gdelt_factory);
+    map.insert("usgs_earthquakes", |d| {
+        UsgsSource::from_definition(d).map(shared)
+    });
+    map.insert("gdacs", |d| GdacsSource::from_definition(d).map(shared));
+    map.insert("nasa_eonet", |d| {
+        EonetSource::from_definition(d).map(shared)
+    });
+    map.insert("nasa_firms", |d| {
+        FirmsSource::from_definition(d).map(shared)
+    });
+    map.insert("weather_alerts", |d| {
+        MeteoalarmSource::from_definition(d).map(shared)
+    });
+    map.insert("opensky", |d| OpenSkySource::from_definition(d).map(shared));
     map
+}
+
+/// A configured source that was left out because a credential it needs is not set.
+#[derive(Debug, Clone)]
+pub struct SkippedSource {
+    /// Source id.
+    pub id: SourceId,
+    /// Why (names the missing setting).
+    pub reason: String,
 }
 
 /// Building the registry failed.
@@ -71,6 +102,7 @@ pub struct Registered {
 #[derive(Clone, Default)]
 pub struct SourceRegistry {
     sources: BTreeMap<SourceId, Registered>,
+    skipped: Vec<SkippedSource>,
 }
 
 impl SourceRegistry {
@@ -81,6 +113,7 @@ impl SourceRegistry {
         factories: &HashMap<&'static str, AdapterFactory>,
     ) -> Result<Self, RegistryError> {
         let mut sources = BTreeMap::new();
+        let mut skipped = Vec::new();
         for definition in definitions {
             let factory = factories.get(definition.kind.as_str()).ok_or_else(|| {
                 let mut known: Vec<&str> = factories.keys().copied().collect();
@@ -91,13 +124,31 @@ impl SourceRegistry {
                     known: known.join(", "),
                 }
             })?;
-            let source = factory(&definition).map_err(|source| RegistryError::Adapter {
-                id: definition.id.to_string(),
-                source,
-            })?;
+            let source = match factory(&definition) {
+                Ok(source) => source,
+                Err(e) if e.kind == ErrorKind::MissingCredentials => {
+                    tracing::warn!(source = %definition.id, reason = %e.message, "source skipped");
+                    skipped.push(SkippedSource {
+                        id: definition.id.clone(),
+                        reason: e.message,
+                    });
+                    continue;
+                }
+                Err(source) => {
+                    return Err(RegistryError::Adapter {
+                        id: definition.id.to_string(),
+                        source,
+                    });
+                }
+            };
             sources.insert(definition.id.clone(), Registered { definition, source });
         }
-        Ok(Self { sources })
+        Ok(Self { sources, skipped })
+    }
+
+    /// Sources left out for a missing credential.
+    pub fn skipped(&self) -> &[SkippedSource] {
+        &self.skipped
     }
 
     /// Loads definitions from `dir` and builds the registry with the built-in adapters.

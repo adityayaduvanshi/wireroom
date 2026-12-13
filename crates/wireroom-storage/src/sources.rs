@@ -278,6 +278,28 @@ pub async fn record_poll_failure(
     Ok(result.rows_affected() == 1)
 }
 
+/// Postpones a poll the source's robots.txt does not allow yet (outside its visit window):
+/// releases the lease and schedules the next attempt, without counting a failure.
+pub async fn record_poll_deferred(
+    pool: &PgPool,
+    source_id: &str,
+    owner: &str,
+    retry_in: Duration,
+) -> Result<bool, StorageError> {
+    let result = sqlx::query!(
+        "UPDATE source_state SET
+             lease_owner = NULL, lease_until = NULL,
+             next_poll_at = now() + make_interval(secs => $3)
+         WHERE source_id = $1 AND lease_owner = $2",
+        source_id,
+        owner,
+        secs(retry_in),
+    )
+    .execute(pool)
+    .await?;
+    Ok(result.rows_affected() == 1)
+}
+
 /// Releases a lease without recording an outcome (e.g. the source vanished from config).
 pub async fn release_lease(
     pool: &PgPool,

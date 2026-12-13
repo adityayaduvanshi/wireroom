@@ -2,4 +2,4 @@ allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-panic-in-tests = true
 allow-dbg-in-tests = true
-doc-valid-idents = ["GeoNames", "GeoJSON", "PostGIS", "PostgreSQL", "TimescaleDB", "JetStream", "OpenAPI", "MapLibre", "OpenSky", "LibreTranslate", ".."]
+doc-valid-idents = ["GeoNames", "GeoJSON", "PostGIS", "PostgreSQL", "TimescaleDB", "JetStream", "OpenAPI", "MapLibre", "OpenSky", "LibreTranslate", "MeteoAlarm", "MAP_KEY", ".."]

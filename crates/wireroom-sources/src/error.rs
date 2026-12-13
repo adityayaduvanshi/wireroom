@@ -29,6 +29,10 @@ pub enum ErrorKind {
     Definition,
     /// Operation not supported by this adapter.
     Unsupported,
+    /// The adapter needs a credential (e.g. a free API key) that is not configured.
+    MissingCredentials,
+    /// robots.txt allows visits only in a time window, and this is outside it.
+    OutsideVisitTime,
     /// Anything else.
     Other,
 }
@@ -49,6 +53,8 @@ impl ErrorKind {
             Self::Bus => "bus",
             Self::Definition => "definition",
             Self::Unsupported => "unsupported",
+            Self::MissingCredentials => "missing_credentials",
+            Self::OutsideVisitTime => "robots_visit_time",
             Self::Other => "other",
         }
     }

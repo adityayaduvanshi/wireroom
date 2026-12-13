@@ -20,8 +20,8 @@ use wireroom_sources::{
     Conditional, ErrorKind, FetchContext, SeenSet, SourceError, SourceRegistry, SourceState,
 };
 use wireroom_storage::sources::{
-    ClaimedSource, PollFailure, PollSuccess, claim_due_sources, record_poll_failure,
-    record_poll_success, release_lease,
+    ClaimedSource, PollFailure, PollSuccess, claim_due_sources, record_poll_deferred,
+    record_poll_failure, record_poll_success, release_lease,
 };
 
 /// Shared, hot-swappable source registry.
@@ -38,6 +38,8 @@ pub enum PollOutcome {
     Failed(String),
     /// The source is no longer configured on this replica.
     Skipped,
+    /// robots.txt allows visits only later; the poll was postponed until then.
+    Deferred(Duration),
 }
 
 /// The scheduler.
@@ -254,6 +256,18 @@ impl Scheduler {
         state: &SourceState,
         error: &SourceError,
     ) -> PollOutcome {
+        if error.kind == ErrorKind::OutsideVisitTime {
+            // Not a failure: the site asks to be visited later. A minute of slack lands the next
+            // poll inside the window.
+            let retry_in = error.retry_after.unwrap_or(max) + Duration::from_secs(60);
+            if let Err(e) = record_poll_deferred(&self.pool, source_id, &self.owner, retry_in).await
+            {
+                tracing::warn!(source = %source_id, error = %e, "cannot defer poll");
+            }
+            metrics::counter!("wireroom_ingest_polls_total", "source" => source_id.to_owned(), "outcome" => "deferred").increment(1);
+            tracing::info!(source = %source_id, retry_in_s = retry_in.as_secs(), "poll deferred to the robots.txt visit window");
+            return PollOutcome::Deferred(retry_in);
+        }
         let failures = claimed.consecutive_failures + 1;
         let breaker = &self.fetch_config().circuit_breaker;
         let decision = on_failure(

@@ -101,6 +101,10 @@ services:
     <<: *wireroom
     command: ["wireroom-ingest"]
     ports: ["127.0.0.1:9101:9101"]
+    environment:
+      <<: *wireroom-env
+      # Optional free key for the NASA FIRMS active-fire layer; the source is skipped without it.
+      WIREROOM_FIRMS_MAP_KEY: ${WIREROOM_FIRMS_MAP_KEY:-}
     healthcheck: &probe
       test: ["CMD", "wireroom-admin", "probe", "http://127.0.0.1:9101/healthz"]
       interval: 10s

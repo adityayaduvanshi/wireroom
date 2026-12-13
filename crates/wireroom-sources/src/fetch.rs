@@ -16,7 +16,10 @@ use wireroom_config::FetchConfig;
 use crate::error::{ErrorKind, SourceError};
 use crate::policy::retry_delay;
 use crate::ratelimit::DomainLimiter;
-use crate::robots::{RobotsCache, RobotsFetch};
+use crate::robots::{Decision, RobotsCache, RobotsFetch};
+
+/// Longest wait for a robots.txt request spacing inside one poll; longer waits defer the poll.
+const MAX_SPACING_WAIT: Duration = Duration::from_mins(2);
 
 /// Validators from the previous fetch.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -55,6 +58,8 @@ pub struct FetchContext {
     robots: RobotsCache,
     limiter: Arc<dyn DomainLimiter>,
     concurrency: Mutex<HashMap<String, Arc<Semaphore>>>,
+    /// Earliest next request per host, when robots.txt asks for spacing.
+    next_slot: Mutex<HashMap<String, Instant>>,
 }
 
 /// Installs the `ring` rustls provider once per process (reqwest is built without a default).
@@ -111,6 +116,7 @@ impl FetchContext {
             robots,
             limiter,
             concurrency: Mutex::new(HashMap::new()),
+            next_slot: Mutex::new(HashMap::new()),
         })
     }
 
@@ -160,6 +166,30 @@ impl FetchContext {
                 .max(1);
             Arc::new(Semaphore::new(permits))
         }))
+    }
+
+    /// Reserves the next request slot for `host` at least `spacing` after the previous one and
+    /// waits for it (robots.txt `Crawl-delay` / `Request-rate`).
+    async fn wait_for_slot(&self, host: &str, spacing: Duration) -> Result<(), SourceError> {
+        let now = Instant::now();
+        let slot = {
+            let mut slots = self.next_slot.lock().await;
+            let slot = slots.get(host).copied().unwrap_or(now).max(now);
+            if slot - now > MAX_SPACING_WAIT {
+                return Err(SourceError::new(
+                    ErrorKind::RateLimited,
+                    format!(
+                        "robots.txt of {host} asks for {}s between requests",
+                        spacing.as_secs()
+                    ),
+                )
+                .with_retry_after(Some(slot - now)));
+            }
+            slots.insert(host.to_owned(), slot + spacing);
+            slot
+        };
+        tokio::time::sleep_until(tokio::time::Instant::from_std(slot)).await;
+        Ok(())
     }
 
     async fn fetch_robots(&self, robots_url: Url) -> RobotsFetch {
@@ -259,11 +289,30 @@ impl FetchContext {
     /// conditional headers, and up to `max_retries` retries for retryable failures.
     pub async fn get(&self, url: &Url, conditional: &Conditional) -> Result<Fetched, SourceError> {
         let host = self.check_domain(url)?;
-        if self.config.robots.enabled && !self.robots.allowed(url, |r| self.fetch_robots(r)).await {
-            return Err(SourceError::new(
-                ErrorKind::RobotsDisallowed,
-                format!("robots.txt disallows {url}"),
-            ));
+        let mut spacing = None;
+        if self.config.robots.enabled {
+            match self
+                .robots
+                .decision(url, time::OffsetDateTime::now_utc(), |r| {
+                    self.fetch_robots(r)
+                })
+                .await
+            {
+                Decision::Allowed { spacing: s } => spacing = s,
+                Decision::Disallowed => {
+                    return Err(SourceError::new(
+                        ErrorKind::RobotsDisallowed,
+                        format!("robots.txt disallows {url}"),
+                    ));
+                }
+                Decision::NotNow(wait) => {
+                    return Err(SourceError::new(
+                        ErrorKind::OutsideVisitTime,
+                        format!("robots.txt of {host} allows visits only in its visit window"),
+                    )
+                    .with_retry_after(Some(wait)));
+                }
+            }
         }
         let semaphore = self.domain_semaphore(&host).await;
         let _permit = semaphore
@@ -274,6 +323,9 @@ impl FetchContext {
         let mut attempt = 0;
         loop {
             attempt += 1;
+            if let Some(spacing) = spacing {
+                self.wait_for_slot(&host, spacing).await?;
+            }
             self.limiter.acquire(&host).await?;
             match self.attempt(url, conditional).await {
                 Ok(Fetched::NotModified { .. }) => {

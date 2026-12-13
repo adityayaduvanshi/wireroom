@@ -147,6 +147,8 @@ fn to_raw(
             .filter(|c| !c.trim().is_empty())
             .collect(),
         extra: serde_json::Value::Null,
+        location: None,
+        event: None,
     })
 }
 

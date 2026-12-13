@@ -1,0 +1,69 @@
+# World-event layers (M4b): free, keyless public feeds unless noted. Each item is an `event` with
+# coordinates, normalized severity (0..1) and, where available, a footprint (track or area).
+# Map layers that show them are defined in config/layers.yaml.
+
+- id: usgs-earthquakes
+  type: usgs_earthquakes
+  name: "USGS - earthquakes M2.5+"
+  domain: earthquake.usgs.gov
+  defaults: { item_type: event, language: en, category: disaster, subcategory: disaster-disaster }
+  reliability_tier: 1
+  poll: { min_interval: 2m, max_interval: 10m }
+  options: { feed: 2.5_day }
+
+# gdacs.org's robots.txt allows one request a minute, between 04:00 and 06:45 UTC: outside that
+# window polls are postponed until it opens, so GDACS alerts refresh once a day.
+- id: gdacs-alerts
+  type: gdacs
+  name: "GDACS - global disaster alerts"
+  domain: gdacs.org
+  defaults: { item_type: event, language: en, category: disaster, subcategory: disaster-disaster }
+  reliability_tier: 1
+  poll: { min_interval: 30m, max_interval: 1h }
+
+- id: nasa-eonet
+  type: nasa_eonet
+  name: "NASA EONET - natural events"
+  domain: eonet.gsfc.nasa.gov
+  defaults: { item_type: event, language: en, category: disaster, subcategory: disaster-disaster }
+  reliability_tier: 1
+  poll: { min_interval: 30m, max_interval: 1h }
+  options: { exclude_categories: [seaLakeIce, waterColor] }
+
+# Needs a free MAP_KEY: https://firms.modaps.eosdis.nasa.gov/api/map_key/ . Set
+# WIREROOM_FIRMS_MAP_KEY in the environment; without it this source is skipped at startup.
+- id: nasa-firms
+  type: nasa_firms
+  name: "NASA FIRMS - active fires (VIIRS)"
+  domain: firms.modaps.eosdis.nasa.gov
+  defaults: { item_type: event, language: en, category: disaster, subcategory: disaster-disaster }
+  reliability_tier: 1
+  poll: { min_interval: 1h, max_interval: 3h }
+  options: { product: VIIRS_SNPP_NRT, area: world, days: 1, cell_degrees: 0.25, min_detections: 3 }
+
+# MeteoAlarm (CC BY 4.0): official warnings of the European national weather services.
+- id: meteoalarm-europe
+  type: weather_alerts
+  name: "MeteoAlarm - severe-weather warnings (Europe)"
+  domain: meteoalarm.org
+  defaults: { item_type: event, language: en, category: weather, subcategory: weather-warning }
+  reliability_tier: 1
+  poll: { min_interval: 15m, max_interval: 30m }
+  options:
+    provider: meteoalarm
+    min_severity: moderate
+    countries: [austria, belgium, bosnia-herzegovina, bulgaria, croatia, cyprus, denmark, estonia,
+                finland, france, germany, greece, hungary, iceland, ireland, italy, latvia,
+                lithuania, luxembourg, malta, montenegro, netherlands, norway, poland, portugal,
+                romania, serbia, slovakia, slovenia, spain, sweden, switzerland, ukraine]
+
+# Anonymous OpenSky access has a daily credit budget (a global request costs 4 of 400): one poll
+# every 20 minutes stays within it. Tracks a stable sample of airborne aircraft.
+- id: opensky-flights
+  type: opensky
+  name: "OpenSky Network - aircraft positions (sample)"
+  domain: opensky-network.org
+  defaults: { item_type: event, language: en }
+  reliability_tier: 2
+  poll: { min_interval: 20m, max_interval: 20m }
+  options: { max_aircraft: 1500, stale_after: 30 }
