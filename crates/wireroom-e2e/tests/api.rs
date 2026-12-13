@@ -391,6 +391,31 @@ async fn rest_api_end_to_end() {
         "health endpoints are not rate limited"
     );
 
+    // Stories: no clusters among these unclustered fixtures, but the endpoints validate and answer.
+    let (status, _, body) = get(app, "/v1/trending?continent=europe&window=24h&limit=5").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["meta"]["window_hours"], 24);
+    assert_eq!(body["meta"]["recent_hours"], 3);
+    assert_eq!(body["data"].as_array().unwrap().len(), 0);
+    assert_eq!(
+        get(app, "/v1/trending?window=9d").await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        get(app, "/v1/trending?q=storm").await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        get(app, &format!("/v1/clusters/{}", Ulid::generate()))
+            .await
+            .0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        get(app, "/v1/clusters/not-a-ulid").await.0,
+        StatusCode::BAD_REQUEST
+    );
+
     let _ = HumanDuration::new(Duration::ZERO);
     let _ = GeoPoint::new(0.0, 0.0);
 }

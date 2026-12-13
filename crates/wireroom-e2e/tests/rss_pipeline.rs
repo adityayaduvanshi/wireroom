@@ -173,7 +173,14 @@ async fn rss_items_flow_end_to_end_without_duplicates() {
 
     // Enricher: consumer + outbox relay.
     let cancel = CancellationToken::new();
-    let pipeline = Arc::new(Pipeline::standard(Arc::clone(&taxonomy), &cfg.enricher));
+    let knowledge =
+        wireroom_enrich::Knowledge::load(&cfg.taxonomy.dir, &cfg.enricher.rules_dir, &taxonomy)
+            .unwrap();
+    let pipeline = Arc::new(Pipeline::standard(
+        Arc::clone(&taxonomy),
+        &cfg.enricher,
+        knowledge,
+    ));
     let worker = Arc::new(EnricherWorker::new(
         pool.clone(),
         pipeline,

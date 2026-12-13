@@ -134,6 +134,18 @@ grep -q "^event: item" <<<"$sse" && pass "SSE replays items" || fail "SSE replay
 bad_ws="$(http_status "$api/v1/stream?country=XX")"
 [[ "$bad_ws" == "400" ]] && pass "SSE rejects invalid filters" || fail "SSE invalid filter: $bad_ws"
 
+echo "==> global enrichment (M4)"
+trend="$(curl -s --max-time 10 "$api/v1/trending?window=72h&limit=5" | json_field 'd["meta"]["window_hours"]')"
+[[ "$trend" == "72" ]] && pass "/v1/trending answers" || fail "/v1/trending: $trend"
+stories="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc 'SELECT count(*) FROM clusters' | tr -d '[:space:]')"
+[[ "${stories:-0}" -gt 0 ]] && pass "story clusters exist ($stories)" || fail "no story clusters"
+coverage="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT round(100.0*count(*) FILTER (WHERE category IS NOT NULL)/greatest(count(*),1)) FROM items" | tr -d '[:space:]')"
+[[ "${coverage:-0}" -ge 50 ]] && pass "items with a category: ${coverage}%" || fail "category coverage ${coverage}%"
+cities="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT count(*) FROM items WHERE geo_precision = 'city'" | tr -d '[:space:]')"
+[[ "${cities:-0}" -gt 0 ]] && pass "items placed at city level ($cities)" || fail "no city-level placements"
+gdelt="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT count(*) FROM source_state WHERE source_id LIKE 'gdelt-%' AND polls_total > 0" | tr -d '[:space:]')"
+[[ "${gdelt:-0}" -ge 1 ]] && pass "GDELT sources polled ($gdelt)" || fail "GDELT sources not polled yet"
+
 echo "==> test dashboard (M3b)"
 dash="http://127.0.0.1:${WIREROOM_DASHBOARD_PORT:-3000}"
 for _ in $(seq 1 30); do [[ "$(http_status "$dash/healthz")" == "200" ]] && break; sleep 2; done
