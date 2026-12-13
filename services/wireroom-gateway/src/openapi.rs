@@ -121,6 +121,19 @@ pub(crate) struct PageParams {
     cursor: Option<String>,
 }
 
+/// Trending parameters.
+#[derive(IntoParams)]
+#[into_params(parameter_in = Query)]
+#[allow(dead_code)]
+pub(crate) struct TrendingParams {
+    /// Time window (`1h` … `7d`, default `24h`); the recent part is an eighth of it (1–6 h).
+    #[param(example = "24h")]
+    window: Option<String>,
+    /// Stories to return (default 10, max 50).
+    #[param(example = 10)]
+    limit: Option<i64>,
+}
+
 /// Facet parameters.
 #[derive(IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -163,6 +176,8 @@ pub(crate) struct GeoParams {
         crate::api::meta::languages,
         crate::api::meta::sources,
         crate::api::status::status,
+        crate::api::stories::trending,
+        crate::api::stories::cluster,
         crate::realtime::ws::handler,
         crate::realtime::sse::handler,
     ),
@@ -173,6 +188,7 @@ pub(crate) struct GeoParams {
         (name = "taxonomy", description = "Categories, regions, blocs, languages"),
         (name = "sources", description = "Configured sources and their health"),
         (name = "system", description = "Pipeline status"),
+        (name = "stories", description = "Story clusters across outlets and what is trending"),
         (name = "realtime", description = "Live delivery: WebSocket and Server-Sent Events"),
     )
 )]

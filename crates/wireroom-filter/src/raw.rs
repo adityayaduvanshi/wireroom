@@ -265,6 +265,7 @@ pub const RESERVED_PARAMS: &[&str] = &[
     "translate_to",
     "client",
     "since",
+    "window",
 ];
 
 fn split_list(value: &str) -> impl Iterator<Item = String> + '_ {

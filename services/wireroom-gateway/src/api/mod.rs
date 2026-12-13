@@ -4,6 +4,7 @@ pub(crate) mod geo;
 pub(crate) mod items;
 pub(crate) mod meta;
 pub(crate) mod status;
+pub(crate) mod stories;
 
 use axum::Router;
 use axum::http::{HeaderMap, HeaderValue, header};
@@ -23,6 +24,7 @@ pub(crate) struct Params {
     pub(crate) cursor: Option<String>,
     pub(crate) fields: Option<String>,
     pub(crate) cluster_zoom: Option<String>,
+    pub(crate) window: Option<String>,
 }
 
 /// Parses `?query` into a filter and endpoint parameters.
@@ -46,6 +48,7 @@ pub(crate) fn parse_query(
             "cursor" => params.cursor = Some(v),
             "fields" => params.fields = Some(v),
             "cluster_zoom" => params.cluster_zoom = Some(v),
+            "window" => params.window = Some(v),
             _ => {} // client / translate_to: accepted, used by later milestones
         }
     }
@@ -103,5 +106,7 @@ pub(crate) fn router(state: SharedState) -> Router {
         .route("/v1/languages", get(meta::languages))
         .route("/v1/sources", get(meta::sources))
         .route("/v1/system/status", get(status::status))
+        .route("/v1/trending", get(stories::trending))
+        .route("/v1/clusters/{id}", get(stories::cluster))
         .with_state(state)
 }
