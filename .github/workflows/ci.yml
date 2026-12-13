@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
 concurrency:
@@ -83,6 +83,31 @@ jobs:
           tool: cargo-audit
       - run: cargo audit
 
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      # The committed OpenAPI document and the generated TypeScript types must match the gateway.
+      - name: OpenAPI drift
+        run: |
+          cargo run --quiet -p wireroom-gateway -- openapi > dashboard/openapi.json
+          git diff --exit-code dashboard/openapi.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - working-directory: dashboard
+        run: npm ci
+      - name: API types drift
+        working-directory: dashboard
+        run: |
+          npm run gen:api
+          git diff --exit-code src/api/schema.d.ts
+      - working-directory: dashboard
+        run: npm run check
+
   docker:
     runs-on: ubuntu-latest
     needs: [fmt, clippy]
@@ -96,3 +121,10 @@ jobs:
           tags: wireroom:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - uses: docker/build-push-action@v7
+        with:
+          context: dashboard
+          push: false
+          tags: wireroom-dashboard:ci
+          cache-from: type=gha,scope=dashboard
+          cache-to: type=gha,mode=max,scope=dashboard
