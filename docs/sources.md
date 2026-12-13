@@ -55,6 +55,24 @@ link, publisher and date (no summary). Options: `max_items` per 15-minute file (
   options: { feed: english, max_items: 150, per_domain: 3 }
 ```
 
+## World events
+
+`config/sources/world_events.yaml` defines the event sources; `config/layers.yaml` the map layers
+that show them. Adding a layer for an existing adapter is a YAML change (no code, no dashboard
+change): give it an `id`, a `filter` and `style`.
+
+| Type | Source | Notes |
+|---|---|---|
+| `usgs_earthquakes` | USGS GeoJSON summary feeds | `feed` (default `2.5_day`), `min_magnitude` |
+| `gdacs` | GDACS event list | robots.txt: 04:00-06:45 UTC, 1 request/min, so it refreshes daily |
+| `nasa_eonet` | NASA EONET natural events | groups observations into tracks; `exclude_categories` |
+| `nasa_firms` | NASA FIRMS active fires | needs a free MAP_KEY in `WIREROOM_FIRMS_MAP_KEY` (skipped without); gridded cells |
+| `weather_alerts` | MeteoAlarm (Europe, CC BY 4.0) | `provider: meteoalarm`, `countries`, `min_severity` |
+| `opensky` | OpenSky Network | anonymous credits: poll every 20 min; `bbox`, `max_aircraft`, `stale_after` |
+
+Each adapter emits revisions of the same event (new magnitude, alert level, position) as updates of
+one item. Not used: api.weather.gov (its robots.txt disallows all agents). See ADR-0015.
+
 ## Source health
 
 ```bash

@@ -100,7 +100,8 @@ streams = [s for a in d.get("account_details", []) for s in a.get("stream_detail
 print(next((s["state"]["messages"] for s in streams if s["name"] == "ITEMS"), 0))
 ' 2>/dev/null || echo 0)"
 [[ "${items_stream:-0}" -gt 0 ]] && pass "ITEMS stream has messages ($items_stream)" || fail "ITEMS stream is empty"
-dupes="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc 'SELECT count(*) - count(DISTINCT url) FROM items WHERE url IS NOT NULL' | tr -d '[:space:]')"
+# Events are keyed by their own id: several warnings may link the same area page (ADR-0015).
+dupes="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT count(*) - count(DISTINCT url) FROM items WHERE url IS NOT NULL AND item_type <> 'event'" | tr -d '[:space:]')"
 [[ "${dupes:-1}" -eq 0 ]] && pass "no duplicate URLs" || fail "$dupes duplicate URLs"
 
 echo "==> filter API (M2)"
@@ -145,6 +146,21 @@ cities="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SEL
 [[ "${cities:-0}" -gt 0 ]] && pass "items placed at city level ($cities)" || fail "no city-level placements"
 gdelt="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT count(*) FROM source_state WHERE source_id LIKE 'gdelt-%' AND polls_total > 0" | tr -d '[:space:]')"
 [[ "${gdelt:-0}" -ge 1 ]] && pass "GDELT sources polled ($gdelt)" || fail "GDELT sources not polled yet"
+
+echo "==> world-event layers (M4b)"
+nlayers="$(curl -s --max-time 10 "$api/v1/layers" | json_field 'len(d["layers"])')"
+[[ "${nlayers:-0}" -ge 6 ]] && pass "/v1/layers lists $nlayers layers" || fail "/v1/layers: $nlayers"
+quakes=""
+for _ in $(seq 1 30); do
+  quakes="$(curl -s --max-time 10 "$api/v1/layers/earthquakes" | json_field 'len(d["features"])')"
+  [[ "${quakes:-0}" -gt 0 ]] && break
+  sleep 5
+done
+[[ "${quakes:-0}" -gt 0 ]] && pass "earthquake layer has features ($quakes)" || fail "earthquake layer empty"
+events="$(curl -s --max-time 10 "$api/v1/items?layer=earthquakes,cyclones,wildfires&limit=1" | json_field 'len(d["data"])')"
+[[ "$events" == "1" ]] && pass "layer filter shorthand works" || fail "layer filter: $events"
+footprints="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT count(*) FROM items WHERE event_kind IS NOT NULL" | tr -d '[:space:]')"
+[[ "${footprints:-0}" -gt 0 ]] && pass "event items stored ($footprints)" || fail "no event items"
 
 echo "==> test dashboard (M3b)"
 dash="http://127.0.0.1:${WIREROOM_DASHBOARD_PORT:-3000}"

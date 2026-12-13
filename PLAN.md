@@ -120,7 +120,13 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   - [x] `wireroom-admin items reenrich`; bootstrap re-enriches recent items when enrichment data changes
   - [x] Coverage measured on all stored items (report); checks; commit
   - [ ] Category coverage target (≥ 90%) not met by rules alone: 61% — see report
-- [ ] **M4b — World-event layers**
+- [x] **M4b — World-event layers** (completed 2026-12-13; see report below)
+  - [x] Event adapters: `usgs_earthquakes`, `gdacs`, `nasa_eonet`, `nasa_firms` (skipped without a MAP_KEY), `weather_alerts` (MeteoAlarm), `opensky`
+  - [x] Events as items: source coordinates, reverse-geocoded region, severity-ranked importance, revisions update in place (ADR-0015)
+  - [x] Migration 0007: event columns + PostGIS `footprint`; `config/layers.yaml`; `/v1/layers`, `/v1/layers/{id}` (GeoJSON, bbox on footprints, `active_only`)
+  - [x] `layer` filter field in REST/WS/SSE (OR across layers), covered by the compiler property test
+  - [x] robots.txt `Crawl-delay` / `Request-rate` / `Visit-time` honoured; polls outside the visit window are postponed
+  - [x] Dashboard layer panel from `/v1/layers` (legend, counts, URL state), points/tracks/areas styled by severity, live layer updates over WebSocket
 - [ ] **M5 — Markets**
 - [ ] **M5b — Intelligence & MCP**
 - [ ] **M6 — Translation & ML (feature-flagged)**
@@ -247,7 +253,27 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 - Found on the way: the dashboard's nginx resolved the gateway once at startup and returned 502
   after the gateway container was recreated; it now resolves per request.
 
-## 12. Deferred (with reason)
+## 12. M4b report
+
+- Checks: fmt, clippy (`-D warnings`), all workspace tests (new adapter, robots, layer filter,
+  event enrichment and `/v1/layers` tests; the compiler property test now covers `layer` and
+  `exclude_event_kind`), `cargo deny` OK; dashboard typecheck, lint, Vitest (14) and Playwright (2,
+  incl. the layer panel) pass; `scripts/smoke.sh` passes with 4 new M4b checks.
+- Live after the first polls: 62 earthquakes (USGS), 29 EONET events (2 cyclones with tracks,
+  volcanoes, wildfires), 429 MeteoAlarm warnings in 33 countries (placed at city 108 · state 63 ·
+  country 258), 1,484 aircraft incl. a 7700 emergency squawk. On OpenSky's second poll 1,016
+  aircraft were updated in place and 464 added: revisions update the same item.
+- GDACS: its robots.txt allows 04:00-06:45 UTC only; the first poll was postponed ~20 h to that
+  window, as designed (ADR-0015). NASA FIRMS is skipped until `WIREROOM_FIRMS_MAP_KEY` is set.
+- US weather warnings: api.weather.gov disallows all agents in robots.txt, so not used.
+- Found on the way: ~1,500 aircraft flooded the live feed and a third of the news map's point
+  budget. Added `exclude_event_kind`; the dashboard keeps flights to their layer unless the filter
+  asks for events. Several MeteoAlarm warnings legitimately share an area link, so the smoke
+  test's duplicate-URL check now covers non-event items.
+- Docker Desktop failed to start again on the stale `dockerInference` socket; removing the two
+  empty socket files fixed it (same as before; `.claude/fix-docker.ps1` locally).
+
+## 13. Deferred (with reason)
 
 | Item | Deferred to | Reason |
 |---|---|---|
@@ -255,7 +281,9 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 | Hot reload inside docker compose on Windows hosts | — | Bind-mount file events do not reach Linux containers from Windows; edits apply on `docker compose restart ingest`. Native and Linux hosts reload live. |
 | Firecrawl compose profile | M7 | Self-hosted Firecrawl is a multi-container stack; added with its adapter. |
 | Dashboard layers, briefs, markets, countries panels | M4b–M5b | Added by the milestones that build those APIs (spec §14). |
-| `layer` filter field | M4b | Shorthand for a map layer's filter; needs `config/layers.yaml`. |
+| US severe-weather warnings | — | api.weather.gov's robots.txt disallows all agents; Europe is covered by MeteoAlarm. Revisit if NWS publishes a permitted feed. |
+| Retention of ended events (flights, fire cells) | M8 | The retention job prunes them; until then they accumulate (a few thousand rows a day). |
+| Polygons for MeteoAlarm warnings | — | The Atom feeds carry EMMA area codes only; warnings are placed by area name. |
 | Grafana starter dashboard JSON | M8 | Metrics worth charting appear from M1 on; spec puts it in M8. |
 | Coverage measurement (`cargo llvm-cov`) | M8 | Target applies to the finished library crates. |
 | WebSocket `briefs` / `signals` channels | M5b | They carry briefs and Signal Index changes, built in M5b. |

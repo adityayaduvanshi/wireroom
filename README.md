@@ -7,12 +7,14 @@ them into one `Item` schema, enriches and geolocates them, and serves them throu
 API, WebSocket/SSE push, GeoJSON map layers, AI briefs and an MCP endpoint. A test dashboard
 exercises the whole API.
 
-> **Status: milestone M4.** 297 verified feeds (68 countries, 32 languages) plus GDELT's worldwide
+> **Status: milestone M4b.** 297 verified feeds (68 countries, 32 languages) plus GDELT's worldwide
 > article stream are ingested and enriched: placed on the map down to the city the story is about,
 > categorized (IPTC), tagged with people, organisations and tickers, scored, and grouped into
 > stories across outlets. Served by the `/v1` filter API (OpenAPI docs at `/docs`), `/v1/trending`,
-> live WebSocket/SSE, and the test dashboard at **http://localhost:3000**. World-event layers (M4b)
-> come next; see [`PLAN.md`](PLAN.md) and [`docs/enrichment.md`](docs/enrichment.md).
+> live WebSocket/SSE, and the test dashboard at **http://localhost:3000**. World-event layers
+> (earthquakes, storms, fires, floods, European weather warnings, flights) are served at
+> `/v1/layers` and drawn live on the dashboard map. Markets (M5) come next; see
+> [`PLAN.md`](PLAN.md), [`docs/enrichment.md`](docs/enrichment.md) and [`docs/api.md`](docs/api.md).
 
 ## Quickstart
 
@@ -90,6 +92,11 @@ After changing a SQL query, refresh the offline query data with
 Taxonomy and gazetteer data: UN M49, GeoNames (CC BY 4.0), Google canonical country centroids
 (CC BY 4.0), IPTC Media Topics (CC BY 4.0, © IPTC), Unicode CLDR (Unicode License v3). GDELT data
 (https://www.gdeltproject.org) is free and open. See [ADR-0002](docs/adr/0002-taxonomy-seeding.md).
+
+World-event layers: USGS earthquakes (public domain), GDACS (EC JRC), NASA EONET and NASA FIRMS
+(NASA open data; FIRMS needs a free MAP_KEY), MeteoAlarm warnings (CC BY 4.0, MeteoAlarm.org), and
+aircraft positions from The OpenSky Network (anonymous access, non-commercial research use). Each
+layer names its sources in `/v1/layers` (`attribution`).
 
 Wireroom stores and serves only headlines, short excerpts, metadata and links, never full articles.
 Market data from unofficial endpoints (added in M5) is for personal/internal use; operators should

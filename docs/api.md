@@ -25,6 +25,8 @@ There is no authentication. Requests are rate limited per client IP (default 600
 | GET | `/v1/system/status` | Dependencies, pipeline counters, bus lag, search index, source health |
 | GET | `/v1/trending` | Stories (clusters) gaining coverage fastest for a filter; `window=6h…7d` |
 | GET | `/v1/clusters/{id}` | One story and its items across outlets |
+| GET | `/v1/layers` | World-event map layers from `config/layers.yaml` (filter + style hints) |
+| GET | `/v1/layers/{id}` | One layer as GeoJSON, highest severity first; `bbox`, `from`, `to`, `limit` |
 | GET | `/v1/ws` | WebSocket: live items for any number of filters, `system` channel, catch-up |
 | GET | `/v1/stream` | Server-Sent Events: live items for one filter (query parameters), `Last-Event-ID` resume |
 | GET | `/healthz`, `/readyz` | Liveness / readiness |
@@ -80,6 +82,8 @@ One filter grammar is used everywhere: `GET /v1/items` query parameters, the `fi
 | `exclude_category` | Drop these categories (category or subcategory) | `exclude_category=sport` |
 | `exclude_source` | Drop these sources | `exclude_source=fox-news-world` |
 | `exclude_country` | Drop these countries (items without a country are kept) | `exclude_country=US` |
+| `exclude_event_kind` | Drop these event kinds (items that are not events are kept) | `exclude_event_kind=flight` |
+| `layer` | Items of any of these map layers (each expands to the layer's filter; see below) | `layer=earthquakes,cyclones` |
 
 Precision notes: time comparisons use millisecond precision; `bbox` edges are inclusive. The
 in-memory matcher, the Postgres compiler and the Meilisearch compiler implement identical semantics,
@@ -89,6 +93,28 @@ with the search engine it is relevance search (tokenization, prefixes, typo tole
 Postgres fallback every whitespace-separated term must appear (case-insensitively).
 
 Not yet available: `layer` (shorthand for a map layer's filter) arrives with map layers in M4b.
+
+## World-event layers
+
+Events (earthquakes, cyclones, wildfires, floods, volcanoes, droughts, severe-weather warnings,
+flights) are items of `type=event` with an `event` object: `kind`, normalized `severity` (0..1),
+`native_severity` (e.g. magnitude, alert level), `status`, `starts_at`, `ends_at` and an optional
+`geometry` footprint (a storm track or a fire cell). `GET /v1/layers` lists the map layers defined
+in `config/layers.yaml`; each has a filter, style hints (`color`, `severity_colors`, `radius`) and a
+`href`:
+
+```bash
+curl "http://localhost:8080/v1/layers"
+curl "http://localhost:8080/v1/layers/earthquakes?bbox=120,20,150,46"   # GeoJSON
+curl "http://localhost:8080/v1/items?layer=earthquakes,cyclones&severity_min=0.5"
+```
+
+`/v1/layers/{id}` returns features whose footprint (else point) intersects `bbox`, highest severity
+first. Layers with `active_only` show events still in effect (status `active`, not past `ends_at`)
+whatever their age unless `from` is given; other layers default to their `window`. The `layer`
+filter field works in every filter (REST, WebSocket, SSE); several layers match items of any of
+them. Live layer updates: subscribe with `{"op":"subscribe","id":"quakes","filter":{"layer":["earthquakes"]}}`;
+a revised event (new magnitude, new position) arrives again with the same `id`.
 
 ## Stories and trending
 
