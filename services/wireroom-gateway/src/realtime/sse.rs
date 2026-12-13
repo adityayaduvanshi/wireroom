@@ -88,7 +88,24 @@ fn stream(
     )
 }
 
-/// SSE handler.
+/// Live items for one filter as Server-Sent Events.
+///
+/// Events: `item` (data = Item JSON, id = item id), `caught_up`, `lag`, `reconnect`; keep-alive
+/// comments in between. Resume with the `Last-Event-ID` header or `since`; `q`, `sort`, `limit`
+/// and `cursor` are not accepted.
+#[utoipa::path(
+    get, path = "/v1/stream", tag = "realtime",
+    params(
+        crate::openapi::FilterParams,
+        ("since" = Option<String>, Query, description = "Replay matching items with a larger id first (item ULID)"),
+        ("Last-Event-ID" = Option<String>, Header, description = "Same as `since`; sent by browsers on reconnect"),
+    ),
+    responses(
+        (status = 200, description = "An endless `text/event-stream`", content_type = "text/event-stream", body = String),
+        (status = 400, description = "Invalid filter or `since`", body = crate::problem::ProblemBody, content_type = "application/problem+json"),
+        (status = 429, description = "Too many concurrent connections from this client", body = crate::problem::ProblemBody, content_type = "application/problem+json"),
+    )
+)]
 pub(crate) async fn handler(
     State(rt): State<Arc<Realtime>>,
     client: ClientIdentity,

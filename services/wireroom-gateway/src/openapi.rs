@@ -163,6 +163,8 @@ pub(crate) struct GeoParams {
         crate::api::meta::languages,
         crate::api::meta::sources,
         crate::api::status::status,
+        crate::realtime::ws::handler,
+        crate::realtime::sse::handler,
     ),
     components(schemas(wireroom_filter::Filter, wireroom_filter::NearSpec, wireroom_filter::FilterIssue)),
     tags(
@@ -171,6 +173,7 @@ pub(crate) struct GeoParams {
         (name = "taxonomy", description = "Categories, regions, blocs, languages"),
         (name = "sources", description = "Configured sources and their health"),
         (name = "system", description = "Pipeline status"),
+        (name = "realtime", description = "Live delivery: WebSocket and Server-Sent Events"),
     )
 )]
 pub(crate) struct ApiDoc;

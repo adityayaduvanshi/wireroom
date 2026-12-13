@@ -76,7 +76,21 @@ fn error_frame(id: Option<&str>, problem: &Problem) -> Arc<str> {
     frame(&json!({ "v": 1, "op": "error", "id": id, "problem": body }))
 }
 
-/// Upgrades to a WebSocket. The per-IP connection limit is enforced before upgrading.
+/// Live items over WebSocket (protocol v1, JSON text frames).
+///
+/// Client messages: `subscribe` (with a `filter` or a `channel`, optional `since` for catch-up),
+/// `unsubscribe`, `list`, `ping`. Server messages: `hello`, `subscribed`, `item`, `caught_up`,
+/// `lag`, `system`, `error` (problem+json), `pong`, `reconnect`. See `docs/api.md`.
+#[utoipa::path(
+    get, path = "/v1/ws", tag = "realtime",
+    params(("client" = Option<String>, Query, description = "Free-form client label for logs and metrics")),
+    responses(
+        (status = 101, description = "Switching Protocols: the WebSocket session starts"),
+        (status = 400, description = "Not a WebSocket upgrade request"),
+        (status = 429, description = "Too many concurrent connections from this client", body = crate::problem::ProblemBody, content_type = "application/problem+json"),
+    )
+)]
+// The per-IP connection limit is enforced before upgrading.
 pub(crate) async fn handler(
     State(rt): State<Arc<Realtime>>,
     client: ClientIdentity,

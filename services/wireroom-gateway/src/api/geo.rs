@@ -48,10 +48,10 @@ fn feature(item: &Item, point: GeoPoint) -> Value {
             "category": item.category.as_ref().map(ToString::to_string),
             "country": item.region.country.as_ref().map(ToString::to_string),
             "url": item.url.as_ref().map(ToString::to_string),
-            "importance": f32::from(item.importance),
+            "importance": item.importance,
             "geo_precision": item.geo_precision,
             "event_kind": item.event.as_ref().map(|e| e.kind.as_str().to_owned()),
-            "severity": item.event.as_ref().map(|e| f32::from(e.severity)),
+            "severity": item.event.as_ref().map(|e| e.severity),
         }
     })
 }

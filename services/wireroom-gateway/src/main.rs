@@ -46,6 +46,11 @@ async fn redis_client(url: &str) -> anyhow::Result<fred::clients::Client> {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    // `wireroom-gateway openapi` prints the OpenAPI document (dashboard type generation).
+    if std::env::args().nth(1).as_deref() == Some("openapi") {
+        println!("{}", wireroom_gateway::openapi_json());
+        return Ok(());
+    }
     let ctx =
         ServiceContext::bootstrap(SERVICE, env!("CARGO_PKG_VERSION")).context("startup failed")?;
     let config = ctx.config.clone();
