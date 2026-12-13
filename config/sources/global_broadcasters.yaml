@@ -306,3 +306,35 @@
   url: "https://www.middleeasteye.net/rss"
   defaults: { language: en, region: { country: GB }, scope: international }
   reliability_tier: 3
+# Bloomberg: official section feeds (headlines + links; articles are paywalled). robots.txt allows
+# /feeds for general crawlers. Market *data* is a paid Bloomberg service and is not used.
+- id: bloomberg-markets
+  type: rss
+  name: "Bloomberg - Markets"
+  url: "https://www.bloomberg.com/feeds/markets/news.rss"
+  defaults: { language: en, category: economy-business, subcategory: market-and-exchange, region: { country: US }, scope: international }
+  reliability_tier: 1
+- id: bloomberg-economics
+  type: rss
+  name: "Bloomberg - Economics"
+  url: "https://www.bloomberg.com/feeds/economics/news.rss"
+  defaults: { language: en, category: economy-business, subcategory: economy, region: { country: US }, scope: international }
+  reliability_tier: 1
+- id: bloomberg-politics
+  type: rss
+  name: "Bloomberg - Politics"
+  url: "https://www.bloomberg.com/feeds/politics/news.rss"
+  defaults: { language: en, category: politics, region: { country: US }, scope: international }
+  reliability_tier: 1
+- id: bloomberg-technology
+  type: rss
+  name: "Bloomberg - Technology"
+  url: "https://www.bloomberg.com/feeds/technology/news.rss"
+  defaults: { language: en, category: science-technology, region: { country: US }, scope: international }
+  reliability_tier: 1
+- id: bloomberg-industries
+  type: rss
+  name: "Bloomberg - Industries"
+  url: "https://www.bloomberg.com/feeds/industries/news.rss"
+  defaults: { language: en, category: economy-business, subcategory: business-enterprise, region: { country: US }, scope: international }
+  reliability_tier: 1
