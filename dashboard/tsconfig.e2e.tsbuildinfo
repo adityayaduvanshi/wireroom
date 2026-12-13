@@ -1,0 +1,1 @@
+{"root":["./e2e/dashboard.spec.ts","./playwright.config.ts","./vitest.config.ts"],"version":"6.0.3"}

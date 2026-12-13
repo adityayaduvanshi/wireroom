@@ -1,0 +1,55 @@
+# Rendered by the nginx image's envsubst step (WIREROOM_GATEWAY_UPSTREAM).
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    # Pass the real client address on, so per-IP limits work (set the gateway's
+    # rate_limit.trusted_proxies to this container's network).
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_http_version 1.1;
+
+    location = /healthz {
+        access_log off;
+        return 200 "ok\n";
+    }
+
+    location = /v1/ws {
+        proxy_pass http://${WIREROOM_GATEWAY_UPSTREAM};
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 1h;
+    }
+
+    location = /v1/stream {
+        proxy_pass http://${WIREROOM_GATEWAY_UPSTREAM};
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 1h;
+    }
+
+    location /v1/ {
+        proxy_pass http://${WIREROOM_GATEWAY_UPSTREAM};
+    }
+
+    location ~ ^/(openapi\.json|docs) {
+        proxy_pass http://${WIREROOM_GATEWAY_UPSTREAM};
+    }
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri /index.html;
+    }
+}
