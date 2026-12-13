@@ -420,6 +420,26 @@
             }
           },
           {
+            "name": "exclude_event_kind",
+            "in": "query",
+            "description": "Exclude event kinds (items that are not events are kept). Example: `flight`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "flight"
+          },
+          {
+            "name": "layer",
+            "in": "query",
+            "description": "Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "earthquakes"
+          },
+          {
             "name": "fields",
             "in": "query",
             "description": "Facets to count: `type`, `category`, `subcategory`, `tags`, `continent`, `subregion`, `country`, `state`, `scope`, `lang`, `source`, `geo_precision`, `event_kind` (default: `type,category,country,lang,source`).",
@@ -831,6 +851,26 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "exclude_event_kind",
+            "in": "query",
+            "description": "Exclude event kinds (items that are not events are kept). Example: `flight`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "flight"
+          },
+          {
+            "name": "layer",
+            "in": "query",
+            "description": "Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "earthquakes"
           },
           {
             "name": "limit",
@@ -1248,6 +1288,26 @@
             }
           },
           {
+            "name": "exclude_event_kind",
+            "in": "query",
+            "description": "Exclude event kinds (items that are not events are kept). Example: `flight`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "flight"
+          },
+          {
+            "name": "layer",
+            "in": "query",
+            "description": "Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "earthquakes"
+          },
+          {
             "name": "sort",
             "in": "query",
             "description": "`-published_at` (default), `-importance`, or `relevance` (requires `q`; default with `q`).",
@@ -1417,6 +1477,117 @@
           },
           "304": {
             "description": "Not modified"
+          }
+        }
+      }
+    },
+    "/v1/layers": {
+      "get": {
+        "tags": [
+          "layers"
+        ],
+        "summary": "Map layer definitions.",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "Layer definitions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayersBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/layers/{id}": {
+      "get": {
+        "tags": [
+          "layers"
+        ],
+        "summary": "One layer as GeoJSON.",
+        "operationId": "features",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Layer id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bbox",
+            "in": "query",
+            "description": "`minLon,minLat,maxLon,maxLat`: features whose footprint intersects the box",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Published at or after (RFC 3339 or relative like `24h`); default: the layer window, none for `active_only` layers",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Published before",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Most features (default and maximum: the layer's `max_features`)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GeoJSON FeatureCollection, highest severity first",
+            "content": {
+              "application/geo+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown layer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -1809,6 +1980,26 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "exclude_event_kind",
+            "in": "query",
+            "description": "Exclude event kinds (items that are not events are kept). Example: `flight`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "flight"
+          },
+          {
+            "name": "layer",
+            "in": "query",
+            "description": "Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "earthquakes"
           },
           {
             "name": "since",
@@ -2322,6 +2513,26 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "exclude_event_kind",
+            "in": "query",
+            "description": "Exclude event kinds (items that are not events are kept). Example: `flight`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "flight"
+          },
+          {
+            "name": "layer",
+            "in": "query",
+            "description": "Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "earthquakes"
           },
           {
             "name": "window",
@@ -3061,6 +3272,13 @@
             },
             "description": "Exclude these countries (items without a country are kept)."
           },
+          "exclude_event_kind": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Exclude these event kinds (items that are not events are kept), e.g. `flight`."
+          },
           "exclude_source": {
             "type": "array",
             "items": {
@@ -3111,6 +3329,13 @@
               "type": "string"
             },
             "description": "ISO 639-1 language codes."
+          },
+          "layer": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Map layers (`/v1/layers`): shorthand for each layer's own filter. Several layers match\nitems of any of them."
           },
           "near": {
             "oneOf": [
@@ -3708,6 +3933,137 @@
               "$ref": "#/components/schemas/Language"
             },
             "description": "ISO 639-1 languages."
+          }
+        }
+      },
+      "LayerBody": {
+        "type": "object",
+        "description": "A map layer.",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "filter",
+          "style",
+          "default_on",
+          "refresh_interval_s",
+          "window_s",
+          "active_only",
+          "max_features",
+          "attribution",
+          "href"
+        ],
+        "properties": {
+          "active_only": {
+            "type": "boolean",
+            "description": "Only events still in effect."
+          },
+          "attribution": {
+            "type": "string",
+            "description": "Data attribution."
+          },
+          "default_on": {
+            "type": "boolean",
+            "description": "Shown by default."
+          },
+          "description": {
+            "type": "string",
+            "description": "What the layer shows and where it comes from."
+          },
+          "filter": {
+            "type": "object",
+            "description": "The layer's item filter (same grammar as `/v1/items`)."
+          },
+          "href": {
+            "type": "string",
+            "description": "GeoJSON endpoint."
+          },
+          "id": {
+            "type": "string",
+            "description": "Stable id; also usable as the `layer` filter value."
+          },
+          "max_features": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Most features per request.",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "refresh_interval_s": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Suggested refetch interval in seconds.",
+            "minimum": 0
+          },
+          "style": {
+            "$ref": "#/components/schemas/LayerStyleBody",
+            "description": "Display hints."
+          },
+          "window_s": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Default time window in seconds (ignored for `active_only` layers unless `from` is given).",
+            "minimum": 0
+          }
+        }
+      },
+      "LayerStyleBody": {
+        "type": "object",
+        "description": "Display hints of a layer.",
+        "required": [
+          "icon",
+          "color",
+          "severity_colors",
+          "radius",
+          "fill_opacity"
+        ],
+        "properties": {
+          "color": {
+            "type": "string",
+            "description": "Base colour `#rrggbb`."
+          },
+          "fill_opacity": {
+            "type": "number",
+            "format": "float",
+            "description": "Fill opacity of areas."
+          },
+          "icon": {
+            "type": "string",
+            "description": "Icon name (clients map it to their icon set)."
+          },
+          "radius": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "float"
+            },
+            "description": "Marker radius in pixels at severity 0 and 1."
+          },
+          "severity_colors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Colours from low to high severity; interpolate by the feature's `severity` (0..1)."
+          }
+        }
+      },
+      "LayersBody": {
+        "type": "object",
+        "description": "Response of `/v1/layers`.",
+        "required": [
+          "layers"
+        ],
+        "properties": {
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LayerBody"
+            },
+            "description": "All layers, in configuration order."
           }
         }
       },
@@ -4789,6 +5145,10 @@
     {
       "name": "stories",
       "description": "Story clusters across outlets and what is trending"
+    },
+    {
+      "name": "layers",
+      "description": "World-event map layers (earthquakes, storms, fires, warnings, flights)"
     },
     {
       "name": "realtime",

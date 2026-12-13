@@ -90,3 +90,89 @@ test("map renders, a filter applies to REST and WebSocket, and a live item appea
   await expect(live).toBeVisible()
   await expect(page.getByTestId("live-count")).not.toHaveText("0 live")
 })
+
+test("layer panel is built from /v1/layers and layers update live", async ({
+  page,
+}) => {
+  const clientFrames: Record<string, unknown>[] = []
+  const bridge: { inject?: (frame: unknown) => void } = {}
+  await page.routeWebSocket(/\/v1\/ws/, (ws) => {
+    const server = ws.connectToServer()
+    ws.onMessage((message) => {
+      clientFrames.push(JSON.parse(String(message)))
+      server.send(message)
+    })
+    server.onMessage((message) => ws.send(message))
+    bridge.inject = (frame) => ws.send(JSON.stringify(frame))
+  })
+  const layersResponse = page.waitForResponse((r) =>
+    r.url().endsWith("/v1/layers")
+  )
+  await page.goto("/")
+  const layers = (await (await layersResponse).json()) as {
+    layers: { id: string; name: string; default_on: boolean }[]
+  }
+  expect(layers.layers.length).toBeGreaterThan(0)
+
+  // Every layer from the API has a toggle.
+  const panel = page.getByTestId("layer-panel")
+  for (const layer of layers.layers) {
+    await expect(panel.getByLabel(`Show ${layer.name}`)).toBeVisible()
+  }
+
+  // Turning a layer on fetches its GeoJSON and subscribes to it over WebSocket.
+  const off = layers.layers.find((l) => !l.default_on)
+  expect(off).toBeDefined()
+  if (!off) return
+  const geojson = page.waitForResponse((r) =>
+    r.url().includes(`/v1/layers/${off.id}`)
+  )
+  await panel.getByLabel(`Show ${off.name}`).click()
+  expect((await geojson).ok()).toBe(true)
+  await expect(page).toHaveURL(new RegExp(`layers=[^&]*${off.id}`))
+  await expect
+    .poll(() =>
+      clientFrames.some(
+        (f) =>
+          f.op === "subscribe" &&
+          f.id === `layer:${off.id}` &&
+          JSON.stringify(f.filter).includes(off.id)
+      )
+    )
+    .toBe(true)
+
+  // A live event on the layer's subscription is added to the layer.
+  const count = page.getByTestId(`layer-count-${off.id}`)
+  await expect(count).not.toHaveText("…")
+  const before = Number(await count.getAttribute("data-count"))
+  const now = new Date().toISOString()
+  bridge.inject?.({
+    v: 1,
+    op: "item",
+    sub: [`layer:${off.id}`],
+    data: {
+      id: "01ZZZZZZZZZZZZZZZZZZZZZZZY",
+      item_type: "event",
+      title: "Playwright live event",
+      source: { id: "e2e", name: "E2E", reliability_tier: 1 },
+      published_at: now,
+      ingested_at: now,
+      updated_at: now,
+      language: "en",
+      translations: [],
+      tags: [],
+      region: {},
+      geo: { lat: 10, lon: 10 },
+      entities: { people: [], orgs: [], places: [], tickers: [] },
+      importance: 0.5,
+      classification: {},
+      event: {
+        kind: "flight",
+        severity: 0.9,
+        status: "active",
+        ends_at: new Date(Date.now() + 3_600_000).toISOString(),
+      },
+    },
+  })
+  await expect(count).toHaveAttribute("data-count", String(before + 1))
+})

@@ -27,9 +27,11 @@ export const LIST_FIELDS = [
   "exchange",
   "geo_precision",
   "event_kind",
+  "layer",
   "exclude_category",
   "exclude_source",
   "exclude_country",
+  "exclude_event_kind",
 ] as const satisfies readonly (keyof Filter)[]
 
 export type ListField = (typeof LIST_FIELDS)[number]
@@ -137,6 +139,20 @@ export function liveFilter(filter: Filter): Filter {
   delete rest.from
   delete rest.to
   return cleanFilter(rest)
+}
+
+/**
+ * The filter for the feed and the news map: aircraft positions (thousands of items updated every
+ * few minutes) are left to the Flights layer unless the filter asks for event kinds or layers.
+ */
+export function feedFilter(filter: Filter): Filter {
+  if (
+    filter.event_kind?.length ||
+    filter.layer?.length ||
+    filter.exclude_event_kind?.length
+  )
+    return filter
+  return { ...filter, exclude_event_kind: ["flight"] }
 }
 
 /** Stable key for caching and effect dependencies. */

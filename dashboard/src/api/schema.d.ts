@@ -123,6 +123,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/layers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Map layer definitions. */
+        get: operations["list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/layers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One layer as GeoJSON. */
+        get: operations["features"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sources": {
         parameters: {
             query?: never;
@@ -503,6 +537,8 @@ export interface components {
             exclude_category?: string[];
             /** @description Exclude these countries (items without a country are kept). */
             exclude_country?: string[];
+            /** @description Exclude these event kinds (items that are not events are kept), e.g. `flight`. */
+            exclude_event_kind?: string[];
             /** @description Exclude these sources. */
             exclude_source?: string[];
             /**
@@ -523,6 +559,11 @@ export interface components {
             importance_min?: number | null;
             /** @description ISO 639-1 language codes. */
             lang?: string[];
+            /**
+             * @description Map layers (`/v1/layers`): shorthand for each layer's own filter. Several layers match
+             *     items of any of them.
+             */
+            layer?: string[];
             near?: components["schemas"]["NearSpec"] | null;
             /** @description Organizations. */
             org?: string[];
@@ -728,6 +769,63 @@ export interface components {
         LanguagesResponse: {
             /** @description ISO 639-1 languages. */
             languages: components["schemas"]["Language"][];
+        };
+        /** @description A map layer. */
+        LayerBody: {
+            /** @description Only events still in effect. */
+            active_only: boolean;
+            /** @description Data attribution. */
+            attribution: string;
+            /** @description Shown by default. */
+            default_on: boolean;
+            /** @description What the layer shows and where it comes from. */
+            description: string;
+            /** @description The layer's item filter (same grammar as `/v1/items`). */
+            filter: Record<string, never>;
+            /** @description GeoJSON endpoint. */
+            href: string;
+            /** @description Stable id; also usable as the `layer` filter value. */
+            id: string;
+            /**
+             * Format: int32
+             * @description Most features per request.
+             */
+            max_features: number;
+            /** @description Display name. */
+            name: string;
+            /**
+             * Format: int64
+             * @description Suggested refetch interval in seconds.
+             */
+            refresh_interval_s: number;
+            /** @description Display hints. */
+            style: components["schemas"]["LayerStyleBody"];
+            /**
+             * Format: int64
+             * @description Default time window in seconds (ignored for `active_only` layers unless `from` is given).
+             */
+            window_s: number;
+        };
+        /** @description Display hints of a layer. */
+        LayerStyleBody: {
+            /** @description Base colour `#rrggbb`. */
+            color: string;
+            /**
+             * Format: float
+             * @description Fill opacity of areas.
+             */
+            fill_opacity: number;
+            /** @description Icon name (clients map it to their icon set). */
+            icon: string;
+            /** @description Marker radius in pixels at severity 0 and 1. */
+            radius: number[];
+            /** @description Colours from low to high severity; interpolate by the feature's `severity` (0..1). */
+            severity_colors: string[];
+        };
+        /** @description Response of `/v1/layers`. */
+        LayersBody: {
+            /** @description All layers, in configuration order. */
+            layers: components["schemas"]["LayerBody"][];
         };
         /** @description UN M49 numeric area code, three digits (e.g. `150` for Europe). */
         M49Code: string;
@@ -1341,6 +1439,16 @@ export interface operations {
                 /** @description Exclude countries (items without a country are kept). */
                 exclude_country?: string;
                 /**
+                 * @description Exclude event kinds (items that are not events are kept). Example: `flight`
+                 * @example flight
+                 */
+                exclude_event_kind?: string;
+                /**
+                 * @description Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`
+                 * @example earthquakes
+                 */
+                layer?: string;
+                /**
                  * @description Facets to count: `type`, `category`, `subcategory`, `tags`, `continent`, `subregion`, `country`, `state`, `scope`, `lang`, `source`, `geo_precision`, `event_kind` (default: `type,category,country,lang,source`).
                  * @example category,country,lang
                  */
@@ -1521,6 +1629,16 @@ export interface operations {
                 exclude_source?: string;
                 /** @description Exclude countries (items without a country are kept). */
                 exclude_country?: string;
+                /**
+                 * @description Exclude event kinds (items that are not events are kept). Example: `flight`
+                 * @example flight
+                 */
+                exclude_event_kind?: string;
+                /**
+                 * @description Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`
+                 * @example earthquakes
+                 */
+                layer?: string;
                 /** @description Maximum items (default 1000, max 5000). */
                 limit?: number;
                 /**
@@ -1696,6 +1814,16 @@ export interface operations {
                 /** @description Exclude countries (items without a country are kept). */
                 exclude_country?: string;
                 /**
+                 * @description Exclude event kinds (items that are not events are kept). Example: `flight`
+                 * @example flight
+                 */
+                exclude_event_kind?: string;
+                /**
+                 * @description Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`
+                 * @example earthquakes
+                 */
+                layer?: string;
+                /**
                  * @description `-published_at` (default), `-importance`, or `relevance` (requires `q`; default with `q`).
                  * @example -published_at
                  */
@@ -1838,6 +1966,76 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Layer definitions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayersBody"];
+                };
+            };
+        };
+    };
+    features: {
+        parameters: {
+            query?: {
+                /** @description `minLon,minLat,maxLon,maxLat`: features whose footprint intersects the box */
+                bbox?: string;
+                /** @description Published at or after (RFC 3339 or relative like `24h`); default: the layer window, none for `active_only` layers */
+                from?: string;
+                /** @description Published before */
+                to?: string;
+                /** @description Most features (default and maximum: the layer's `max_features`) */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Layer id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description GeoJSON FeatureCollection, highest severity first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/geo+json": Record<string, never>;
+                };
+            };
+            /** @description Invalid parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown layer */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
             };
         };
     };
@@ -2000,6 +2198,16 @@ export interface operations {
                 exclude_source?: string;
                 /** @description Exclude countries (items without a country are kept). */
                 exclude_country?: string;
+                /**
+                 * @description Exclude event kinds (items that are not events are kept). Example: `flight`
+                 * @example flight
+                 */
+                exclude_event_kind?: string;
+                /**
+                 * @description Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`
+                 * @example earthquakes
+                 */
+                layer?: string;
                 /** @description Replay matching items with a larger id first (item ULID) */
                 since?: string;
             };
@@ -2278,6 +2486,16 @@ export interface operations {
                 exclude_source?: string;
                 /** @description Exclude countries (items without a country are kept). */
                 exclude_country?: string;
+                /**
+                 * @description Exclude event kinds (items that are not events are kept). Example: `flight`
+                 * @example flight
+                 */
+                exclude_event_kind?: string;
+                /**
+                 * @description Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`
+                 * @example earthquakes
+                 */
+                layer?: string;
                 /**
                  * @description Time window (`1h` … `7d`, default `24h`); the recent part is an eighth of it (1–6 h).
                  * @example 24h

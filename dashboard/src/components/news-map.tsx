@@ -2,6 +2,7 @@ import "maplibre-gl/dist/maplibre-gl.css"
 
 import { useQuery } from "@tanstack/react-query"
 import {
+  type ExpressionSpecification,
   type GeoJSONSource,
   type MapLayerMouseEvent,
   Map as MapLibreMap,
@@ -20,6 +21,7 @@ import {
   getWithFilter,
 } from "@/api/client"
 import { Badge } from "@/components/ui/badge"
+import type { LayerView } from "@/hooks/use-layers"
 import type { FeedEntry } from "@/hooks/use-live-feed"
 import { MAP_STYLE_URL } from "@/lib/config"
 import { type Filter, type Item, filterKey } from "@/lib/filter"
@@ -41,6 +43,8 @@ type NewsMapProps = {
   /** Fly to these bounds when the value changes. */
   focus: { bounds: Bounds; nonce: number } | null
   live: FeedEntry[]
+  /** Enabled world-event layers with their features. */
+  layers?: LayerView[]
 }
 
 function toFeature(item: Item): ItemFeature | null {
@@ -69,6 +73,7 @@ export function NewsMap({
   onSelect,
   focus,
   live,
+  layers = [],
 }: NewsMapProps) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
@@ -258,6 +263,101 @@ export function NewsMap({
     source?.setData({ type: "FeatureCollection", features })
   }, [features, ready])
 
+  // World-event layers: one GeoJSON source per layer, drawn as areas, tracks and points styled by
+  // severity from the layer's style hints.
+  const installed = useRef(new Set<string>())
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    const wanted = new Set(layers.map((l) => l.def.id))
+    for (const id of installed.current) {
+      if (wanted.has(id)) continue
+      for (const kind of ["point", "line", "fill"]) {
+        if (map.getLayer(`event-${kind}-${id}`))
+          map.removeLayer(`event-${kind}-${id}`)
+      }
+      if (map.getSource(`event-src-${id}`)) map.removeSource(`event-src-${id}`)
+      installed.current.delete(id)
+    }
+    for (const { def, features } of layers) {
+      const sourceId = `event-src-${def.id}`
+      const data = {
+        type: "FeatureCollection",
+        features,
+      } as unknown as Parameters<GeoJSONSource["setData"]>[0]
+      const existing = map.getSource(sourceId) as GeoJSONSource | undefined
+      if (existing) {
+        existing.setData(data)
+        continue
+      }
+      map.addSource(sourceId, { type: "geojson", data })
+      const color = severityColor(def.style.severity_colors, def.style.color)
+      const [r0, r1] = def.style.radius
+      const areas: ExpressionSpecification = [
+        "in",
+        ["geometry-type"],
+        ["literal", ["Polygon", "MultiPolygon"]],
+      ]
+      map.addLayer({
+        id: `event-fill-${def.id}`,
+        type: "fill",
+        source: sourceId,
+        filter: areas,
+        paint: { "fill-color": color, "fill-opacity": def.style.fill_opacity },
+      })
+      map.addLayer({
+        id: `event-line-${def.id}`,
+        type: "line",
+        source: sourceId,
+        filter: ["!=", ["geometry-type"], "Point"],
+        paint: { "line-color": color, "line-width": 2, "line-opacity": 0.9 },
+      })
+      map.addLayer({
+        id: `event-point-${def.id}`,
+        type: "circle",
+        source: sourceId,
+        filter: ["==", ["geometry-type"], "Point"],
+        paint: {
+          "circle-color": color,
+          "circle-radius": [
+            "interpolate",
+            ["linear"],
+            ["coalesce", ["get", "severity"], 0],
+            0,
+            r0,
+            1,
+            r1,
+          ],
+          "circle-opacity": 0.85,
+          "circle-stroke-width": 1,
+          "circle-stroke-color": "#0f172a",
+        },
+      })
+      for (const kind of ["point", "line", "fill"]) {
+        const layerId = `event-${kind}-${def.id}`
+        map.on("click", layerId, (event: MapLayerMouseEvent) => {
+          const feature = event.features?.[0]
+          if (!feature) return
+          new Popup({ maxWidth: "320px", closeButton: true })
+            .setLngLat(event.lngLat)
+            .setDOMContent(
+              popupContent({ ...feature.properties, layer: def.name }, (id) =>
+                onSelectRef.current(id)
+              )
+            )
+            .addTo(map)
+        })
+        map.on(
+          "mouseenter",
+          layerId,
+          () => (map.getCanvas().style.cursor = "pointer")
+        )
+        map.on("mouseleave", layerId, () => (map.getCanvas().style.cursor = ""))
+      }
+      installed.current.add(def.id)
+    }
+  }, [layers, ready])
+
   // Emit the viewport immediately when "filter to map view" is switched on.
   useEffect(() => {
     const map = mapRef.current
@@ -326,6 +426,21 @@ export function NewsMap({
   )
 }
 
+/** A MapLibre colour expression: the layer's ramp interpolated by `severity` (0..1). */
+function severityColor(
+  colors: string[],
+  fallback: string
+): ExpressionSpecification | string {
+  if (colors.length < 2) return colors[0] ?? fallback
+  const stops = colors.flatMap((c, i) => [i / (colors.length - 1), c])
+  return [
+    "interpolate",
+    ["linear"],
+    ["coalesce", ["get", "severity"], 0],
+    ...stops,
+  ] as ExpressionSpecification
+}
+
 function popupContent(
   props: Record<string, unknown>,
   onSelect: (id: string) => void
@@ -337,15 +452,27 @@ function popupContent(
   title.textContent = String(props.title ?? "")
   const meta = document.createElement("div")
   meta.className = "text-xs text-muted-foreground"
+  const severity =
+    typeof props.severity === "number" && props.event_kind
+      ? `severity ${Math.round(props.severity * 100)}%`
+      : null
   meta.textContent = [
+    props.layer,
     props.source,
     props.category,
     props.country,
+    severity,
     timeAgo(props.published_at as string),
   ]
     .filter(Boolean)
     .join(" · ")
   root.append(title, meta)
+  if (typeof props.summary === "string" && props.summary && props.event_kind) {
+    const summary = document.createElement("div")
+    summary.className = "text-xs"
+    summary.textContent = props.summary
+    root.append(summary)
+  }
   const actions = document.createElement("div")
   actions.className = "flex gap-3 pt-1 text-xs"
   if (typeof props.url === "string" && /^https?:\/\//.test(props.url)) {
@@ -353,7 +480,7 @@ function popupContent(
     link.href = props.url
     link.target = "_blank"
     link.rel = "noopener noreferrer"
-    link.textContent = "Open article ↗"
+    link.textContent = props.event_kind ? "Source ↗" : "Open article ↗"
     link.className = "underline"
     actions.append(link)
   }

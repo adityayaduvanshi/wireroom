@@ -11,13 +11,20 @@ import {
 export type ViewState = {
   /** Keep `bbox` in sync with the map viewport. */
   follow_map: boolean
+  /** Enabled map layers; `null` = the layers marked `default_on`. */
+  layers: string[] | null
 }
 
 function read(): { filter: Filter; view: ViewState } {
   const params = new URLSearchParams(window.location.search)
   return {
     filter: filterFromParams(params),
-    view: { follow_map: params.get("follow_map") === "1" },
+    view: {
+      follow_map: params.get("follow_map") === "1",
+      layers: params.has("layers")
+        ? (params.get("layers") ?? "").split(",").filter(Boolean)
+        : null,
+    },
   }
 }
 
@@ -25,6 +32,7 @@ function read(): { filter: Filter; view: ViewState } {
 export function toSearch(filter: Filter, view: ViewState): string {
   const params = filterToParams(filter)
   if (view.follow_map) params.set("follow_map", "1")
+  if (view.layers !== null) params.set("layers", view.layers.join(","))
   const query = params.toString()
   return query ? `?${query}` : ""
 }

@@ -105,7 +105,10 @@ function Harness({
   onChange: (f: Filter) => void
 }) {
   const [filter, setFilterState] = useState<Filter>(initial)
-  const [view, setViewState] = useState({ follow_map: false })
+  const [view, setViewState] = useState({
+    follow_map: false,
+    layers: null as string[] | null,
+  })
   const setFilter = (next: Filter | ((prev: Filter) => Filter)) => {
     setFilterState((prev) => {
       const value = typeof next === "function" ? next(prev) : next

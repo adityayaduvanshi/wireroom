@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   cleanFilter,
+  feedFilter,
   filterFromParams,
   filterToParams,
   liveFilter,
@@ -43,10 +44,27 @@ describe("filter URL state", () => {
     expect(
       cleanFilter({ country: [], q: "", from: null, lang: ["en"] })
     ).toEqual({ lang: ["en"] })
-    expect(toSearch({ country: [] }, { follow_map: false })).toBe("")
-    expect(toSearch({ continent: ["europe"] }, { follow_map: true })).toBe(
-      "?continent=europe&follow_map=1"
+    expect(toSearch({ country: [] }, { follow_map: false, layers: null })).toBe(
+      ""
     )
+    expect(
+      toSearch({ continent: ["europe"] }, { follow_map: true, layers: null })
+    ).toBe("?continent=europe&follow_map=1")
+    expect(
+      toSearch({}, { follow_map: false, layers: ["earthquakes", "flights"] })
+    ).toBe("?layers=earthquakes%2Cflights")
+    expect(toSearch({}, { follow_map: false, layers: [] })).toBe("?layers=")
+  })
+
+  it("keeps aircraft out of the feed unless events are asked for", () => {
+    expect(feedFilter({ country: ["IN"] })).toEqual({
+      country: ["IN"],
+      exclude_event_kind: ["flight"],
+    })
+    expect(feedFilter({ event_kind: ["flight"] })).toEqual({
+      event_kind: ["flight"],
+    })
+    expect(feedFilter({ layer: ["flights"] })).toEqual({ layer: ["flights"] })
   })
 
   it("toggles list values", () => {
