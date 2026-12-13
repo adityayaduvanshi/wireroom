@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use wireroom_config::ImportanceConfig;
 use wireroom_core::{
-    CategoryId, ClassifiedField, Importance, ProvenanceSource, Sentiment, Taxonomy,
+    CategoryId, ClassifiedField, Importance, ItemType, ProvenanceSource, Sentiment, Taxonomy,
 };
 use wireroom_geo::fold::fold;
 
@@ -210,6 +210,10 @@ impl Stage for SentimentStage {
     }
 
     fn apply(&self, draft: &mut Draft, _ctx: &StageContext<'_>) -> Result<(), StageError> {
+        if draft.item_type != ItemType::News && draft.item_type != ItemType::Social {
+            // Sentiment of generated event / market titles would only measure the template.
+            return Ok(());
+        }
         let lexicon = &self.knowledge.rules.lexicon;
         let (mut positive, mut negative) = (0.0_f32, 0.0_f32);
         let mut seen = HashSet::new();
@@ -295,10 +299,20 @@ impl Stage for ImportanceStage {
     }
 
     fn apply(&self, draft: &mut Draft, ctx: &StageContext<'_>) -> Result<(), StageError> {
-        let score = self.score(draft, ctx.taxonomy);
+        let (score, detail) = match &draft.event {
+            // Events rank by how severe they are; the source tier only nudges.
+            Some(event) => {
+                let tier = self.score(draft, ctx.taxonomy);
+                (
+                    0.85 * f32::from(event.severity) + 0.15 * tier,
+                    "event severity",
+                )
+            }
+            None => (self.score(draft, ctx.taxonomy), "formula"),
+        };
         if draft.classification.record(
             ClassifiedField::Importance,
-            provenance(ProvenanceSource::Rule, 0.6, Some("formula".into())),
+            provenance(ProvenanceSource::Rule, 0.6, Some(detail.into())),
         ) {
             draft.importance = Importance::clamped(score);
         }
@@ -380,6 +394,10 @@ impl Stage for KeyTermsStage {
     }
 
     fn apply(&self, draft: &mut Draft, _ctx: &StageContext<'_>) -> Result<(), StageError> {
+        if draft.item_type != ItemType::News {
+            // Story clustering groups news coverage; events and quotes have their own identity.
+            return Ok(());
+        }
         let stopwords = &self.knowledge.rules.stopwords;
         let mut scores: Vec<(String, f32, usize)> = Vec::new();
         let mut index: HashMap<String, usize> = HashMap::new();

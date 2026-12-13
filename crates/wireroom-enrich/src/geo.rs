@@ -2,7 +2,9 @@
 
 use std::sync::Arc;
 
-use wireroom_core::{ClassifiedField, GeoPrecision, GeoScope, ProvenanceSource};
+use wireroom_core::{
+    ClassifiedField, CountryCode, GeoPrecision, GeoScope, ProvenanceSource, RawLocation,
+};
 use wireroom_geo::Precision;
 
 use crate::draft::Draft;
@@ -24,12 +26,86 @@ impl GeoStage {
     }
 }
 
+/// Reverse geocoding: a place within this distance gives the item its country and subdivision
+/// (covers events just off a coast).
+const NEAR_COUNTRY_KM: f64 = 300.0;
+/// A city within this distance is named as the item's city.
+const NEAR_CITY_KM: f64 = 50.0;
+
+impl GeoStage {
+    /// Places an item at the coordinates its source gave. The region comes from the source's
+    /// country, else from the nearest gazetteer city.
+    fn place_at_source_location(
+        &self,
+        draft: &mut Draft,
+        ctx: &StageContext<'_>,
+        location: &RawLocation,
+    ) {
+        draft.geo = Some(location.point);
+        draft.geo_precision = Some(GeoPrecision::Exact);
+        draft.classification.record(
+            ClassifiedField::Geo,
+            provenance(
+                ProvenanceSource::SourceDefault,
+                1.0,
+                Some("source coordinates".into()),
+            ),
+        );
+        let nearest = self
+            .knowledge
+            .gazetteer
+            .nearest_city(location.point, NEAR_COUNTRY_KM);
+        let given = location
+            .country
+            .as_deref()
+            .and_then(|c| CountryCode::parse(c).ok());
+        let country = given
+            .clone()
+            .or_else(|| nearest.map(|(city, _)| city.country.clone()));
+        let Some(country) = country else {
+            // Open ocean or a remote area: coordinates only.
+            draft.region = wireroom_core::Region::default();
+            return;
+        };
+        let mut region = ctx
+            .taxonomy
+            .region_for_country(country.as_str())
+            .unwrap_or_default();
+        let mut detail = given.as_ref().map(|_| "source country".to_owned());
+        if let Some((city, km)) = nearest.filter(|(city, _)| city.country == country) {
+            region.state.clone_from(&city.subdivision);
+            if km <= NEAR_CITY_KM {
+                region.city = Some(city.name.clone());
+                region.geoname_id = Some(city.geoname_id);
+            }
+            if detail.is_none() {
+                detail = Some(format!("nearest city {} ({km:.0} km)", city.name));
+            }
+        }
+        let confidence = if given.is_some() { 0.9 } else { 0.75 };
+        let source = if given.is_some() {
+            ProvenanceSource::SourceDefault
+        } else {
+            ProvenanceSource::Gazetteer
+        };
+        draft.region = region;
+        draft.classification.record(
+            ClassifiedField::Region,
+            provenance(source, confidence, detail),
+        );
+    }
+}
+
 impl Stage for GeoStage {
     fn name(&self) -> &'static str {
         "geo"
     }
 
     fn apply(&self, draft: &mut Draft, ctx: &StageContext<'_>) -> Result<(), StageError> {
+        if let Some(location) = draft.raw.location.clone() {
+            self.place_at_source_location(draft, ctx, &location);
+            return Ok(());
+        }
         if draft.geo.is_some() {
             return Ok(());
         }

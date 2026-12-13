@@ -76,6 +76,8 @@ fn raw(title: &str, summary: Option<&str>, defaults: SourceDefaults) -> RawItem 
         authors: vec!["A. Reporter".into()],
         categories: vec!["World".into(), "  ".into(), "Climate  Change".into()],
         extra: serde_json::Value::Null,
+        location: None,
+        event: None,
     }
 }
 
@@ -478,4 +480,96 @@ fn entities_sentiment_terms_and_importance() {
         enriched.terms
     );
     assert!(!enriched.terms.contains(&"to".to_owned()));
+}
+
+fn event_raw(lat: f64, lon: f64, country: Option<&str>, severity: f32) -> RawItem {
+    let defaults = SourceDefaults {
+        item_type: ItemType::Event,
+        language: Some("en".parse().unwrap()),
+        category: Some(CategoryId::parse("disaster").unwrap()),
+        subcategory: Some(CategoryId::parse("disaster-disaster").unwrap()),
+        region: Region::default(),
+        scope: None,
+        tags: vec![],
+    };
+    let mut r = raw(
+        "M 6.1 - 120 km E of Hachinohe, Japan",
+        Some("Magnitude 6.1 (mww), depth 35 km."),
+        defaults,
+    );
+    r.guid = Some("usgs:us7000abcd".into());
+    r.url = Some("https://earthquake.usgs.gov/earthquakes/eventpage/us7000abcd".into());
+    r.image_url = None;
+    r.location = Some(wireroom_core::RawLocation {
+        point: wireroom_core::GeoPoint::new(lat, lon).unwrap(),
+        country: country.map(Into::into),
+    });
+    r.event = Some(wireroom_core::EventData {
+        kind: wireroom_core::EventKind::Earthquake,
+        severity: wireroom_core::Severity::clamped(severity),
+        native_severity: None,
+        status: wireroom_core::EventStatus::Closed,
+        starts_at: None,
+        ends_at: None,
+        geometry: None,
+    });
+    r
+}
+
+#[test]
+fn events_keep_source_coordinates_and_get_a_region() {
+    // Offshore Honshu: reverse geocoded to Japan.
+    let e = pipeline()
+        .run(event_raw(40.5, 142.0, None, 0.7), NOW)
+        .unwrap();
+    let item = &e.item;
+    assert_eq!(item.item_type, ItemType::Event);
+    assert_eq!(item.geo_precision, Some(wireroom_core::GeoPrecision::Exact));
+    assert!(
+        (item.geo.unwrap().lat() - 40.5).abs() < 1e-9,
+        "coordinates untouched"
+    );
+    assert_eq!(
+        item.region.country.as_ref().map(CountryCode::as_str),
+        Some("JP")
+    );
+    assert_eq!(
+        item.region
+            .continent
+            .as_ref()
+            .map(ToString::to_string)
+            .as_deref(),
+        Some("asia")
+    );
+    let prov = item.classification.get(ClassifiedField::Region).unwrap();
+    assert_eq!(prov.source, ProvenanceSource::Gazetteer);
+    assert!(
+        prov.detail.as_deref().unwrap().starts_with("nearest city"),
+        "{prov:?}"
+    );
+    // Severity drives importance; no sentiment or story terms for events.
+    assert!(
+        f32::from(item.importance) > 0.6,
+        "{}",
+        f32::from(item.importance)
+    );
+    assert!(item.sentiment.is_none());
+    assert_eq!(e.terms.len(), 0);
+    assert_eq!(e.keys.len(), 1, "keyed by the event id only: {:?}", e.keys);
+    assert!(e.keys[0].starts_with("guid:"));
+    assert!(item.event.is_some());
+
+    // A country named by the source wins; open ocean gets coordinates only.
+    let given = pipeline()
+        .run(event_raw(40.5, 142.0, Some("US"), 0.2), NOW)
+        .unwrap();
+    assert_eq!(
+        given.item.region.country.as_ref().map(CountryCode::as_str),
+        Some("US")
+    );
+    let ocean = pipeline()
+        .run(event_raw(-30.0, -140.0, None, 0.2), NOW)
+        .unwrap();
+    assert!(ocean.item.region.country.is_none());
+    assert!(ocean.item.geo.is_some());
 }

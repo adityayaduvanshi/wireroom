@@ -112,7 +112,15 @@ impl Stage for DedupeKeysStage {
     fn apply(&self, draft: &mut Draft, _ctx: &StageContext<'_>) -> Result<(), StageError> {
         let source = draft.raw.source.reference.id.as_str().to_owned();
         let mut keys = Vec::new();
-        if let Some(url) = &draft.url {
+        // Event links often point at an area or catalogue page shared by many events, so an
+        // event with its own id is keyed by that id alone.
+        let event_with_guid = draft.event.is_some()
+            && draft
+                .raw
+                .guid
+                .as_deref()
+                .is_some_and(|g| !g.trim().is_empty());
+        if let Some(url) = draft.url.as_ref().filter(|_| !event_with_guid) {
             keys.push(format!("url:{}", hash(url.as_str())));
         }
         if let Some(guid) = draft

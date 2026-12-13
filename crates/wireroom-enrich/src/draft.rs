@@ -3,8 +3,8 @@
 use time::OffsetDateTime;
 use url::Url;
 use wireroom_core::{
-    CategoryId, ClassificationMeta, Entities, GeoPoint, GeoPrecision, GeoScope, Importance, Item,
-    ItemError, ItemType, LanguageCode, RawItem, Region, Sentiment, Tag,
+    CategoryId, ClassificationMeta, Entities, EventData, GeoPoint, GeoPrecision, GeoScope,
+    Importance, Item, ItemError, ItemType, LanguageCode, RawItem, Region, Sentiment, Tag,
 };
 
 /// Mutable state shared by the stages.
@@ -54,6 +54,8 @@ pub struct Draft {
     pub terms: Vec<String>,
     /// Extras merged into `Item::extra`.
     pub extra: serde_json::Map<String, serde_json::Value>,
+    /// Event data (event items).
+    pub event: Option<EventData>,
 }
 
 impl Draft {
@@ -81,6 +83,7 @@ impl Draft {
             keys: Vec::new(),
             terms: Vec::new(),
             extra: serde_json::Map::new(),
+            event: raw.event.clone(),
             raw,
         }
     }
@@ -117,7 +120,7 @@ impl Draft {
             scope: self.scope,
             geo: self.geo,
             geo_precision: self.geo_precision,
-            event: None,
+            event: self.event,
             entities: self.entities,
             sentiment: self.sentiment,
             importance: self.importance,

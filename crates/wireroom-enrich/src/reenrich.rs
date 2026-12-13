@@ -1,7 +1,7 @@
 //! Re-enrichment of stored items (after rules, dictionaries or the gazetteer changed).
 
 use time::OffsetDateTime;
-use wireroom_core::{Item, RawItem, Region, SourceDefaults, SourceSnapshot};
+use wireroom_core::{Item, RawItem, RawLocation, Region, SourceDefaults, SourceSnapshot};
 
 use crate::pipeline::{Enriched, Pipeline, PipelineError};
 
@@ -40,6 +40,14 @@ pub fn raw_from_stored(item: &Item, snapshot: Option<SourceSnapshot>) -> RawItem
         authors: Vec::new(),
         categories: item.tags.iter().map(|t| t.as_str().to_owned()).collect(),
         extra: item.extra.clone(),
+        location: item
+            .geo
+            .filter(|_| item.geo_precision == Some(wireroom_core::GeoPrecision::Exact))
+            .map(|point| RawLocation {
+                point,
+                country: item.region.country.as_ref().map(ToString::to_string),
+            }),
+        event: item.event.clone(),
     }
 }
 
