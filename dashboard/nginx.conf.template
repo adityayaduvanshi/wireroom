@@ -1,4 +1,4 @@
-# Rendered by the nginx image's envsubst step (WIREROOM_GATEWAY_UPSTREAM).
+# Rendered by the nginx image's envsubst step (WIREROOM_GATEWAY_UPSTREAM, WIREROOM_DNS_RESOLVER).
 map $http_upgrade $connection_upgrade {
     default upgrade;
     ''      close;
@@ -8,6 +8,11 @@ server {
     listen 80;
     server_name _;
     root /usr/share/nginx/html;
+
+    # Resolve the gateway at request time (not once at startup), so recreated or scaled gateway
+    # containers are found. Docker's embedded DNS by default.
+    resolver ${WIREROOM_DNS_RESOLVER} valid=10s ipv6=off;
+    set $gateway http://${WIREROOM_GATEWAY_UPSTREAM};
 
     # Pass the real client address on, so per-IP limits work (set the gateway's
     # rate_limit.trusted_proxies to this container's network).
@@ -22,25 +27,25 @@ server {
     }
 
     location = /v1/ws {
-        proxy_pass http://${WIREROOM_GATEWAY_UPSTREAM};
+        proxy_pass $gateway;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
         proxy_read_timeout 1h;
     }
 
     location = /v1/stream {
-        proxy_pass http://${WIREROOM_GATEWAY_UPSTREAM};
+        proxy_pass $gateway;
         proxy_buffering off;
         proxy_cache off;
         proxy_read_timeout 1h;
     }
 
     location /v1/ {
-        proxy_pass http://${WIREROOM_GATEWAY_UPSTREAM};
+        proxy_pass $gateway;
     }
 
     location ~ ^/(openapi\.json|docs) {
-        proxy_pass http://${WIREROOM_GATEWAY_UPSTREAM};
+        proxy_pass $gateway;
     }
 
     location /assets/ {

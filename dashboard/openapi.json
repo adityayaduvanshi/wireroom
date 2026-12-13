@@ -9,6 +9,48 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/v1/clusters/{id}": {
+      "get": {
+        "tags": [
+          "stories"
+        ],
+        "summary": "One story and its items.",
+        "operationId": "cluster",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Cluster id (ULID)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The story and its items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClusterResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such story",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/facets": {
       "get": {
         "tags": [
@@ -1913,6 +1955,420 @@
         }
       }
     },
+    "/v1/trending": {
+      "get": {
+        "tags": [
+          "stories"
+        ],
+        "summary": "Stories gaining coverage fastest, for any filter.",
+        "operationId": "trending",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Item types. Example: `news`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "news"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Category ids or aliases (matches category or subcategory). Example: `politics,technology`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "politics,technology"
+          },
+          {
+            "name": "subcategory",
+            "in": "query",
+            "description": "Subcategory ids. Example: `election`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "election"
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "Items with any of these tags. Example: `climate change`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "climate change"
+          },
+          {
+            "name": "tags_all",
+            "in": "query",
+            "description": "Items with all of these tags.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "continent",
+            "in": "query",
+            "description": "Continents. Example: `europe`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "europe"
+          },
+          {
+            "name": "subregion",
+            "in": "query",
+            "description": "UN M49 subregions (a sub-region includes its intermediate regions). Example: `southern-asia`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "southern-asia"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "description": "ISO 3166-1 alpha-2 countries. Example: `IN,GB`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "IN,GB"
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "ISO 3166-2 subdivisions. Example: `US-CA`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "US-CA"
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "description": "Cities (case-insensitive). Example: `London`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "London"
+          },
+          {
+            "name": "bloc",
+            "in": "query",
+            "description": "Blocs; items from any member country. Example: `EU`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "EU"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "description": "`local`, `national`, `international`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "international"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "ISO 639-1 languages. Example: `en,de`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "en,de"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "description": "Source ids (see `/v1/sources`). Example: `bbc-world`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "bbc-world"
+          },
+          {
+            "name": "source_tier_max",
+            "in": "query",
+            "description": "Only sources with reliability tier ≤ n (1 = most reliable). Example: `2`",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            },
+            "example": 2
+          },
+          {
+            "name": "entity",
+            "in": "query",
+            "description": "Any named entity (person, organization, place, ticker).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "person",
+            "in": "query",
+            "description": "People.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "org",
+            "in": "query",
+            "description": "Organizations.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ticker",
+            "in": "query",
+            "description": "Tickers (mentioned or quoted). Example: `AAPL`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "AAPL"
+          },
+          {
+            "name": "exchange",
+            "in": "query",
+            "description": "Exchanges of market items.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Full-text query (switches to the search engine; default sort becomes `relevance`). Example: `climate summit`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "climate summit"
+          },
+          {
+            "name": "sentiment_min",
+            "in": "query",
+            "description": "Minimum sentiment, -1..=1.",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "float"
+            }
+          },
+          {
+            "name": "sentiment_max",
+            "in": "query",
+            "description": "Maximum sentiment, -1..=1.",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "float"
+            }
+          },
+          {
+            "name": "importance_min",
+            "in": "query",
+            "description": "Minimum importance, 0..=1. Example: `0.5`",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "float"
+            },
+            "example": 0.5
+          },
+          {
+            "name": "cluster_id",
+            "in": "query",
+            "description": "Story cluster id (ULID).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Published at or after: RFC 3339, or a duration ago (`1h`, `24h`, `7d`). Example: `24h`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "24h"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Published before: RFC 3339, or a duration ago.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "has_image",
+            "in": "query",
+            "description": "Only items with (true) or without (false) an image.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "bbox",
+            "in": "query",
+            "description": "Bounding box `min_lon,min_lat,max_lon,max_lat`. Example: `-10,35,30,60`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "-10,35,30,60"
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "description": "Radius search `lat,lon,radius_km`. Example: `51.5,-0.12,50`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "51.5,-0.12,50"
+          },
+          {
+            "name": "has_geo",
+            "in": "query",
+            "description": "Only items with (true) or without (false) coordinates.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "geo_precision",
+            "in": "query",
+            "description": "`exact`, `city`, `state`, `country`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "event_kind",
+            "in": "query",
+            "description": "Event kinds. Example: `earthquake`",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "earthquake"
+          },
+          {
+            "name": "severity_min",
+            "in": "query",
+            "description": "Minimum normalized event severity, 0..=1.",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "float"
+            }
+          },
+          {
+            "name": "exclude_category",
+            "in": "query",
+            "description": "Exclude categories.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_source",
+            "in": "query",
+            "description": "Exclude sources.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_country",
+            "in": "query",
+            "description": "Exclude countries (items without a country are kept).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "window",
+            "in": "query",
+            "description": "Time window (`1h` … `7d`, default `24h`); the recent part is an eighth of it (1–6 h).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "24h"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Stories to return (default 10, max 50).",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trending stories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter or parameters",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/ws": {
       "get": {
         "tags": [
@@ -2149,6 +2605,27 @@
             "importance",
             "cluster"
           ]
+        }
+      },
+      "ClusterResponse": {
+        "type": "object",
+        "description": "One story with its items.",
+        "required": [
+          "cluster",
+          "items"
+        ],
+        "properties": {
+          "cluster": {
+            "$ref": "#/components/schemas/Story",
+            "description": "The story."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "description": "Its items, most important first (at most 100)."
+          }
         }
       },
       "Confidence": {
@@ -3982,6 +4459,71 @@
           }
         }
       },
+      "Story": {
+        "type": "object",
+        "description": "A story: the same news covered by one or more outlets.",
+        "required": [
+          "id",
+          "title",
+          "item_count",
+          "source_count",
+          "first_published_at",
+          "last_published_at",
+          "top_importance",
+          "lead_item_id"
+        ],
+        "properties": {
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Most common category."
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Most common country."
+          },
+          "first_published_at": {
+            "type": "string",
+            "description": "Earliest item (RFC 3339)."
+          },
+          "id": {
+            "type": "string",
+            "description": "Cluster id (use as the `cluster_id` filter)."
+          },
+          "item_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Items in the story (all time)."
+          },
+          "last_published_at": {
+            "type": "string",
+            "description": "Latest item (RFC 3339)."
+          },
+          "lead_item_id": {
+            "type": "string",
+            "description": "Id of the most important item."
+          },
+          "source_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Distinct sources (all time)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the most important item."
+          },
+          "top_importance": {
+            "type": "number",
+            "format": "float",
+            "description": "Highest importance of its items."
+          }
+        }
+      },
       "SubdivisionCode": {
         "type": "string",
         "description": "ISO 3166-2 subdivision code (e.g. `US-CA`, `GB-ENG`, `IN-MH`)."
@@ -4131,6 +4673,95 @@
             "description": "Translated title."
           }
         }
+      },
+      "TrendingMeta": {
+        "type": "object",
+        "description": "Trending window.",
+        "required": [
+          "window_hours",
+          "recent_hours"
+        ],
+        "properties": {
+          "recent_hours": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recent part of the window in hours."
+          },
+          "window_hours": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Window length in hours."
+          }
+        }
+      },
+      "TrendingResponse": {
+        "type": "object",
+        "description": "Trending stories.",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendingStory"
+            },
+            "description": "Stories, highest score first."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/TrendingMeta",
+            "description": "Window used."
+          }
+        }
+      },
+      "TrendingStory": {
+        "type": "object",
+        "description": "A trending story with its activity in the window.",
+        "required": [
+          "story",
+          "items",
+          "recent",
+          "sources",
+          "score"
+        ],
+        "properties": {
+          "items": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Matching items in the window."
+          },
+          "lead": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Item",
+                "description": "The story's most important item."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recent": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Matching items in the recent part of the window."
+          },
+          "score": {
+            "type": "number",
+            "format": "double",
+            "description": "Ranking score: `ln(1 + sources) × (recent rate + 0.2) / (earlier rate + 0.2)`."
+          },
+          "sources": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Distinct sources in the window."
+          },
+          "story": {
+            "$ref": "#/components/schemas/Story",
+            "description": "The story."
+          }
+        }
       }
     }
   },
@@ -4154,6 +4785,10 @@
     {
       "name": "system",
       "description": "Pipeline status"
+    },
+    {
+      "name": "stories",
+      "description": "Story clusters across outlets and what is trending"
     },
     {
       "name": "realtime",

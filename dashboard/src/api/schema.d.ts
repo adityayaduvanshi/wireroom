@@ -4,2038 +4,2352 @@
  */
 
 export interface paths {
-  "/v1/facets": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Counts per field value for the items matching a filter. */
-    get: operations["facets"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/geo/items": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Items with coordinates as a GeoJSON `FeatureCollection`. */
-    get: operations["items"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/items": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** List items matching a filter. */
-    get: operations["list"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/items/search": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Search items with a JSON filter body (same semantics as `GET /v1/items`). */
-    post: operations["search"]
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/items/{id}": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** One item by id. */
-    get: operations["get_one"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/languages": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Languages. */
-    get: operations["languages"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/sources": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Configured sources with health. */
-    get: operations["sources"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/stream": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Live items for one filter as Server-Sent Events.
-     * @description Events: `item` (data = Item JSON, id = item id), `caught_up`, `lag`, `reconnect`; keep-alive
-     *     comments in between. Resume with the `Last-Event-ID` header or `since`; `q`, `sort`, `limit`
-     *     and `cursor` are not accepted.
-     */
-    get: operations["handler"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/system/status": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Health of dependencies, pipeline, bus, search and sources. */
-    get: operations["status"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/taxonomy/blocs": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Blocs. */
-    get: operations["blocs"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/taxonomy/categories": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Category taxonomy. */
-    get: operations["categories"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/taxonomy/regions": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Region taxonomy. */
-    get: operations["regions"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  "/v1/ws": {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Live items over WebSocket (protocol v1, JSON text frames).
-     * @description Client messages: `subscribe` (with a `filter` or a `channel`, optional `since` for catch-up),
-     *     `unsubscribe`, `list`, `ping`. Server messages: `hello`, `subscribed`, `item`, `caught_up`,
-     *     `lag`, `system`, `error` (problem+json), `pong`, `reconnect`. See `docs/api.md`.
-     */
-    get: operations["handler"]
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
+    "/v1/clusters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One story and its items. */
+        get: operations["cluster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts per field value for the items matching a filter. */
+        get: operations["facets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/geo/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Items with coordinates as a GeoJSON `FeatureCollection`. */
+        get: operations["items"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List items matching a filter. */
+        get: operations["list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/items/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search items with a JSON filter body (same semantics as `GET /v1/items`). */
+        post: operations["search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One item by id. */
+        get: operations["get_one"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/languages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Languages. */
+        get: operations["languages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Configured sources with health. */
+        get: operations["sources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live items for one filter as Server-Sent Events.
+         * @description Events: `item` (data = Item JSON, id = item id), `caught_up`, `lag`, `reconnect`; keep-alive
+         *     comments in between. Resume with the `Last-Event-ID` header or `since`; `q`, `sort`, `limit`
+         *     and `cursor` are not accepted.
+         */
+        get: operations["handler"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/system/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health of dependencies, pipeline, bus, search and sources. */
+        get: operations["status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/taxonomy/blocs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Blocs. */
+        get: operations["blocs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/taxonomy/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Category taxonomy. */
+        get: operations["categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/taxonomy/regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Region taxonomy. */
+        get: operations["regions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stories gaining coverage fastest, for any filter. */
+        get: operations["trending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ws": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live items over WebSocket (protocol v1, JSON text frames).
+         * @description Client messages: `subscribe` (with a `filter` or a `channel`, optional `since` for catch-up),
+         *     `unsubscribe`, `list`, `ping`. Server messages: `hello`, `subscribed`, `item`, `caught_up`,
+         *     `lag`, `system`, `error` (problem+json), `pong`, `reconnect`. See `docs/api.md`.
+         */
+        get: operations["handler"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
-export type webhooks = Record<string, never>
+export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /** @description A political / economic bloc defined as a list of member countries. */
-    Bloc: {
-      /** @description Date the member list was last verified (ISO date). */
-      as_of?: string | null
-      /** @description Id (e.g. `EU`). */
-      id: components["schemas"]["BlocId"]
-      /** @description Member countries. */
-      members: components["schemas"]["CountryCode"][]
-      /** @description Display name. */
-      name: string
-      /** @description Free-form note (e.g. supranational members not representable as countries). */
-      note?: string | null
-    }
-    /** @description Political/economic bloc identifier (e.g. `EU`, `G20`, `ASEAN`). */
-    BlocId: string
-    /** @description Blocs. */
-    BlocsResponse: {
-      /** @description Blocs and their member countries. */
-      blocs: components["schemas"]["Bloc"][]
-    }
-    /** @description Message bus state. */
-    BusStatus: {
-      /** @description Raw items delivered but not yet acknowledged. */
-      enricher_in_flight?: number | null
-      /**
-       * Format: int64
-       * @description Raw items not yet delivered to the enricher (consumer lag).
-       */
-      enricher_pending?: number | null
-      /** @description Messages per stream (RAW, ITEMS, DLQ). */
-      streams: {
-        [key: string]: number
-      }
-    }
-    /** @description All categories (IPTC Media Topics and custom), flat with `parent` links. */
-    CategoriesResponse: {
-      /** @description Categories; top-level ones have no `parent`. */
-      categories: components["schemas"]["Category"][]
-    }
-    /** @description A category (IPTC Media Topic or custom). */
-    Category: {
-      /** @description Alternative slugs accepted in filters. */
-      aliases?: components["schemas"]["CategoryId"][]
-      /** @description Short definition. */
-      definition?: string | null
-      /** @description Slug id. */
-      id: components["schemas"]["CategoryId"]
-      iptc?: components["schemas"]["IptcCode"] | null
-      /** @description English display name. */
-      name: string
-      parent?: components["schemas"]["CategoryId"] | null
-    }
-    /** @description Category identifier, a slug (e.g. `politics`). Maps to an IPTC Media Topic or a custom category. */
-    CategoryId: string
-    /** @description Per-field provenance for debugging and quality measurement. */
-    ClassificationMeta: {
-      [key: string]: components["schemas"]["Provenance"]
-    }
-    /**
-     * Format: float
-     * @description Classifier confidence, `0.0..=1.0`.
-     */
-    Confidence: number
-    /** @description A UN M49 region at continent level. */
-    Continent: {
-      /** @description Slug id. */
-      id: components["schemas"]["ContinentId"]
-      m49?: components["schemas"]["M49Code"] | null
-      /** @description Display name. */
-      name: string
-    }
-    /** @description Continent identifier, a slug (e.g. `europe`). Values come from the M49 taxonomy. */
-    ContinentId: string
-    /** @description An ISO 3166-1 country or area. */
-    Country: {
-      /** @description Alpha-3 code. */
-      alpha3: string
-      /** @description Capital city. */
-      capital?: string | null
-      centroid?: components["schemas"]["GeoPoint"] | null
-      /** @description Alpha-2 code. */
-      code: components["schemas"]["CountryCode"]
-      /** @description Continent. */
-      continent: components["schemas"]["ContinentId"]
-      geoname_id?: components["schemas"]["GeonameId"] | null
-      /** @description Main languages (ISO 639-1), most common first. */
-      languages?: components["schemas"]["LanguageCode"][]
-      /** @description English short name. */
-      name: string
-      /** @description Numeric code (ISO 3166-1 / M49). */
-      numeric?: string | null
-      /**
-       * Format: int64
-       * @description Population (GeoNames estimate).
-       */
-      population?: number | null
-      subregion?: components["schemas"]["SubregionId"] | null
-    }
-    /** @description ISO 3166-1 alpha-2 country code (e.g. `GB`). Also accepts user-assigned `XK` (Kosovo). */
-    CountryCode: string
-    /** @description ISO 4217 currency code (e.g. `USD`). */
-    CurrencyCode: string
-    /** @description One dependency check. */
-    DependencyStatus: {
-      /** @description Failure reason. */
-      error?: string | null
-      /**
-       * Format: int64
-       * @description Latency.
-       */
-      latency_ms: number
-      /** @description Check name. */
-      name: string
-      /** @description Whether it passed. */
-      ok: boolean
-    }
-    /** @description Named entities mentioned in an item. */
-    Entities: {
-      /** @description Organizations. */
-      orgs?: string[]
-      /** @description People. */
-      people?: string[]
-      /** @description Places (free text, as mentioned). */
-      places?: string[]
-      /** @description Market tickers. */
-      tickers?: components["schemas"]["Symbol"][]
-    }
-    /** @description Event-specific data for [`ItemType::Event`] items. */
-    EventData: {
-      /**
-       * Format: date-time
-       * @description When the event ended / alert expires.
-       */
-      ends_at?: string | null
-      geometry?: components["schemas"]["Geometry"] | null
-      /** @description Event kind. */
-      kind: components["schemas"]["EventKind"]
-      native_severity?: components["schemas"]["NativeSeverity"] | null
-      /** @description Normalized severity, `0..=1`, comparable across kinds. */
-      severity: components["schemas"]["Severity"]
-      /**
-       * Format: date-time
-       * @description When the event started / alert takes effect.
-       */
-      starts_at?: string | null
-      /** @description Lifecycle status. */
-      status: components["schemas"]["EventStatus"]
-    }
-    /** @description earthquake, wildfire, flood, cyclone, volcano, drought, severe-weather, flight, outage, or a configured kebab-case kind */
-    EventKind: string
-    /**
-     * @description Lifecycle state of an event.
-     * @enum {string}
-     */
-    EventStatus: "active" | "closed" | "cancelled" | "unknown"
-    /** @description One facet value and its count. */
-    FacetValue: {
-      /** @description Matching items. */
-      count: number
-      /** @description Value. */
-      value: string
-    }
-    /** @description Facet counts. */
-    FacetsResponse: {
-      /** @description Facet name → values, most frequent first. */
-      facets: {
-        [key: string]: components["schemas"]["FacetValue"][]
-      }
-      /** @description Estimated number of matching items. */
-      total_estimate?: number | null
-    }
-    /**
-     * @description A filter as sent by a client. Every field is optional; values within a list field are OR-ed,
-     *     fields are AND-ed. Unknown fields are rejected.
-     *
-     *     The same structure is used by `GET /v1/items` (query parameters), `POST /v1/items/search`
-     *     (JSON body), WebSocket subscriptions and SSE.
-     */
-    Filter: {
-      /**
-       * @description Bounding box `[min_lon, min_lat, max_lon, max_lat]`.
-       * @example [
-       *       -10,
-       *       35,
-       *       30,
-       *       60
-       *     ]
-       */
-      bbox?: number[] | null
-      /** @description Blocs (`EU`, `G20`, `ASEAN`, ...): items from any member country. */
-      bloc?: string[]
-      /**
-       * @description Category ids or aliases; matches an item's category **or** subcategory.
-       * @example [
-       *       "politics",
-       *       "technology"
-       *     ]
-       */
-      category?: string[]
-      /** @description City names (case-insensitive exact match). */
-      city?: string[]
-      /** @description Story cluster id. */
-      cluster_id?: string | null
-      /** @description Continents (`africa`, `americas`, `antarctica`, `asia`, `europe`, `oceania`). */
-      continent?: string[]
-      /**
-       * @description ISO 3166-1 alpha-2 country codes.
-       * @example [
-       *       "IN",
-       *       "GB"
-       *     ]
-       */
-      country?: string[]
-      /** @description Any named entity (person, organization, place or ticker). */
-      entity?: string[]
-      /** @description Event kinds (`earthquake`, `wildfire`, ...). */
-      event_kind?: string[]
-      /** @description Exchanges of market items. */
-      exchange?: string[]
-      /** @description Exclude these categories (matched against category and subcategory). */
-      exclude_category?: string[]
-      /** @description Exclude these countries (items without a country are kept). */
-      exclude_country?: string[]
-      /** @description Exclude these sources. */
-      exclude_source?: string[]
-      /**
-       * @description Published at or after: RFC 3339 timestamp, or a duration ago (`24h`, `7d`).
-       * @example 24h
-       */
-      from?: string | null
-      /** @description `exact`, `city`, `state`, `country`. */
-      geo_precision?: string[]
-      /** @description Only items with (or without) map coordinates. */
-      has_geo?: boolean | null
-      /** @description Only items with (or without) an image. */
-      has_image?: boolean | null
-      /**
-       * Format: float
-       * @description Minimum importance (0..=1).
-       */
-      importance_min?: number | null
-      /** @description ISO 639-1 language codes. */
-      lang?: string[]
-      near?: components["schemas"]["NearSpec"] | null
-      /** @description Organizations. */
-      org?: string[]
-      /** @description People. */
-      person?: string[]
-      /** @description Full-text query over title and summary. */
-      q?: string | null
-      /** @description `local`, `national`, `international`. */
-      scope?: string[]
-      /**
-       * Format: float
-       * @description Maximum sentiment (-1..=1).
-       */
-      sentiment_max?: number | null
-      /**
-       * Format: float
-       * @description Minimum sentiment (-1..=1).
-       */
-      sentiment_min?: number | null
-      /**
-       * Format: float
-       * @description Minimum normalized event severity (0..=1).
-       */
-      severity_min?: number | null
-      /** @description Source ids. */
-      source?: string[]
-      /**
-       * Format: int32
-       * @description Only sources with reliability tier ≤ this (1 = most reliable).
-       */
-      source_tier_max?: number | null
-      /** @description ISO 3166-2 subdivision codes. */
-      state?: string[]
-      /** @description Subcategory ids. */
-      subcategory?: string[]
-      /** @description UN M49 subregions; a sub-region also matches its intermediate regions. */
-      subregion?: string[]
-      /** @description Items with **any** of these tags. */
-      tags?: string[]
-      /** @description Items with **all** of these tags. */
-      tags_all?: string[]
-      /** @description Tickers (mentioned, or the quote's own symbol). */
-      ticker?: string[]
-      /** @description Published before: RFC 3339 timestamp, or a duration ago. */
-      to?: string | null
-      /**
-       * @description Item types: `news`, `quote`, `crypto`, `forex`, `commodity`, `index`, `weather`, `social`, `event`.
-       * @example [
-       *       "news"
-       *     ]
-       */
-      type?: string[]
-    }
-    /** @description One problem with one filter field. */
-    FilterIssue: {
-      /** @description Field (query parameter / JSON key). */
-      field: string
-      /** @description What is wrong. */
-      problem: string
-    }
-    /** @description A WGS84 point. */
-    GeoPoint: {
-      /** Format: double */
-      lat: number
-      /** Format: double */
-      lon: number
-    }
-    /**
-     * @description How precisely an item's [`GeoPoint`] locates it.
-     * @enum {string}
-     */
-    GeoPrecision: "exact" | "city" | "state" | "country"
-    /**
-     * @description Geographic reach of a story.
-     * @enum {string}
-     */
-    GeoScope: "local" | "national" | "international"
-    /** @description A GeoJSON geometry (RFC 7946) restricted to the types Wireroom uses. */
-    Geometry:
-      | {
-          /** @description A single position. */
-          coordinates: components["schemas"]["Position"]
-          /** @enum {string} */
-          type: "Point"
-        }
-      | {
-          /** @description A line through two or more positions. */
-          coordinates: components["schemas"]["Position"][]
-          /** @enum {string} */
-          type: "LineString"
-        }
-      | {
-          /** @description Linear rings: the first is the exterior, the rest are holes. */
-          coordinates: components["schemas"]["Position"][][]
-          /** @enum {string} */
-          type: "Polygon"
-        }
-      | {
-          /** @description Several polygons. */
-          coordinates: components["schemas"]["Position"][][][]
-          /** @enum {string} */
-          type: "MultiPolygon"
-        }
-    /**
-     * Format: int32
-     * @description GeoNames feature id.
-     */
-    GeonameId: number
-    /**
-     * Format: float
-     * @description Importance score, `0.0..=1.0`.
-     */
-    Importance: number
-    /** @description IPTC Media Topic qcode (e.g. `medtop:11000000`). */
-    IptcCode: string
-    /** @description The unified item. One schema for news, quotes, events and everything else. */
-    Item: {
-      category?: components["schemas"]["CategoryId"] | null
-      /** @description Field provenance. */
-      classification?: components["schemas"]["ClassificationMeta"]
-      /** @description Story cluster (ULID). */
-      cluster_id?: string | null
-      /** @description Named entities. */
-      entities?: components["schemas"]["Entities"]
-      event?: components["schemas"]["EventData"] | null
-      /** @description Source-specific, schema-less extras. */
-      extra?: unknown
-      geo?: components["schemas"]["GeoPoint"] | null
-      geo_precision?: components["schemas"]["GeoPrecision"] | null
-      /**
-       * @description Sortable unique id (ULID).
-       * @example 01JF0000000000000000000000
-       */
-      id: string
-      /**
-       * Format: uri
-       * @description Lead image URL.
-       */
-      image_url?: string | null
-      /** @description Importance score. */
-      importance: components["schemas"]["Importance"]
-      /**
-       * Format: date-time
-       * @description First ingestion time (UTC).
-       */
-      ingested_at: string
-      /** @description Content type. */
-      item_type: components["schemas"]["ItemType"]
-      /** @description Detected language. */
-      language: components["schemas"]["LanguageCode"]
-      market?: components["schemas"]["MarketData"] | null
-      /**
-       * Format: date-time
-       * @description Publication time (UTC).
-       */
-      published_at: string
-      /** @description Geographic attribution. */
-      region?: components["schemas"]["Region"]
-      scope?: components["schemas"]["GeoScope"] | null
-      sentiment?: components["schemas"]["Sentiment"] | null
-      /** @description Source reference. */
-      source: components["schemas"]["SourceRef"]
-      subcategory?: components["schemas"]["CategoryId"] | null
-      /** @description Short excerpt only. */
-      summary?: string | null
-      /** @description Tags. */
-      tags?: components["schemas"]["Tag"][]
-      /** @description Headline. */
-      title: string
-      /** @description Machine translations. */
-      translations?: components["schemas"]["Translation"][]
-      /**
-       * Format: date-time
-       * @description Last update time (UTC).
-       */
-      updated_at: string
-      /**
-       * Format: uri
-       * @description Canonical URL.
-       */
-      url?: string | null
-    }
-    /**
-     * @description Kind of content an item represents.
-     * @enum {string}
-     */
-    ItemType:
-      | "news"
-      | "quote"
-      | "crypto"
-      | "forex"
-      | "commodity"
-      | "index"
-      | "weather"
-      | "social"
-      | "event"
-    /** @description A page of items. */
-    ItemsPage: {
-      /** @description Items. */
-      data: components["schemas"]["Item"][]
-      /** @description Paging. */
-      meta: components["schemas"]["PageMeta"]
-    }
-    /** @description An ISO 639-1 language. */
-    Language: {
-      /** @description ISO 639-1 code. */
-      code: components["schemas"]["LanguageCode"]
-      /** @description ISO 639-3 code. */
-      iso639_3?: string | null
-      /** @description English name. */
-      name: string
-    }
-    /** @description ISO 639-1 two-letter language code (e.g. `en`). */
-    LanguageCode: string
-    /** @description Languages. */
-    LanguagesResponse: {
-      /** @description ISO 639-1 languages. */
-      languages: components["schemas"]["Language"][]
-    }
-    /** @description UN M49 numeric area code, three digits (e.g. `150` for Europe). */
-    M49Code: string
-    /** @description Market data for quote-like items. */
-    MarketData: {
-      /**
-       * Format: double
-       * @description Absolute change vs. previous close.
-       */
-      change?: number | null
-      /**
-       * Format: double
-       * @description Percentage change vs. previous close.
-       */
-      change_pct?: number | null
-      currency?: components["schemas"]["CurrencyCode"] | null
-      /** @description Exchange identifier (MIC or short name, e.g. `XNAS`, `LSE`, `binance`). */
-      exchange?: string | null
-      market_state?: components["schemas"]["MarketState"] | null
-      /**
-       * Format: double
-       * @description Last price.
-       */
-      price: number
-      /** @description Symbol / ticker. */
-      symbol: components["schemas"]["Symbol"]
-      /**
-       * Format: double
-       * @description Traded volume.
-       */
-      volume?: number | null
-    }
-    /**
-     * @description Session state of the market a quote comes from.
-     * @enum {string}
-     */
-    MarketState: "pre" | "open" | "post" | "closed" | "continuous" | "unknown"
-    /** @description A source-native severity measure (e.g. magnitude 6.1, alert level "red"). */
-    NativeSeverity: {
-      /** @description Textual level, when the scale is categorical (e.g. `red`, `extreme`). */
-      label?: string | null
-      /** @description Unit or scale (e.g. `Mw`, `gdacs_alert`, `nws_severity`). */
-      unit: string
-      /**
-       * Format: double
-       * @description Numeric value, when the source provides one.
-       */
-      value?: number | null
-    }
-    /** @description A radius search. */
-    NearSpec: {
-      /**
-       * Format: double
-       * @description Latitude of the centre.
-       */
-      lat: number
-      /**
-       * Format: double
-       * @description Longitude of the centre.
-       */
-      lon: number
-      /**
-       * Format: double
-       * @description Radius in kilometres.
-       */
-      radius_km: number
-    }
-    /** @description Paging metadata. */
-    PageMeta: {
-      /** @description Items in this page. */
-      count: number
-      /** @description `postgres` (structured filters) or `search` (full text). */
-      engine: string
-      /** @description Pass as `cursor` to get the next page; absent on the last page. */
-      next_cursor?: string | null
-      /** @description Applied sort. */
-      sort: string
-      /** @description Estimated number of matches (search engine only). */
-      total_estimate?: number | null
-    }
-    /** @description Ingestion and storage counters. */
-    PipelineStatus: {
-      /**
-       * Format: int64
-       * @description Items ingested in the last hour.
-       */
-      items_last_hour: number
-      /**
-       * Format: int64
-       * @description Items stored.
-       */
-      items_total: number
-      /**
-       * Format: date-time
-       * @description Most recent ingestion.
-       */
-      last_ingested_at?: string | null
-      /**
-       * Format: int64
-       * @description Outbox rows waiting to be indexed.
-       */
-      outbox_unindexed: number
-      /**
-       * Format: int64
-       * @description Outbox rows waiting to be published to the bus.
-       */
-      outbox_unpublished: number
-    }
-    /** @description A GeoJSON position: `[longitude, latitude]`. */
-    Position: number[]
-    /** @description Body of a problem detail. */
-    Problem: {
-      /** @description Human-readable explanation. */
-      detail?: string | null
-      /** @description Field-level problems (invalid filters). */
-      errors?: components["schemas"]["FilterIssue"][]
-      /** @description Request path. */
-      instance?: string | null
-      /** @description Request id (also in the `x-request-id` header). */
-      request_id?: string | null
-      /**
-       * Format: int32
-       * @description HTTP status.
-       */
-      status: number
-      /** @description Short summary. */
-      title: string
-      /** @description Stable problem type URI. */
-      type: string
-    }
-    /** @description Provenance of one field. */
-    Provenance: {
-      /** @description Confidence of the value. */
-      confidence: components["schemas"]["Confidence"]
-      /** @description Optional detail (rule id, model name, matched alias, ...). */
-      detail?: string | null
-      /** @description Producing stage. */
-      source: components["schemas"]["ProvenanceSource"]
-    }
-    /**
-     * @description Which pipeline stage produced a field value.
-     * @enum {string}
-     */
-    ProvenanceSource:
-      "source_default" | "rule" | "gazetteer" | "dictionary" | "ml"
-    /** @description Geographic attribution of an item. */
-    Region: {
-      /** @description City name. */
-      city?: string | null
-      continent?: components["schemas"]["ContinentId"] | null
-      country?: components["schemas"]["CountryCode"] | null
-      geoname_id?: components["schemas"]["GeonameId"] | null
-      state?: components["schemas"]["SubdivisionCode"] | null
-      subregion?: components["schemas"]["SubregionId"] | null
-    }
-    /** @description Continents, UN M49 subregions and ISO countries. */
-    RegionsResponse: {
-      /** @description Continents. */
-      continents: components["schemas"]["Continent"][]
-      /** @description Countries. */
-      countries: components["schemas"]["Country"][]
-      /** @description Sub-regions and intermediate regions (`parent` set for the latter). */
-      subregions: components["schemas"]["Subregion"][]
-    }
-    /**
-     * Format: int32
-     * @description Source reliability tier: `1` (most reliable, e.g. wire services) ..= `5` (least).
-     */
-    ReliabilityTier: number
-    /** @description Body of `POST /v1/items/search`. */
-    SearchBody: {
-      /** @description Cursor from the previous page. */
-      cursor?: string | null
-      /** @description The filter (same fields as the `GET /v1/items` query parameters). */
-      filter?: components["schemas"]["Filter"]
-      /** @description Page size. */
-      limit?: number | null
-      /** @description `-published_at` (default), `-importance`, or `relevance` (requires `q`). */
-      sort?: string | null
-    }
-    /** @description Search index state. */
-    SearchStatus: {
-      /** @description Indexed documents. */
-      documents: number
-      /** @description Whether updates are being applied. */
-      is_indexing: boolean
-    }
-    /**
-     * Format: float
-     * @description Sentiment polarity, `-1.0` (negative) ..= `1.0` (positive).
-     */
-    Sentiment: number
-    /**
-     * Format: float
-     * @description Normalized event severity, `0.0..=1.0`.
-     */
-    Severity: number
-    /** @description Health of one source. */
-    SourceHealthView: {
-      /**
-       * Format: int32
-       * @description Failed polls in a row.
-       */
-      consecutive_failures: number
-      /**
-       * Format: int64
-       * @description Total failed polls.
-       */
-      failures_total: number
-      /**
-       * Format: int64
-       * @description Current polling interval in seconds.
-       */
-      interval_seconds: number
-      /**
-       * Format: int64
-       * @description New items published so far.
-       */
-      items_total: number
-      /** @description Last error message. */
-      last_error?: string | null
-      /** @description Last error category. */
-      last_error_kind?: string | null
-      /**
-       * Format: int32
-       * @description Last fetch latency.
-       */
-      last_latency_ms?: number | null
-      /**
-       * Format: date-time
-       * @description Last successful poll.
-       */
-      last_success_at?: string | null
-      /**
-       * Format: date-time
-       * @description Next scheduled poll.
-       */
-      next_poll_at: string
-      /**
-       * Format: int64
-       * @description Total polls.
-       */
-      polls_total: number
-      /** @description `ok`, `degraded`, `circuit_open`, `pending` or `disabled`. */
-      status: string
-    }
-    /** @description Source identifier (e.g. `bbc-world`, `gnews.in.technology`). */
-    SourceId: string
-    /** @description A source that needs attention. */
-    SourceProblem: {
-      /**
-       * Format: int32
-       * @description Failures in a row.
-       */
-      consecutive_failures: number
-      /** @description Source id. */
-      id: string
-      /** @description Last error. */
-      last_error?: string | null
-      /** @description Status. */
-      status: string
-    }
-    /** @description Reference to the source an item came from. */
-    SourceRef: {
-      country?: components["schemas"]["CountryCode"] | null
-      /** @description Publisher domain (e.g. `bbc.co.uk`). */
-      domain?: string | null
-      /** @description Source id. */
-      id: components["schemas"]["SourceId"]
-      /** @description Display name. */
-      name: string
-      /** @description Reliability tier. */
-      reliability_tier: components["schemas"]["ReliabilityTier"]
-    }
-    /** @description A source with metadata and health. */
-    SourceView: {
-      /** @description Enrichment defaults (language, category, region, scope). */
-      defaults: unknown
-      /** @description Publisher domain. */
-      domain?: string | null
-      /** @description Health. */
-      health: components["schemas"]["SourceHealthView"]
-      /** @description Source id (filter value for `source`). */
-      id: string
-      /** @description Display name. */
-      name: string
-      /**
-       * Format: int64
-       * @description Reliability tier (1 = best).
-       */
-      reliability_tier?: number | null
-      /** @description Adapter type. */
-      type: string
-      /** @description Feed URL. */
-      url?: string | null
-    }
-    /** @description Sources. */
-    SourcesResponse: {
-      /** @description All configured sources. */
-      sources: components["schemas"]["SourceView"][]
-    }
-    /** @description Source health summary. */
-    SourcesSummary: {
-      /** @description Count per health status. */
-      by_status: {
-        [key: string]: number
-      }
-      /** @description Sources that are not `ok` (worst first). */
-      problems: components["schemas"]["SourceProblem"][]
-      /** @description Active sources. */
-      total: number
-    }
-    /** @description ISO 3166-2 subdivision code (e.g. `US-CA`, `GB-ENG`, `IN-MH`). */
-    SubdivisionCode: string
-    /** @description A UN M49 sub-region or intermediate region. */
-    Subregion: {
-      /** @description Continent this subregion belongs to. */
-      continent: components["schemas"]["ContinentId"]
-      /** @description Slug id. */
-      id: components["schemas"]["SubregionId"]
-      /** @description M49 code. */
-      m49: components["schemas"]["M49Code"]
-      /** @description Display name. */
-      name: string
-      parent?: components["schemas"]["SubregionId"] | null
-    }
-    /** @description Subregion identifier, a slug (e.g. `western-europe`). UN M49 sub-regions and intermediate regions. */
-    SubregionId: string
-    /** @description Market symbol / ticker (e.g. `AAPL`, `VOD.L`, `^GSPC`, `EURUSD=X`, `BTC-USD`). */
-    Symbol: string
-    /** @description Overall system status. */
-    SystemStatus: {
-      bus?: components["schemas"]["BusStatus"] | null
-      /** @description Dependency checks. */
-      dependencies: components["schemas"]["DependencyStatus"][]
-      pipeline?: components["schemas"]["PipelineStatus"] | null
-      search?: components["schemas"]["SearchStatus"] | null
-      sources?: components["schemas"]["SourcesSummary"] | null
-      /** @description `ok` when every dependency is healthy, else `degraded`. */
-      status: string
-      /** @description Service version. */
-      version: string
-    }
-    /** @description Free-form tag, normalized to lowercase with collapsed whitespace (max 64 characters). */
-    Tag: string
-    /** @description A translated title / summary. */
-    Translation: {
-      /** @description Target language. */
-      lang: components["schemas"]["LanguageCode"]
-      /** @description Translated summary. */
-      summary?: string | null
-      /** @description Translated title. */
-      title: string
-    }
-  }
-  responses: never
-  parameters: never
-  requestBodies: never
-  headers: never
-  pathItems: never
+    schemas: {
+        /** @description A political / economic bloc defined as a list of member countries. */
+        Bloc: {
+            /** @description Date the member list was last verified (ISO date). */
+            as_of?: string | null;
+            /** @description Id (e.g. `EU`). */
+            id: components["schemas"]["BlocId"];
+            /** @description Member countries. */
+            members: components["schemas"]["CountryCode"][];
+            /** @description Display name. */
+            name: string;
+            /** @description Free-form note (e.g. supranational members not representable as countries). */
+            note?: string | null;
+        };
+        /** @description Political/economic bloc identifier (e.g. `EU`, `G20`, `ASEAN`). */
+        BlocId: string;
+        /** @description Blocs. */
+        BlocsResponse: {
+            /** @description Blocs and their member countries. */
+            blocs: components["schemas"]["Bloc"][];
+        };
+        /** @description Message bus state. */
+        BusStatus: {
+            /** @description Raw items delivered but not yet acknowledged. */
+            enricher_in_flight?: number | null;
+            /**
+             * Format: int64
+             * @description Raw items not yet delivered to the enricher (consumer lag).
+             */
+            enricher_pending?: number | null;
+            /** @description Messages per stream (RAW, ITEMS, DLQ). */
+            streams: {
+                [key: string]: number;
+            };
+        };
+        /** @description All categories (IPTC Media Topics and custom), flat with `parent` links. */
+        CategoriesResponse: {
+            /** @description Categories; top-level ones have no `parent`. */
+            categories: components["schemas"]["Category"][];
+        };
+        /** @description A category (IPTC Media Topic or custom). */
+        Category: {
+            /** @description Alternative slugs accepted in filters. */
+            aliases?: components["schemas"]["CategoryId"][];
+            /** @description Short definition. */
+            definition?: string | null;
+            /** @description Slug id. */
+            id: components["schemas"]["CategoryId"];
+            iptc?: components["schemas"]["IptcCode"] | null;
+            /** @description English display name. */
+            name: string;
+            parent?: components["schemas"]["CategoryId"] | null;
+        };
+        /** @description Category identifier, a slug (e.g. `politics`). Maps to an IPTC Media Topic or a custom category. */
+        CategoryId: string;
+        /** @description Per-field provenance for debugging and quality measurement. */
+        ClassificationMeta: {
+            [key: string]: components["schemas"]["Provenance"];
+        };
+        /** @description One story with its items. */
+        ClusterResponse: {
+            /** @description The story. */
+            cluster: components["schemas"]["Story"];
+            /** @description Its items, most important first (at most 100). */
+            items: components["schemas"]["Item"][];
+        };
+        /**
+         * Format: float
+         * @description Classifier confidence, `0.0..=1.0`.
+         */
+        Confidence: number;
+        /** @description A UN M49 region at continent level. */
+        Continent: {
+            /** @description Slug id. */
+            id: components["schemas"]["ContinentId"];
+            m49?: components["schemas"]["M49Code"] | null;
+            /** @description Display name. */
+            name: string;
+        };
+        /** @description Continent identifier, a slug (e.g. `europe`). Values come from the M49 taxonomy. */
+        ContinentId: string;
+        /** @description An ISO 3166-1 country or area. */
+        Country: {
+            /** @description Alpha-3 code. */
+            alpha3: string;
+            /** @description Capital city. */
+            capital?: string | null;
+            centroid?: components["schemas"]["GeoPoint"] | null;
+            /** @description Alpha-2 code. */
+            code: components["schemas"]["CountryCode"];
+            /** @description Continent. */
+            continent: components["schemas"]["ContinentId"];
+            geoname_id?: components["schemas"]["GeonameId"] | null;
+            /** @description Main languages (ISO 639-1), most common first. */
+            languages?: components["schemas"]["LanguageCode"][];
+            /** @description English short name. */
+            name: string;
+            /** @description Numeric code (ISO 3166-1 / M49). */
+            numeric?: string | null;
+            /**
+             * Format: int64
+             * @description Population (GeoNames estimate).
+             */
+            population?: number | null;
+            subregion?: components["schemas"]["SubregionId"] | null;
+        };
+        /** @description ISO 3166-1 alpha-2 country code (e.g. `GB`). Also accepts user-assigned `XK` (Kosovo). */
+        CountryCode: string;
+        /** @description ISO 4217 currency code (e.g. `USD`). */
+        CurrencyCode: string;
+        /** @description One dependency check. */
+        DependencyStatus: {
+            /** @description Failure reason. */
+            error?: string | null;
+            /**
+             * Format: int64
+             * @description Latency.
+             */
+            latency_ms: number;
+            /** @description Check name. */
+            name: string;
+            /** @description Whether it passed. */
+            ok: boolean;
+        };
+        /** @description Named entities mentioned in an item. */
+        Entities: {
+            /** @description Organizations. */
+            orgs?: string[];
+            /** @description People. */
+            people?: string[];
+            /** @description Places (free text, as mentioned). */
+            places?: string[];
+            /** @description Market tickers. */
+            tickers?: components["schemas"]["Symbol"][];
+        };
+        /** @description Event-specific data for [`ItemType::Event`] items. */
+        EventData: {
+            /**
+             * Format: date-time
+             * @description When the event ended / alert expires.
+             */
+            ends_at?: string | null;
+            geometry?: components["schemas"]["Geometry"] | null;
+            /** @description Event kind. */
+            kind: components["schemas"]["EventKind"];
+            native_severity?: components["schemas"]["NativeSeverity"] | null;
+            /** @description Normalized severity, `0..=1`, comparable across kinds. */
+            severity: components["schemas"]["Severity"];
+            /**
+             * Format: date-time
+             * @description When the event started / alert takes effect.
+             */
+            starts_at?: string | null;
+            /** @description Lifecycle status. */
+            status: components["schemas"]["EventStatus"];
+        };
+        /** @description earthquake, wildfire, flood, cyclone, volcano, drought, severe-weather, flight, outage, or a configured kebab-case kind */
+        EventKind: string;
+        /**
+         * @description Lifecycle state of an event.
+         * @enum {string}
+         */
+        EventStatus: "active" | "closed" | "cancelled" | "unknown";
+        /** @description One facet value and its count. */
+        FacetValue: {
+            /** @description Matching items. */
+            count: number;
+            /** @description Value. */
+            value: string;
+        };
+        /** @description Facet counts. */
+        FacetsResponse: {
+            /** @description Facet name → values, most frequent first. */
+            facets: {
+                [key: string]: components["schemas"]["FacetValue"][];
+            };
+            /** @description Estimated number of matching items. */
+            total_estimate?: number | null;
+        };
+        /**
+         * @description A filter as sent by a client. Every field is optional; values within a list field are OR-ed,
+         *     fields are AND-ed. Unknown fields are rejected.
+         *
+         *     The same structure is used by `GET /v1/items` (query parameters), `POST /v1/items/search`
+         *     (JSON body), WebSocket subscriptions and SSE.
+         */
+        Filter: {
+            /**
+             * @description Bounding box `[min_lon, min_lat, max_lon, max_lat]`.
+             * @example [
+             *       -10,
+             *       35,
+             *       30,
+             *       60
+             *     ]
+             */
+            bbox?: number[] | null;
+            /** @description Blocs (`EU`, `G20`, `ASEAN`, ...): items from any member country. */
+            bloc?: string[];
+            /**
+             * @description Category ids or aliases; matches an item's category **or** subcategory.
+             * @example [
+             *       "politics",
+             *       "technology"
+             *     ]
+             */
+            category?: string[];
+            /** @description City names (case-insensitive exact match). */
+            city?: string[];
+            /** @description Story cluster id. */
+            cluster_id?: string | null;
+            /** @description Continents (`africa`, `americas`, `antarctica`, `asia`, `europe`, `oceania`). */
+            continent?: string[];
+            /**
+             * @description ISO 3166-1 alpha-2 country codes.
+             * @example [
+             *       "IN",
+             *       "GB"
+             *     ]
+             */
+            country?: string[];
+            /** @description Any named entity (person, organization, place or ticker). */
+            entity?: string[];
+            /** @description Event kinds (`earthquake`, `wildfire`, ...). */
+            event_kind?: string[];
+            /** @description Exchanges of market items. */
+            exchange?: string[];
+            /** @description Exclude these categories (matched against category and subcategory). */
+            exclude_category?: string[];
+            /** @description Exclude these countries (items without a country are kept). */
+            exclude_country?: string[];
+            /** @description Exclude these sources. */
+            exclude_source?: string[];
+            /**
+             * @description Published at or after: RFC 3339 timestamp, or a duration ago (`24h`, `7d`).
+             * @example 24h
+             */
+            from?: string | null;
+            /** @description `exact`, `city`, `state`, `country`. */
+            geo_precision?: string[];
+            /** @description Only items with (or without) map coordinates. */
+            has_geo?: boolean | null;
+            /** @description Only items with (or without) an image. */
+            has_image?: boolean | null;
+            /**
+             * Format: float
+             * @description Minimum importance (0..=1).
+             */
+            importance_min?: number | null;
+            /** @description ISO 639-1 language codes. */
+            lang?: string[];
+            near?: components["schemas"]["NearSpec"] | null;
+            /** @description Organizations. */
+            org?: string[];
+            /** @description People. */
+            person?: string[];
+            /** @description Full-text query over title and summary. */
+            q?: string | null;
+            /** @description `local`, `national`, `international`. */
+            scope?: string[];
+            /**
+             * Format: float
+             * @description Maximum sentiment (-1..=1).
+             */
+            sentiment_max?: number | null;
+            /**
+             * Format: float
+             * @description Minimum sentiment (-1..=1).
+             */
+            sentiment_min?: number | null;
+            /**
+             * Format: float
+             * @description Minimum normalized event severity (0..=1).
+             */
+            severity_min?: number | null;
+            /** @description Source ids. */
+            source?: string[];
+            /**
+             * Format: int32
+             * @description Only sources with reliability tier ≤ this (1 = most reliable).
+             */
+            source_tier_max?: number | null;
+            /** @description ISO 3166-2 subdivision codes. */
+            state?: string[];
+            /** @description Subcategory ids. */
+            subcategory?: string[];
+            /** @description UN M49 subregions; a sub-region also matches its intermediate regions. */
+            subregion?: string[];
+            /** @description Items with **any** of these tags. */
+            tags?: string[];
+            /** @description Items with **all** of these tags. */
+            tags_all?: string[];
+            /** @description Tickers (mentioned, or the quote's own symbol). */
+            ticker?: string[];
+            /** @description Published before: RFC 3339 timestamp, or a duration ago. */
+            to?: string | null;
+            /**
+             * @description Item types: `news`, `quote`, `crypto`, `forex`, `commodity`, `index`, `weather`, `social`, `event`.
+             * @example [
+             *       "news"
+             *     ]
+             */
+            type?: string[];
+        };
+        /** @description One problem with one filter field. */
+        FilterIssue: {
+            /** @description Field (query parameter / JSON key). */
+            field: string;
+            /** @description What is wrong. */
+            problem: string;
+        };
+        /** @description A WGS84 point. */
+        GeoPoint: {
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lon: number;
+        };
+        /**
+         * @description How precisely an item's [`GeoPoint`] locates it.
+         * @enum {string}
+         */
+        GeoPrecision: "exact" | "city" | "state" | "country";
+        /**
+         * @description Geographic reach of a story.
+         * @enum {string}
+         */
+        GeoScope: "local" | "national" | "international";
+        /** @description A GeoJSON geometry (RFC 7946) restricted to the types Wireroom uses. */
+        Geometry: {
+            /** @description A single position. */
+            coordinates: components["schemas"]["Position"];
+            /** @enum {string} */
+            type: "Point";
+        } | {
+            /** @description A line through two or more positions. */
+            coordinates: components["schemas"]["Position"][];
+            /** @enum {string} */
+            type: "LineString";
+        } | {
+            /** @description Linear rings: the first is the exterior, the rest are holes. */
+            coordinates: components["schemas"]["Position"][][];
+            /** @enum {string} */
+            type: "Polygon";
+        } | {
+            /** @description Several polygons. */
+            coordinates: components["schemas"]["Position"][][][];
+            /** @enum {string} */
+            type: "MultiPolygon";
+        };
+        /**
+         * Format: int32
+         * @description GeoNames feature id.
+         */
+        GeonameId: number;
+        /**
+         * Format: float
+         * @description Importance score, `0.0..=1.0`.
+         */
+        Importance: number;
+        /** @description IPTC Media Topic qcode (e.g. `medtop:11000000`). */
+        IptcCode: string;
+        /** @description The unified item. One schema for news, quotes, events and everything else. */
+        Item: {
+            category?: components["schemas"]["CategoryId"] | null;
+            /** @description Field provenance. */
+            classification?: components["schemas"]["ClassificationMeta"];
+            /** @description Story cluster (ULID). */
+            cluster_id?: string | null;
+            /** @description Named entities. */
+            entities?: components["schemas"]["Entities"];
+            event?: components["schemas"]["EventData"] | null;
+            /** @description Source-specific, schema-less extras. */
+            extra?: unknown;
+            geo?: components["schemas"]["GeoPoint"] | null;
+            geo_precision?: components["schemas"]["GeoPrecision"] | null;
+            /**
+             * @description Sortable unique id (ULID).
+             * @example 01JF0000000000000000000000
+             */
+            id: string;
+            /**
+             * Format: uri
+             * @description Lead image URL.
+             */
+            image_url?: string | null;
+            /** @description Importance score. */
+            importance: components["schemas"]["Importance"];
+            /**
+             * Format: date-time
+             * @description First ingestion time (UTC).
+             */
+            ingested_at: string;
+            /** @description Content type. */
+            item_type: components["schemas"]["ItemType"];
+            /** @description Detected language. */
+            language: components["schemas"]["LanguageCode"];
+            market?: components["schemas"]["MarketData"] | null;
+            /**
+             * Format: date-time
+             * @description Publication time (UTC).
+             */
+            published_at: string;
+            /** @description Geographic attribution. */
+            region?: components["schemas"]["Region"];
+            scope?: components["schemas"]["GeoScope"] | null;
+            sentiment?: components["schemas"]["Sentiment"] | null;
+            /** @description Source reference. */
+            source: components["schemas"]["SourceRef"];
+            subcategory?: components["schemas"]["CategoryId"] | null;
+            /** @description Short excerpt only. */
+            summary?: string | null;
+            /** @description Tags. */
+            tags?: components["schemas"]["Tag"][];
+            /** @description Headline. */
+            title: string;
+            /** @description Machine translations. */
+            translations?: components["schemas"]["Translation"][];
+            /**
+             * Format: date-time
+             * @description Last update time (UTC).
+             */
+            updated_at: string;
+            /**
+             * Format: uri
+             * @description Canonical URL.
+             */
+            url?: string | null;
+        };
+        /**
+         * @description Kind of content an item represents.
+         * @enum {string}
+         */
+        ItemType: "news" | "quote" | "crypto" | "forex" | "commodity" | "index" | "weather" | "social" | "event";
+        /** @description A page of items. */
+        ItemsPage: {
+            /** @description Items. */
+            data: components["schemas"]["Item"][];
+            /** @description Paging. */
+            meta: components["schemas"]["PageMeta"];
+        };
+        /** @description An ISO 639-1 language. */
+        Language: {
+            /** @description ISO 639-1 code. */
+            code: components["schemas"]["LanguageCode"];
+            /** @description ISO 639-3 code. */
+            iso639_3?: string | null;
+            /** @description English name. */
+            name: string;
+        };
+        /** @description ISO 639-1 two-letter language code (e.g. `en`). */
+        LanguageCode: string;
+        /** @description Languages. */
+        LanguagesResponse: {
+            /** @description ISO 639-1 languages. */
+            languages: components["schemas"]["Language"][];
+        };
+        /** @description UN M49 numeric area code, three digits (e.g. `150` for Europe). */
+        M49Code: string;
+        /** @description Market data for quote-like items. */
+        MarketData: {
+            /**
+             * Format: double
+             * @description Absolute change vs. previous close.
+             */
+            change?: number | null;
+            /**
+             * Format: double
+             * @description Percentage change vs. previous close.
+             */
+            change_pct?: number | null;
+            currency?: components["schemas"]["CurrencyCode"] | null;
+            /** @description Exchange identifier (MIC or short name, e.g. `XNAS`, `LSE`, `binance`). */
+            exchange?: string | null;
+            market_state?: components["schemas"]["MarketState"] | null;
+            /**
+             * Format: double
+             * @description Last price.
+             */
+            price: number;
+            /** @description Symbol / ticker. */
+            symbol: components["schemas"]["Symbol"];
+            /**
+             * Format: double
+             * @description Traded volume.
+             */
+            volume?: number | null;
+        };
+        /**
+         * @description Session state of the market a quote comes from.
+         * @enum {string}
+         */
+        MarketState: "pre" | "open" | "post" | "closed" | "continuous" | "unknown";
+        /** @description A source-native severity measure (e.g. magnitude 6.1, alert level "red"). */
+        NativeSeverity: {
+            /** @description Textual level, when the scale is categorical (e.g. `red`, `extreme`). */
+            label?: string | null;
+            /** @description Unit or scale (e.g. `Mw`, `gdacs_alert`, `nws_severity`). */
+            unit: string;
+            /**
+             * Format: double
+             * @description Numeric value, when the source provides one.
+             */
+            value?: number | null;
+        };
+        /** @description A radius search. */
+        NearSpec: {
+            /**
+             * Format: double
+             * @description Latitude of the centre.
+             */
+            lat: number;
+            /**
+             * Format: double
+             * @description Longitude of the centre.
+             */
+            lon: number;
+            /**
+             * Format: double
+             * @description Radius in kilometres.
+             */
+            radius_km: number;
+        };
+        /** @description Paging metadata. */
+        PageMeta: {
+            /** @description Items in this page. */
+            count: number;
+            /** @description `postgres` (structured filters) or `search` (full text). */
+            engine: string;
+            /** @description Pass as `cursor` to get the next page; absent on the last page. */
+            next_cursor?: string | null;
+            /** @description Applied sort. */
+            sort: string;
+            /** @description Estimated number of matches (search engine only). */
+            total_estimate?: number | null;
+        };
+        /** @description Ingestion and storage counters. */
+        PipelineStatus: {
+            /**
+             * Format: int64
+             * @description Items ingested in the last hour.
+             */
+            items_last_hour: number;
+            /**
+             * Format: int64
+             * @description Items stored.
+             */
+            items_total: number;
+            /**
+             * Format: date-time
+             * @description Most recent ingestion.
+             */
+            last_ingested_at?: string | null;
+            /**
+             * Format: int64
+             * @description Outbox rows waiting to be indexed.
+             */
+            outbox_unindexed: number;
+            /**
+             * Format: int64
+             * @description Outbox rows waiting to be published to the bus.
+             */
+            outbox_unpublished: number;
+        };
+        /** @description A GeoJSON position: `[longitude, latitude]`. */
+        Position: number[];
+        /** @description Body of a problem detail. */
+        Problem: {
+            /** @description Human-readable explanation. */
+            detail?: string | null;
+            /** @description Field-level problems (invalid filters). */
+            errors?: components["schemas"]["FilterIssue"][];
+            /** @description Request path. */
+            instance?: string | null;
+            /** @description Request id (also in the `x-request-id` header). */
+            request_id?: string | null;
+            /**
+             * Format: int32
+             * @description HTTP status.
+             */
+            status: number;
+            /** @description Short summary. */
+            title: string;
+            /** @description Stable problem type URI. */
+            type: string;
+        };
+        /** @description Provenance of one field. */
+        Provenance: {
+            /** @description Confidence of the value. */
+            confidence: components["schemas"]["Confidence"];
+            /** @description Optional detail (rule id, model name, matched alias, ...). */
+            detail?: string | null;
+            /** @description Producing stage. */
+            source: components["schemas"]["ProvenanceSource"];
+        };
+        /**
+         * @description Which pipeline stage produced a field value.
+         * @enum {string}
+         */
+        ProvenanceSource: "source_default" | "rule" | "gazetteer" | "dictionary" | "ml";
+        /** @description Geographic attribution of an item. */
+        Region: {
+            /** @description City name. */
+            city?: string | null;
+            continent?: components["schemas"]["ContinentId"] | null;
+            country?: components["schemas"]["CountryCode"] | null;
+            geoname_id?: components["schemas"]["GeonameId"] | null;
+            state?: components["schemas"]["SubdivisionCode"] | null;
+            subregion?: components["schemas"]["SubregionId"] | null;
+        };
+        /** @description Continents, UN M49 subregions and ISO countries. */
+        RegionsResponse: {
+            /** @description Continents. */
+            continents: components["schemas"]["Continent"][];
+            /** @description Countries. */
+            countries: components["schemas"]["Country"][];
+            /** @description Sub-regions and intermediate regions (`parent` set for the latter). */
+            subregions: components["schemas"]["Subregion"][];
+        };
+        /**
+         * Format: int32
+         * @description Source reliability tier: `1` (most reliable, e.g. wire services) ..= `5` (least).
+         */
+        ReliabilityTier: number;
+        /** @description Body of `POST /v1/items/search`. */
+        SearchBody: {
+            /** @description Cursor from the previous page. */
+            cursor?: string | null;
+            /** @description The filter (same fields as the `GET /v1/items` query parameters). */
+            filter?: components["schemas"]["Filter"];
+            /** @description Page size. */
+            limit?: number | null;
+            /** @description `-published_at` (default), `-importance`, or `relevance` (requires `q`). */
+            sort?: string | null;
+        };
+        /** @description Search index state. */
+        SearchStatus: {
+            /** @description Indexed documents. */
+            documents: number;
+            /** @description Whether updates are being applied. */
+            is_indexing: boolean;
+        };
+        /**
+         * Format: float
+         * @description Sentiment polarity, `-1.0` (negative) ..= `1.0` (positive).
+         */
+        Sentiment: number;
+        /**
+         * Format: float
+         * @description Normalized event severity, `0.0..=1.0`.
+         */
+        Severity: number;
+        /** @description Health of one source. */
+        SourceHealthView: {
+            /**
+             * Format: int32
+             * @description Failed polls in a row.
+             */
+            consecutive_failures: number;
+            /**
+             * Format: int64
+             * @description Total failed polls.
+             */
+            failures_total: number;
+            /**
+             * Format: int64
+             * @description Current polling interval in seconds.
+             */
+            interval_seconds: number;
+            /**
+             * Format: int64
+             * @description New items published so far.
+             */
+            items_total: number;
+            /** @description Last error message. */
+            last_error?: string | null;
+            /** @description Last error category. */
+            last_error_kind?: string | null;
+            /**
+             * Format: int32
+             * @description Last fetch latency.
+             */
+            last_latency_ms?: number | null;
+            /**
+             * Format: date-time
+             * @description Last successful poll.
+             */
+            last_success_at?: string | null;
+            /**
+             * Format: date-time
+             * @description Next scheduled poll.
+             */
+            next_poll_at: string;
+            /**
+             * Format: int64
+             * @description Total polls.
+             */
+            polls_total: number;
+            /** @description `ok`, `degraded`, `circuit_open`, `pending` or `disabled`. */
+            status: string;
+        };
+        /** @description Source identifier (e.g. `bbc-world`, `gnews.in.technology`). */
+        SourceId: string;
+        /** @description A source that needs attention. */
+        SourceProblem: {
+            /**
+             * Format: int32
+             * @description Failures in a row.
+             */
+            consecutive_failures: number;
+            /** @description Source id. */
+            id: string;
+            /** @description Last error. */
+            last_error?: string | null;
+            /** @description Status. */
+            status: string;
+        };
+        /** @description Reference to the source an item came from. */
+        SourceRef: {
+            country?: components["schemas"]["CountryCode"] | null;
+            /** @description Publisher domain (e.g. `bbc.co.uk`). */
+            domain?: string | null;
+            /** @description Source id. */
+            id: components["schemas"]["SourceId"];
+            /** @description Display name. */
+            name: string;
+            /** @description Reliability tier. */
+            reliability_tier: components["schemas"]["ReliabilityTier"];
+        };
+        /** @description A source with metadata and health. */
+        SourceView: {
+            /** @description Enrichment defaults (language, category, region, scope). */
+            defaults: unknown;
+            /** @description Publisher domain. */
+            domain?: string | null;
+            /** @description Health. */
+            health: components["schemas"]["SourceHealthView"];
+            /** @description Source id (filter value for `source`). */
+            id: string;
+            /** @description Display name. */
+            name: string;
+            /**
+             * Format: int64
+             * @description Reliability tier (1 = best).
+             */
+            reliability_tier?: number | null;
+            /** @description Adapter type. */
+            type: string;
+            /** @description Feed URL. */
+            url?: string | null;
+        };
+        /** @description Sources. */
+        SourcesResponse: {
+            /** @description All configured sources. */
+            sources: components["schemas"]["SourceView"][];
+        };
+        /** @description Source health summary. */
+        SourcesSummary: {
+            /** @description Count per health status. */
+            by_status: {
+                [key: string]: number;
+            };
+            /** @description Sources that are not `ok` (worst first). */
+            problems: components["schemas"]["SourceProblem"][];
+            /** @description Active sources. */
+            total: number;
+        };
+        /** @description A story: the same news covered by one or more outlets. */
+        Story: {
+            /** @description Most common category. */
+            category?: string | null;
+            /** @description Most common country. */
+            country?: string | null;
+            /** @description Earliest item (RFC 3339). */
+            first_published_at: string;
+            /** @description Cluster id (use as the `cluster_id` filter). */
+            id: string;
+            /**
+             * Format: int32
+             * @description Items in the story (all time).
+             */
+            item_count: number;
+            /** @description Latest item (RFC 3339). */
+            last_published_at: string;
+            /** @description Id of the most important item. */
+            lead_item_id: string;
+            /**
+             * Format: int32
+             * @description Distinct sources (all time).
+             */
+            source_count: number;
+            /** @description Title of the most important item. */
+            title: string;
+            /**
+             * Format: float
+             * @description Highest importance of its items.
+             */
+            top_importance: number;
+        };
+        /** @description ISO 3166-2 subdivision code (e.g. `US-CA`, `GB-ENG`, `IN-MH`). */
+        SubdivisionCode: string;
+        /** @description A UN M49 sub-region or intermediate region. */
+        Subregion: {
+            /** @description Continent this subregion belongs to. */
+            continent: components["schemas"]["ContinentId"];
+            /** @description Slug id. */
+            id: components["schemas"]["SubregionId"];
+            /** @description M49 code. */
+            m49: components["schemas"]["M49Code"];
+            /** @description Display name. */
+            name: string;
+            parent?: components["schemas"]["SubregionId"] | null;
+        };
+        /** @description Subregion identifier, a slug (e.g. `western-europe`). UN M49 sub-regions and intermediate regions. */
+        SubregionId: string;
+        /** @description Market symbol / ticker (e.g. `AAPL`, `VOD.L`, `^GSPC`, `EURUSD=X`, `BTC-USD`). */
+        Symbol: string;
+        /** @description Overall system status. */
+        SystemStatus: {
+            bus?: components["schemas"]["BusStatus"] | null;
+            /** @description Dependency checks. */
+            dependencies: components["schemas"]["DependencyStatus"][];
+            pipeline?: components["schemas"]["PipelineStatus"] | null;
+            search?: components["schemas"]["SearchStatus"] | null;
+            sources?: components["schemas"]["SourcesSummary"] | null;
+            /** @description `ok` when every dependency is healthy, else `degraded`. */
+            status: string;
+            /** @description Service version. */
+            version: string;
+        };
+        /** @description Free-form tag, normalized to lowercase with collapsed whitespace (max 64 characters). */
+        Tag: string;
+        /** @description A translated title / summary. */
+        Translation: {
+            /** @description Target language. */
+            lang: components["schemas"]["LanguageCode"];
+            /** @description Translated summary. */
+            summary?: string | null;
+            /** @description Translated title. */
+            title: string;
+        };
+        /** @description Trending window. */
+        TrendingMeta: {
+            /**
+             * Format: int32
+             * @description Recent part of the window in hours.
+             */
+            recent_hours: number;
+            /**
+             * Format: int32
+             * @description Window length in hours.
+             */
+            window_hours: number;
+        };
+        /** @description Trending stories. */
+        TrendingResponse: {
+            /** @description Stories, highest score first. */
+            data: components["schemas"]["TrendingStory"][];
+            /** @description Window used. */
+            meta: components["schemas"]["TrendingMeta"];
+        };
+        /** @description A trending story with its activity in the window. */
+        TrendingStory: {
+            /**
+             * Format: int64
+             * @description Matching items in the window.
+             */
+            items: number;
+            lead?: components["schemas"]["Item"] | null;
+            /**
+             * Format: int64
+             * @description Matching items in the recent part of the window.
+             */
+            recent: number;
+            /**
+             * Format: double
+             * @description Ranking score: `ln(1 + sources) × (recent rate + 0.2) / (earlier rate + 0.2)`.
+             */
+            score: number;
+            /**
+             * Format: int64
+             * @description Distinct sources in the window.
+             */
+            sources: number;
+            /** @description The story. */
+            story: components["schemas"]["Story"];
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
-export type $defs = Record<string, never>
+export type $defs = Record<string, never>;
 export interface operations {
-  facets: {
-    parameters: {
-      query?: {
-        /**
-         * @description Item types. Example: `news`
-         * @example news
-         */
-        type?: string
-        /**
-         * @description Category ids or aliases (matches category or subcategory). Example: `politics,technology`
-         * @example politics,technology
-         */
-        category?: string
-        /**
-         * @description Subcategory ids. Example: `election`
-         * @example election
-         */
-        subcategory?: string
-        /**
-         * @description Items with any of these tags. Example: `climate change`
-         * @example climate change
-         */
-        tags?: string
-        /** @description Items with all of these tags. */
-        tags_all?: string
-        /**
-         * @description Continents. Example: `europe`
-         * @example europe
-         */
-        continent?: string
-        /**
-         * @description UN M49 subregions (a sub-region includes its intermediate regions). Example: `southern-asia`
-         * @example southern-asia
-         */
-        subregion?: string
-        /**
-         * @description ISO 3166-1 alpha-2 countries. Example: `IN,GB`
-         * @example IN,GB
-         */
-        country?: string
-        /**
-         * @description ISO 3166-2 subdivisions. Example: `US-CA`
-         * @example US-CA
-         */
-        state?: string
-        /**
-         * @description Cities (case-insensitive). Example: `London`
-         * @example London
-         */
-        city?: string
-        /**
-         * @description Blocs; items from any member country. Example: `EU`
-         * @example EU
-         */
-        bloc?: string
-        /**
-         * @description `local`, `national`, `international`.
-         * @example international
-         */
-        scope?: string
-        /**
-         * @description ISO 639-1 languages. Example: `en,de`
-         * @example en,de
-         */
-        lang?: string
-        /**
-         * @description Source ids (see `/v1/sources`). Example: `bbc-world`
-         * @example bbc-world
-         */
-        source?: string
-        /**
-         * @description Only sources with reliability tier ≤ n (1 = most reliable). Example: `2`
-         * @example 2
-         */
-        source_tier_max?: number
-        /** @description Any named entity (person, organization, place, ticker). */
-        entity?: string
-        /** @description People. */
-        person?: string
-        /** @description Organizations. */
-        org?: string
-        /**
-         * @description Tickers (mentioned or quoted). Example: `AAPL`
-         * @example AAPL
-         */
-        ticker?: string
-        /** @description Exchanges of market items. */
-        exchange?: string
-        /**
-         * @description Full-text query (switches to the search engine; default sort becomes `relevance`). Example: `climate summit`
-         * @example climate summit
-         */
-        q?: string
-        /** @description Minimum sentiment, -1..=1. */
-        sentiment_min?: number
-        /** @description Maximum sentiment, -1..=1. */
-        sentiment_max?: number
-        /**
-         * @description Minimum importance, 0..=1. Example: `0.5`
-         * @example 0.5
-         */
-        importance_min?: number
-        /** @description Story cluster id (ULID). */
-        cluster_id?: string
-        /**
-         * @description Published at or after: RFC 3339, or a duration ago (`1h`, `24h`, `7d`). Example: `24h`
-         * @example 24h
-         */
-        from?: string
-        /** @description Published before: RFC 3339, or a duration ago. */
-        to?: string
-        /** @description Only items with (true) or without (false) an image. */
-        has_image?: boolean
-        /**
-         * @description Bounding box `min_lon,min_lat,max_lon,max_lat`. Example: `-10,35,30,60`
-         * @example -10,35,30,60
-         */
-        bbox?: string
-        /**
-         * @description Radius search `lat,lon,radius_km`. Example: `51.5,-0.12,50`
-         * @example 51.5,-0.12,50
-         */
-        near?: string
-        /** @description Only items with (true) or without (false) coordinates. */
-        has_geo?: boolean
-        /** @description `exact`, `city`, `state`, `country`. */
-        geo_precision?: string
-        /**
-         * @description Event kinds. Example: `earthquake`
-         * @example earthquake
-         */
-        event_kind?: string
-        /** @description Minimum normalized event severity, 0..=1. */
-        severity_min?: number
-        /** @description Exclude categories. */
-        exclude_category?: string
-        /** @description Exclude sources. */
-        exclude_source?: string
-        /** @description Exclude countries (items without a country are kept). */
-        exclude_country?: string
-        /**
-         * @description Facets to count: `type`, `category`, `subcategory`, `tags`, `continent`, `subregion`, `country`, `state`, `scope`, `lang`, `source`, `geo_precision`, `event_kind` (default: `type,category,country,lang,source`).
-         * @example category,country,lang
-         */
-        fields?: string
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Facet counts */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["FacetsResponse"]
-        }
-      }
-      /** @description Invalid filter or facet name */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["Problem"]
-        }
-      }
-      /** @description Search engine unavailable */
-      503: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["Problem"]
-        }
-      }
-    }
-  }
-  items: {
-    parameters: {
-      query?: {
-        /**
-         * @description Item types. Example: `news`
-         * @example news
-         */
-        type?: string
-        /**
-         * @description Category ids or aliases (matches category or subcategory). Example: `politics,technology`
-         * @example politics,technology
-         */
-        category?: string
-        /**
-         * @description Subcategory ids. Example: `election`
-         * @example election
-         */
-        subcategory?: string
-        /**
-         * @description Items with any of these tags. Example: `climate change`
-         * @example climate change
-         */
-        tags?: string
-        /** @description Items with all of these tags. */
-        tags_all?: string
-        /**
-         * @description Continents. Example: `europe`
-         * @example europe
-         */
-        continent?: string
-        /**
-         * @description UN M49 subregions (a sub-region includes its intermediate regions). Example: `southern-asia`
-         * @example southern-asia
-         */
-        subregion?: string
-        /**
-         * @description ISO 3166-1 alpha-2 countries. Example: `IN,GB`
-         * @example IN,GB
-         */
-        country?: string
-        /**
-         * @description ISO 3166-2 subdivisions. Example: `US-CA`
-         * @example US-CA
-         */
-        state?: string
-        /**
-         * @description Cities (case-insensitive). Example: `London`
-         * @example London
-         */
-        city?: string
-        /**
-         * @description Blocs; items from any member country. Example: `EU`
-         * @example EU
-         */
-        bloc?: string
-        /**
-         * @description `local`, `national`, `international`.
-         * @example international
-         */
-        scope?: string
-        /**
-         * @description ISO 639-1 languages. Example: `en,de`
-         * @example en,de
-         */
-        lang?: string
-        /**
-         * @description Source ids (see `/v1/sources`). Example: `bbc-world`
-         * @example bbc-world
-         */
-        source?: string
-        /**
-         * @description Only sources with reliability tier ≤ n (1 = most reliable). Example: `2`
-         * @example 2
-         */
-        source_tier_max?: number
-        /** @description Any named entity (person, organization, place, ticker). */
-        entity?: string
-        /** @description People. */
-        person?: string
-        /** @description Organizations. */
-        org?: string
-        /**
-         * @description Tickers (mentioned or quoted). Example: `AAPL`
-         * @example AAPL
-         */
-        ticker?: string
-        /** @description Exchanges of market items. */
-        exchange?: string
-        /**
-         * @description Full-text query (switches to the search engine; default sort becomes `relevance`). Example: `climate summit`
-         * @example climate summit
-         */
-        q?: string
-        /** @description Minimum sentiment, -1..=1. */
-        sentiment_min?: number
-        /** @description Maximum sentiment, -1..=1. */
-        sentiment_max?: number
-        /**
-         * @description Minimum importance, 0..=1. Example: `0.5`
-         * @example 0.5
-         */
-        importance_min?: number
-        /** @description Story cluster id (ULID). */
-        cluster_id?: string
-        /**
-         * @description Published at or after: RFC 3339, or a duration ago (`1h`, `24h`, `7d`). Example: `24h`
-         * @example 24h
-         */
-        from?: string
-        /** @description Published before: RFC 3339, or a duration ago. */
-        to?: string
-        /** @description Only items with (true) or without (false) an image. */
-        has_image?: boolean
-        /**
-         * @description Bounding box `min_lon,min_lat,max_lon,max_lat`. Example: `-10,35,30,60`
-         * @example -10,35,30,60
-         */
-        bbox?: string
-        /**
-         * @description Radius search `lat,lon,radius_km`. Example: `51.5,-0.12,50`
-         * @example 51.5,-0.12,50
-         */
-        near?: string
-        /** @description Only items with (true) or without (false) coordinates. */
-        has_geo?: boolean
-        /** @description `exact`, `city`, `state`, `country`. */
-        geo_precision?: string
-        /**
-         * @description Event kinds. Example: `earthquake`
-         * @example earthquake
-         */
-        event_kind?: string
-        /** @description Minimum normalized event severity, 0..=1. */
-        severity_min?: number
-        /** @description Exclude categories. */
-        exclude_category?: string
-        /** @description Exclude sources. */
-        exclude_source?: string
-        /** @description Exclude countries (items without a country are kept). */
-        exclude_country?: string
-        /** @description Maximum items (default 1000, max 5000). */
-        limit?: number
-        /**
-         * @description Cluster points per Web Mercator tile at this zoom (0..=20).
-         * @example 4
-         */
-        cluster_zoom?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description GeoJSON FeatureCollection (newest items first, at most `limit`) */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/geo+json": Record<string, never>
-        }
-      }
-      /** @description Invalid filter or parameters */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["Problem"]
-        }
-      }
-    }
-  }
-  list: {
-    parameters: {
-      query?: {
-        /**
-         * @description Item types. Example: `news`
-         * @example news
-         */
-        type?: string
-        /**
-         * @description Category ids or aliases (matches category or subcategory). Example: `politics,technology`
-         * @example politics,technology
-         */
-        category?: string
-        /**
-         * @description Subcategory ids. Example: `election`
-         * @example election
-         */
-        subcategory?: string
-        /**
-         * @description Items with any of these tags. Example: `climate change`
-         * @example climate change
-         */
-        tags?: string
-        /** @description Items with all of these tags. */
-        tags_all?: string
-        /**
-         * @description Continents. Example: `europe`
-         * @example europe
-         */
-        continent?: string
-        /**
-         * @description UN M49 subregions (a sub-region includes its intermediate regions). Example: `southern-asia`
-         * @example southern-asia
-         */
-        subregion?: string
-        /**
-         * @description ISO 3166-1 alpha-2 countries. Example: `IN,GB`
-         * @example IN,GB
-         */
-        country?: string
-        /**
-         * @description ISO 3166-2 subdivisions. Example: `US-CA`
-         * @example US-CA
-         */
-        state?: string
-        /**
-         * @description Cities (case-insensitive). Example: `London`
-         * @example London
-         */
-        city?: string
-        /**
-         * @description Blocs; items from any member country. Example: `EU`
-         * @example EU
-         */
-        bloc?: string
-        /**
-         * @description `local`, `national`, `international`.
-         * @example international
-         */
-        scope?: string
-        /**
-         * @description ISO 639-1 languages. Example: `en,de`
-         * @example en,de
-         */
-        lang?: string
-        /**
-         * @description Source ids (see `/v1/sources`). Example: `bbc-world`
-         * @example bbc-world
-         */
-        source?: string
-        /**
-         * @description Only sources with reliability tier ≤ n (1 = most reliable). Example: `2`
-         * @example 2
-         */
-        source_tier_max?: number
-        /** @description Any named entity (person, organization, place, ticker). */
-        entity?: string
-        /** @description People. */
-        person?: string
-        /** @description Organizations. */
-        org?: string
-        /**
-         * @description Tickers (mentioned or quoted). Example: `AAPL`
-         * @example AAPL
-         */
-        ticker?: string
-        /** @description Exchanges of market items. */
-        exchange?: string
-        /**
-         * @description Full-text query (switches to the search engine; default sort becomes `relevance`). Example: `climate summit`
-         * @example climate summit
-         */
-        q?: string
-        /** @description Minimum sentiment, -1..=1. */
-        sentiment_min?: number
-        /** @description Maximum sentiment, -1..=1. */
-        sentiment_max?: number
-        /**
-         * @description Minimum importance, 0..=1. Example: `0.5`
-         * @example 0.5
-         */
-        importance_min?: number
-        /** @description Story cluster id (ULID). */
-        cluster_id?: string
-        /**
-         * @description Published at or after: RFC 3339, or a duration ago (`1h`, `24h`, `7d`). Example: `24h`
-         * @example 24h
-         */
-        from?: string
-        /** @description Published before: RFC 3339, or a duration ago. */
-        to?: string
-        /** @description Only items with (true) or without (false) an image. */
-        has_image?: boolean
-        /**
-         * @description Bounding box `min_lon,min_lat,max_lon,max_lat`. Example: `-10,35,30,60`
-         * @example -10,35,30,60
-         */
-        bbox?: string
-        /**
-         * @description Radius search `lat,lon,radius_km`. Example: `51.5,-0.12,50`
-         * @example 51.5,-0.12,50
-         */
-        near?: string
-        /** @description Only items with (true) or without (false) coordinates. */
-        has_geo?: boolean
-        /** @description `exact`, `city`, `state`, `country`. */
-        geo_precision?: string
-        /**
-         * @description Event kinds. Example: `earthquake`
-         * @example earthquake
-         */
-        event_kind?: string
-        /** @description Minimum normalized event severity, 0..=1. */
-        severity_min?: number
-        /** @description Exclude categories. */
-        exclude_category?: string
-        /** @description Exclude sources. */
-        exclude_source?: string
-        /** @description Exclude countries (items without a country are kept). */
-        exclude_country?: string
-        /**
-         * @description `-published_at` (default), `-importance`, or `relevance` (requires `q`; default with `q`).
-         * @example -published_at
-         */
-        sort?: string
-        /**
-         * @description Page size (default 20, max 100).
-         * @example 20
-         */
-        limit?: number
-        /** @description `meta.next_cursor` of the previous page (bound to the same filter and sort). */
-        cursor?: string
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description A page of items, newest first unless `sort` says otherwise */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["ItemsPage"]
-        }
-      }
-      /** @description Invalid filter or parameters */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["Problem"]
-        }
-      }
-      /** @description Rate limited */
-      429: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["Problem"]
-        }
-      }
-    }
-  }
-  search: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SearchBody"]
-      }
-    }
-    responses: {
-      /** @description A page of items */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["ItemsPage"]
-        }
-      }
-      /** @description Invalid body or filter */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["Problem"]
-        }
-      }
-    }
-  }
-  get_one: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description Item id (ULID) */
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The item (supports `If-None-Match`) */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["Item"]
-        }
-      }
-      /** @description Not modified */
-      304: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description No such item */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["Problem"]
-        }
-      }
-    }
-  }
-  languages: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["LanguagesResponse"]
-        }
-      }
-      /** @description Not modified */
-      304: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  sources: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["SourcesResponse"]
-        }
-      }
-    }
-  }
-  handler: {
-    parameters: {
-      query?: {
-        /**
-         * @description Item types. Example: `news`
-         * @example news
-         */
-        type?: string
-        /**
-         * @description Category ids or aliases (matches category or subcategory). Example: `politics,technology`
-         * @example politics,technology
-         */
-        category?: string
-        /**
-         * @description Subcategory ids. Example: `election`
-         * @example election
-         */
-        subcategory?: string
-        /**
-         * @description Items with any of these tags. Example: `climate change`
-         * @example climate change
-         */
-        tags?: string
-        /** @description Items with all of these tags. */
-        tags_all?: string
-        /**
-         * @description Continents. Example: `europe`
-         * @example europe
-         */
-        continent?: string
-        /**
-         * @description UN M49 subregions (a sub-region includes its intermediate regions). Example: `southern-asia`
-         * @example southern-asia
-         */
-        subregion?: string
-        /**
-         * @description ISO 3166-1 alpha-2 countries. Example: `IN,GB`
-         * @example IN,GB
-         */
-        country?: string
-        /**
-         * @description ISO 3166-2 subdivisions. Example: `US-CA`
-         * @example US-CA
-         */
-        state?: string
-        /**
-         * @description Cities (case-insensitive). Example: `London`
-         * @example London
-         */
-        city?: string
-        /**
-         * @description Blocs; items from any member country. Example: `EU`
-         * @example EU
-         */
-        bloc?: string
-        /**
-         * @description `local`, `national`, `international`.
-         * @example international
-         */
-        scope?: string
-        /**
-         * @description ISO 639-1 languages. Example: `en,de`
-         * @example en,de
-         */
-        lang?: string
-        /**
-         * @description Source ids (see `/v1/sources`). Example: `bbc-world`
-         * @example bbc-world
-         */
-        source?: string
-        /**
-         * @description Only sources with reliability tier ≤ n (1 = most reliable). Example: `2`
-         * @example 2
-         */
-        source_tier_max?: number
-        /** @description Any named entity (person, organization, place, ticker). */
-        entity?: string
-        /** @description People. */
-        person?: string
-        /** @description Organizations. */
-        org?: string
-        /**
-         * @description Tickers (mentioned or quoted). Example: `AAPL`
-         * @example AAPL
-         */
-        ticker?: string
-        /** @description Exchanges of market items. */
-        exchange?: string
-        /**
-         * @description Full-text query (switches to the search engine; default sort becomes `relevance`). Example: `climate summit`
-         * @example climate summit
-         */
-        q?: string
-        /** @description Minimum sentiment, -1..=1. */
-        sentiment_min?: number
-        /** @description Maximum sentiment, -1..=1. */
-        sentiment_max?: number
-        /**
-         * @description Minimum importance, 0..=1. Example: `0.5`
-         * @example 0.5
-         */
-        importance_min?: number
-        /** @description Story cluster id (ULID). */
-        cluster_id?: string
-        /**
-         * @description Published at or after: RFC 3339, or a duration ago (`1h`, `24h`, `7d`). Example: `24h`
-         * @example 24h
-         */
-        from?: string
-        /** @description Published before: RFC 3339, or a duration ago. */
-        to?: string
-        /** @description Only items with (true) or without (false) an image. */
-        has_image?: boolean
-        /**
-         * @description Bounding box `min_lon,min_lat,max_lon,max_lat`. Example: `-10,35,30,60`
-         * @example -10,35,30,60
-         */
-        bbox?: string
-        /**
-         * @description Radius search `lat,lon,radius_km`. Example: `51.5,-0.12,50`
-         * @example 51.5,-0.12,50
-         */
-        near?: string
-        /** @description Only items with (true) or without (false) coordinates. */
-        has_geo?: boolean
-        /** @description `exact`, `city`, `state`, `country`. */
-        geo_precision?: string
-        /**
-         * @description Event kinds. Example: `earthquake`
-         * @example earthquake
-         */
-        event_kind?: string
-        /** @description Minimum normalized event severity, 0..=1. */
-        severity_min?: number
-        /** @description Exclude categories. */
-        exclude_category?: string
-        /** @description Exclude sources. */
-        exclude_source?: string
-        /** @description Exclude countries (items without a country are kept). */
-        exclude_country?: string
-        /** @description Replay matching items with a larger id first (item ULID) */
-        since?: string
-      }
-      header?: {
-        /** @description Same as `since`; sent by browsers on reconnect */
-        "Last-Event-ID"?: string | null
-      }
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description An endless `text/event-stream` */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "text/event-stream": string
-        }
-      }
-      /** @description Invalid filter or `since` */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["Problem"]
-        }
-      }
-      /** @description Too many concurrent connections from this client */
-      429: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["Problem"]
-        }
-      }
-    }
-  }
-  status: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["SystemStatus"]
-        }
-      }
-    }
-  }
-  blocs: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["BlocsResponse"]
-        }
-      }
-      /** @description Not modified */
-      304: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  categories: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["CategoriesResponse"]
-        }
-      }
-      /** @description Not modified */
-      304: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  regions: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/json": components["schemas"]["RegionsResponse"]
-        }
-      }
-      /** @description Not modified */
-      304: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  handler: {
-    parameters: {
-      query?: {
-        /** @description Free-form client label for logs and metrics */
-        client?: string
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Switching Protocols: the WebSocket session starts */
-      101: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description Not a WebSocket upgrade request */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description Too many concurrent connections from this client */
-      429: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["Problem"]
-        }
-      }
-    }
-  }
+    cluster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Cluster id (ULID) */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The story and its items */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClusterResponse"];
+                };
+            };
+            /** @description No such story */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    facets: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Item types. Example: `news`
+                 * @example news
+                 */
+                type?: string;
+                /**
+                 * @description Category ids or aliases (matches category or subcategory). Example: `politics,technology`
+                 * @example politics,technology
+                 */
+                category?: string;
+                /**
+                 * @description Subcategory ids. Example: `election`
+                 * @example election
+                 */
+                subcategory?: string;
+                /**
+                 * @description Items with any of these tags. Example: `climate change`
+                 * @example climate change
+                 */
+                tags?: string;
+                /** @description Items with all of these tags. */
+                tags_all?: string;
+                /**
+                 * @description Continents. Example: `europe`
+                 * @example europe
+                 */
+                continent?: string;
+                /**
+                 * @description UN M49 subregions (a sub-region includes its intermediate regions). Example: `southern-asia`
+                 * @example southern-asia
+                 */
+                subregion?: string;
+                /**
+                 * @description ISO 3166-1 alpha-2 countries. Example: `IN,GB`
+                 * @example IN,GB
+                 */
+                country?: string;
+                /**
+                 * @description ISO 3166-2 subdivisions. Example: `US-CA`
+                 * @example US-CA
+                 */
+                state?: string;
+                /**
+                 * @description Cities (case-insensitive). Example: `London`
+                 * @example London
+                 */
+                city?: string;
+                /**
+                 * @description Blocs; items from any member country. Example: `EU`
+                 * @example EU
+                 */
+                bloc?: string;
+                /**
+                 * @description `local`, `national`, `international`.
+                 * @example international
+                 */
+                scope?: string;
+                /**
+                 * @description ISO 639-1 languages. Example: `en,de`
+                 * @example en,de
+                 */
+                lang?: string;
+                /**
+                 * @description Source ids (see `/v1/sources`). Example: `bbc-world`
+                 * @example bbc-world
+                 */
+                source?: string;
+                /**
+                 * @description Only sources with reliability tier ≤ n (1 = most reliable). Example: `2`
+                 * @example 2
+                 */
+                source_tier_max?: number;
+                /** @description Any named entity (person, organization, place, ticker). */
+                entity?: string;
+                /** @description People. */
+                person?: string;
+                /** @description Organizations. */
+                org?: string;
+                /**
+                 * @description Tickers (mentioned or quoted). Example: `AAPL`
+                 * @example AAPL
+                 */
+                ticker?: string;
+                /** @description Exchanges of market items. */
+                exchange?: string;
+                /**
+                 * @description Full-text query (switches to the search engine; default sort becomes `relevance`). Example: `climate summit`
+                 * @example climate summit
+                 */
+                q?: string;
+                /** @description Minimum sentiment, -1..=1. */
+                sentiment_min?: number;
+                /** @description Maximum sentiment, -1..=1. */
+                sentiment_max?: number;
+                /**
+                 * @description Minimum importance, 0..=1. Example: `0.5`
+                 * @example 0.5
+                 */
+                importance_min?: number;
+                /** @description Story cluster id (ULID). */
+                cluster_id?: string;
+                /**
+                 * @description Published at or after: RFC 3339, or a duration ago (`1h`, `24h`, `7d`). Example: `24h`
+                 * @example 24h
+                 */
+                from?: string;
+                /** @description Published before: RFC 3339, or a duration ago. */
+                to?: string;
+                /** @description Only items with (true) or without (false) an image. */
+                has_image?: boolean;
+                /**
+                 * @description Bounding box `min_lon,min_lat,max_lon,max_lat`. Example: `-10,35,30,60`
+                 * @example -10,35,30,60
+                 */
+                bbox?: string;
+                /**
+                 * @description Radius search `lat,lon,radius_km`. Example: `51.5,-0.12,50`
+                 * @example 51.5,-0.12,50
+                 */
+                near?: string;
+                /** @description Only items with (true) or without (false) coordinates. */
+                has_geo?: boolean;
+                /** @description `exact`, `city`, `state`, `country`. */
+                geo_precision?: string;
+                /**
+                 * @description Event kinds. Example: `earthquake`
+                 * @example earthquake
+                 */
+                event_kind?: string;
+                /** @description Minimum normalized event severity, 0..=1. */
+                severity_min?: number;
+                /** @description Exclude categories. */
+                exclude_category?: string;
+                /** @description Exclude sources. */
+                exclude_source?: string;
+                /** @description Exclude countries (items without a country are kept). */
+                exclude_country?: string;
+                /**
+                 * @description Facets to count: `type`, `category`, `subcategory`, `tags`, `continent`, `subregion`, `country`, `state`, `scope`, `lang`, `source`, `geo_precision`, `event_kind` (default: `type,category,country,lang,source`).
+                 * @example category,country,lang
+                 */
+                fields?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Facet counts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FacetsResponse"];
+                };
+            };
+            /** @description Invalid filter or facet name */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Search engine unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    items: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Item types. Example: `news`
+                 * @example news
+                 */
+                type?: string;
+                /**
+                 * @description Category ids or aliases (matches category or subcategory). Example: `politics,technology`
+                 * @example politics,technology
+                 */
+                category?: string;
+                /**
+                 * @description Subcategory ids. Example: `election`
+                 * @example election
+                 */
+                subcategory?: string;
+                /**
+                 * @description Items with any of these tags. Example: `climate change`
+                 * @example climate change
+                 */
+                tags?: string;
+                /** @description Items with all of these tags. */
+                tags_all?: string;
+                /**
+                 * @description Continents. Example: `europe`
+                 * @example europe
+                 */
+                continent?: string;
+                /**
+                 * @description UN M49 subregions (a sub-region includes its intermediate regions). Example: `southern-asia`
+                 * @example southern-asia
+                 */
+                subregion?: string;
+                /**
+                 * @description ISO 3166-1 alpha-2 countries. Example: `IN,GB`
+                 * @example IN,GB
+                 */
+                country?: string;
+                /**
+                 * @description ISO 3166-2 subdivisions. Example: `US-CA`
+                 * @example US-CA
+                 */
+                state?: string;
+                /**
+                 * @description Cities (case-insensitive). Example: `London`
+                 * @example London
+                 */
+                city?: string;
+                /**
+                 * @description Blocs; items from any member country. Example: `EU`
+                 * @example EU
+                 */
+                bloc?: string;
+                /**
+                 * @description `local`, `national`, `international`.
+                 * @example international
+                 */
+                scope?: string;
+                /**
+                 * @description ISO 639-1 languages. Example: `en,de`
+                 * @example en,de
+                 */
+                lang?: string;
+                /**
+                 * @description Source ids (see `/v1/sources`). Example: `bbc-world`
+                 * @example bbc-world
+                 */
+                source?: string;
+                /**
+                 * @description Only sources with reliability tier ≤ n (1 = most reliable). Example: `2`
+                 * @example 2
+                 */
+                source_tier_max?: number;
+                /** @description Any named entity (person, organization, place, ticker). */
+                entity?: string;
+                /** @description People. */
+                person?: string;
+                /** @description Organizations. */
+                org?: string;
+                /**
+                 * @description Tickers (mentioned or quoted). Example: `AAPL`
+                 * @example AAPL
+                 */
+                ticker?: string;
+                /** @description Exchanges of market items. */
+                exchange?: string;
+                /**
+                 * @description Full-text query (switches to the search engine; default sort becomes `relevance`). Example: `climate summit`
+                 * @example climate summit
+                 */
+                q?: string;
+                /** @description Minimum sentiment, -1..=1. */
+                sentiment_min?: number;
+                /** @description Maximum sentiment, -1..=1. */
+                sentiment_max?: number;
+                /**
+                 * @description Minimum importance, 0..=1. Example: `0.5`
+                 * @example 0.5
+                 */
+                importance_min?: number;
+                /** @description Story cluster id (ULID). */
+                cluster_id?: string;
+                /**
+                 * @description Published at or after: RFC 3339, or a duration ago (`1h`, `24h`, `7d`). Example: `24h`
+                 * @example 24h
+                 */
+                from?: string;
+                /** @description Published before: RFC 3339, or a duration ago. */
+                to?: string;
+                /** @description Only items with (true) or without (false) an image. */
+                has_image?: boolean;
+                /**
+                 * @description Bounding box `min_lon,min_lat,max_lon,max_lat`. Example: `-10,35,30,60`
+                 * @example -10,35,30,60
+                 */
+                bbox?: string;
+                /**
+                 * @description Radius search `lat,lon,radius_km`. Example: `51.5,-0.12,50`
+                 * @example 51.5,-0.12,50
+                 */
+                near?: string;
+                /** @description Only items with (true) or without (false) coordinates. */
+                has_geo?: boolean;
+                /** @description `exact`, `city`, `state`, `country`. */
+                geo_precision?: string;
+                /**
+                 * @description Event kinds. Example: `earthquake`
+                 * @example earthquake
+                 */
+                event_kind?: string;
+                /** @description Minimum normalized event severity, 0..=1. */
+                severity_min?: number;
+                /** @description Exclude categories. */
+                exclude_category?: string;
+                /** @description Exclude sources. */
+                exclude_source?: string;
+                /** @description Exclude countries (items without a country are kept). */
+                exclude_country?: string;
+                /** @description Maximum items (default 1000, max 5000). */
+                limit?: number;
+                /**
+                 * @description Cluster points per Web Mercator tile at this zoom (0..=20).
+                 * @example 4
+                 */
+                cluster_zoom?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description GeoJSON FeatureCollection (newest items first, at most `limit`) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/geo+json": Record<string, never>;
+                };
+            };
+            /** @description Invalid filter or parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Item types. Example: `news`
+                 * @example news
+                 */
+                type?: string;
+                /**
+                 * @description Category ids or aliases (matches category or subcategory). Example: `politics,technology`
+                 * @example politics,technology
+                 */
+                category?: string;
+                /**
+                 * @description Subcategory ids. Example: `election`
+                 * @example election
+                 */
+                subcategory?: string;
+                /**
+                 * @description Items with any of these tags. Example: `climate change`
+                 * @example climate change
+                 */
+                tags?: string;
+                /** @description Items with all of these tags. */
+                tags_all?: string;
+                /**
+                 * @description Continents. Example: `europe`
+                 * @example europe
+                 */
+                continent?: string;
+                /**
+                 * @description UN M49 subregions (a sub-region includes its intermediate regions). Example: `southern-asia`
+                 * @example southern-asia
+                 */
+                subregion?: string;
+                /**
+                 * @description ISO 3166-1 alpha-2 countries. Example: `IN,GB`
+                 * @example IN,GB
+                 */
+                country?: string;
+                /**
+                 * @description ISO 3166-2 subdivisions. Example: `US-CA`
+                 * @example US-CA
+                 */
+                state?: string;
+                /**
+                 * @description Cities (case-insensitive). Example: `London`
+                 * @example London
+                 */
+                city?: string;
+                /**
+                 * @description Blocs; items from any member country. Example: `EU`
+                 * @example EU
+                 */
+                bloc?: string;
+                /**
+                 * @description `local`, `national`, `international`.
+                 * @example international
+                 */
+                scope?: string;
+                /**
+                 * @description ISO 639-1 languages. Example: `en,de`
+                 * @example en,de
+                 */
+                lang?: string;
+                /**
+                 * @description Source ids (see `/v1/sources`). Example: `bbc-world`
+                 * @example bbc-world
+                 */
+                source?: string;
+                /**
+                 * @description Only sources with reliability tier ≤ n (1 = most reliable). Example: `2`
+                 * @example 2
+                 */
+                source_tier_max?: number;
+                /** @description Any named entity (person, organization, place, ticker). */
+                entity?: string;
+                /** @description People. */
+                person?: string;
+                /** @description Organizations. */
+                org?: string;
+                /**
+                 * @description Tickers (mentioned or quoted). Example: `AAPL`
+                 * @example AAPL
+                 */
+                ticker?: string;
+                /** @description Exchanges of market items. */
+                exchange?: string;
+                /**
+                 * @description Full-text query (switches to the search engine; default sort becomes `relevance`). Example: `climate summit`
+                 * @example climate summit
+                 */
+                q?: string;
+                /** @description Minimum sentiment, -1..=1. */
+                sentiment_min?: number;
+                /** @description Maximum sentiment, -1..=1. */
+                sentiment_max?: number;
+                /**
+                 * @description Minimum importance, 0..=1. Example: `0.5`
+                 * @example 0.5
+                 */
+                importance_min?: number;
+                /** @description Story cluster id (ULID). */
+                cluster_id?: string;
+                /**
+                 * @description Published at or after: RFC 3339, or a duration ago (`1h`, `24h`, `7d`). Example: `24h`
+                 * @example 24h
+                 */
+                from?: string;
+                /** @description Published before: RFC 3339, or a duration ago. */
+                to?: string;
+                /** @description Only items with (true) or without (false) an image. */
+                has_image?: boolean;
+                /**
+                 * @description Bounding box `min_lon,min_lat,max_lon,max_lat`. Example: `-10,35,30,60`
+                 * @example -10,35,30,60
+                 */
+                bbox?: string;
+                /**
+                 * @description Radius search `lat,lon,radius_km`. Example: `51.5,-0.12,50`
+                 * @example 51.5,-0.12,50
+                 */
+                near?: string;
+                /** @description Only items with (true) or without (false) coordinates. */
+                has_geo?: boolean;
+                /** @description `exact`, `city`, `state`, `country`. */
+                geo_precision?: string;
+                /**
+                 * @description Event kinds. Example: `earthquake`
+                 * @example earthquake
+                 */
+                event_kind?: string;
+                /** @description Minimum normalized event severity, 0..=1. */
+                severity_min?: number;
+                /** @description Exclude categories. */
+                exclude_category?: string;
+                /** @description Exclude sources. */
+                exclude_source?: string;
+                /** @description Exclude countries (items without a country are kept). */
+                exclude_country?: string;
+                /**
+                 * @description `-published_at` (default), `-importance`, or `relevance` (requires `q`; default with `q`).
+                 * @example -published_at
+                 */
+                sort?: string;
+                /**
+                 * @description Page size (default 20, max 100).
+                 * @example 20
+                 */
+                limit?: number;
+                /** @description `meta.next_cursor` of the previous page (bound to the same filter and sort). */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of items, newest first unless `sort` says otherwise */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemsPage"];
+                };
+            };
+            /** @description Invalid filter or parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchBody"];
+            };
+        };
+        responses: {
+            /** @description A page of items */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemsPage"];
+                };
+            };
+            /** @description Invalid body or filter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_one: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Item id (ULID) */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The item (supports `If-None-Match`) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Item"];
+                };
+            };
+            /** @description Not modified */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such item */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    languages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanguagesResponse"];
+                };
+            };
+            /** @description Not modified */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcesResponse"];
+                };
+            };
+        };
+    };
+    handler: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Item types. Example: `news`
+                 * @example news
+                 */
+                type?: string;
+                /**
+                 * @description Category ids or aliases (matches category or subcategory). Example: `politics,technology`
+                 * @example politics,technology
+                 */
+                category?: string;
+                /**
+                 * @description Subcategory ids. Example: `election`
+                 * @example election
+                 */
+                subcategory?: string;
+                /**
+                 * @description Items with any of these tags. Example: `climate change`
+                 * @example climate change
+                 */
+                tags?: string;
+                /** @description Items with all of these tags. */
+                tags_all?: string;
+                /**
+                 * @description Continents. Example: `europe`
+                 * @example europe
+                 */
+                continent?: string;
+                /**
+                 * @description UN M49 subregions (a sub-region includes its intermediate regions). Example: `southern-asia`
+                 * @example southern-asia
+                 */
+                subregion?: string;
+                /**
+                 * @description ISO 3166-1 alpha-2 countries. Example: `IN,GB`
+                 * @example IN,GB
+                 */
+                country?: string;
+                /**
+                 * @description ISO 3166-2 subdivisions. Example: `US-CA`
+                 * @example US-CA
+                 */
+                state?: string;
+                /**
+                 * @description Cities (case-insensitive). Example: `London`
+                 * @example London
+                 */
+                city?: string;
+                /**
+                 * @description Blocs; items from any member country. Example: `EU`
+                 * @example EU
+                 */
+                bloc?: string;
+                /**
+                 * @description `local`, `national`, `international`.
+                 * @example international
+                 */
+                scope?: string;
+                /**
+                 * @description ISO 639-1 languages. Example: `en,de`
+                 * @example en,de
+                 */
+                lang?: string;
+                /**
+                 * @description Source ids (see `/v1/sources`). Example: `bbc-world`
+                 * @example bbc-world
+                 */
+                source?: string;
+                /**
+                 * @description Only sources with reliability tier ≤ n (1 = most reliable). Example: `2`
+                 * @example 2
+                 */
+                source_tier_max?: number;
+                /** @description Any named entity (person, organization, place, ticker). */
+                entity?: string;
+                /** @description People. */
+                person?: string;
+                /** @description Organizations. */
+                org?: string;
+                /**
+                 * @description Tickers (mentioned or quoted). Example: `AAPL`
+                 * @example AAPL
+                 */
+                ticker?: string;
+                /** @description Exchanges of market items. */
+                exchange?: string;
+                /**
+                 * @description Full-text query (switches to the search engine; default sort becomes `relevance`). Example: `climate summit`
+                 * @example climate summit
+                 */
+                q?: string;
+                /** @description Minimum sentiment, -1..=1. */
+                sentiment_min?: number;
+                /** @description Maximum sentiment, -1..=1. */
+                sentiment_max?: number;
+                /**
+                 * @description Minimum importance, 0..=1. Example: `0.5`
+                 * @example 0.5
+                 */
+                importance_min?: number;
+                /** @description Story cluster id (ULID). */
+                cluster_id?: string;
+                /**
+                 * @description Published at or after: RFC 3339, or a duration ago (`1h`, `24h`, `7d`). Example: `24h`
+                 * @example 24h
+                 */
+                from?: string;
+                /** @description Published before: RFC 3339, or a duration ago. */
+                to?: string;
+                /** @description Only items with (true) or without (false) an image. */
+                has_image?: boolean;
+                /**
+                 * @description Bounding box `min_lon,min_lat,max_lon,max_lat`. Example: `-10,35,30,60`
+                 * @example -10,35,30,60
+                 */
+                bbox?: string;
+                /**
+                 * @description Radius search `lat,lon,radius_km`. Example: `51.5,-0.12,50`
+                 * @example 51.5,-0.12,50
+                 */
+                near?: string;
+                /** @description Only items with (true) or without (false) coordinates. */
+                has_geo?: boolean;
+                /** @description `exact`, `city`, `state`, `country`. */
+                geo_precision?: string;
+                /**
+                 * @description Event kinds. Example: `earthquake`
+                 * @example earthquake
+                 */
+                event_kind?: string;
+                /** @description Minimum normalized event severity, 0..=1. */
+                severity_min?: number;
+                /** @description Exclude categories. */
+                exclude_category?: string;
+                /** @description Exclude sources. */
+                exclude_source?: string;
+                /** @description Exclude countries (items without a country are kept). */
+                exclude_country?: string;
+                /** @description Replay matching items with a larger id first (item ULID) */
+                since?: string;
+            };
+            header?: {
+                /** @description Same as `since`; sent by browsers on reconnect */
+                "Last-Event-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An endless `text/event-stream` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Invalid filter or `since` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too many concurrent connections from this client */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemStatus"];
+                };
+            };
+        };
+    };
+    blocs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlocsResponse"];
+                };
+            };
+            /** @description Not modified */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriesResponse"];
+                };
+            };
+            /** @description Not modified */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    regions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegionsResponse"];
+                };
+            };
+            /** @description Not modified */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trending: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Item types. Example: `news`
+                 * @example news
+                 */
+                type?: string;
+                /**
+                 * @description Category ids or aliases (matches category or subcategory). Example: `politics,technology`
+                 * @example politics,technology
+                 */
+                category?: string;
+                /**
+                 * @description Subcategory ids. Example: `election`
+                 * @example election
+                 */
+                subcategory?: string;
+                /**
+                 * @description Items with any of these tags. Example: `climate change`
+                 * @example climate change
+                 */
+                tags?: string;
+                /** @description Items with all of these tags. */
+                tags_all?: string;
+                /**
+                 * @description Continents. Example: `europe`
+                 * @example europe
+                 */
+                continent?: string;
+                /**
+                 * @description UN M49 subregions (a sub-region includes its intermediate regions). Example: `southern-asia`
+                 * @example southern-asia
+                 */
+                subregion?: string;
+                /**
+                 * @description ISO 3166-1 alpha-2 countries. Example: `IN,GB`
+                 * @example IN,GB
+                 */
+                country?: string;
+                /**
+                 * @description ISO 3166-2 subdivisions. Example: `US-CA`
+                 * @example US-CA
+                 */
+                state?: string;
+                /**
+                 * @description Cities (case-insensitive). Example: `London`
+                 * @example London
+                 */
+                city?: string;
+                /**
+                 * @description Blocs; items from any member country. Example: `EU`
+                 * @example EU
+                 */
+                bloc?: string;
+                /**
+                 * @description `local`, `national`, `international`.
+                 * @example international
+                 */
+                scope?: string;
+                /**
+                 * @description ISO 639-1 languages. Example: `en,de`
+                 * @example en,de
+                 */
+                lang?: string;
+                /**
+                 * @description Source ids (see `/v1/sources`). Example: `bbc-world`
+                 * @example bbc-world
+                 */
+                source?: string;
+                /**
+                 * @description Only sources with reliability tier ≤ n (1 = most reliable). Example: `2`
+                 * @example 2
+                 */
+                source_tier_max?: number;
+                /** @description Any named entity (person, organization, place, ticker). */
+                entity?: string;
+                /** @description People. */
+                person?: string;
+                /** @description Organizations. */
+                org?: string;
+                /**
+                 * @description Tickers (mentioned or quoted). Example: `AAPL`
+                 * @example AAPL
+                 */
+                ticker?: string;
+                /** @description Exchanges of market items. */
+                exchange?: string;
+                /**
+                 * @description Full-text query (switches to the search engine; default sort becomes `relevance`). Example: `climate summit`
+                 * @example climate summit
+                 */
+                q?: string;
+                /** @description Minimum sentiment, -1..=1. */
+                sentiment_min?: number;
+                /** @description Maximum sentiment, -1..=1. */
+                sentiment_max?: number;
+                /**
+                 * @description Minimum importance, 0..=1. Example: `0.5`
+                 * @example 0.5
+                 */
+                importance_min?: number;
+                /** @description Story cluster id (ULID). */
+                cluster_id?: string;
+                /**
+                 * @description Published at or after: RFC 3339, or a duration ago (`1h`, `24h`, `7d`). Example: `24h`
+                 * @example 24h
+                 */
+                from?: string;
+                /** @description Published before: RFC 3339, or a duration ago. */
+                to?: string;
+                /** @description Only items with (true) or without (false) an image. */
+                has_image?: boolean;
+                /**
+                 * @description Bounding box `min_lon,min_lat,max_lon,max_lat`. Example: `-10,35,30,60`
+                 * @example -10,35,30,60
+                 */
+                bbox?: string;
+                /**
+                 * @description Radius search `lat,lon,radius_km`. Example: `51.5,-0.12,50`
+                 * @example 51.5,-0.12,50
+                 */
+                near?: string;
+                /** @description Only items with (true) or without (false) coordinates. */
+                has_geo?: boolean;
+                /** @description `exact`, `city`, `state`, `country`. */
+                geo_precision?: string;
+                /**
+                 * @description Event kinds. Example: `earthquake`
+                 * @example earthquake
+                 */
+                event_kind?: string;
+                /** @description Minimum normalized event severity, 0..=1. */
+                severity_min?: number;
+                /** @description Exclude categories. */
+                exclude_category?: string;
+                /** @description Exclude sources. */
+                exclude_source?: string;
+                /** @description Exclude countries (items without a country are kept). */
+                exclude_country?: string;
+                /**
+                 * @description Time window (`1h` … `7d`, default `24h`); the recent part is an eighth of it (1–6 h).
+                 * @example 24h
+                 */
+                window?: string;
+                /**
+                 * @description Stories to return (default 10, max 50).
+                 * @example 10
+                 */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trending stories */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendingResponse"];
+                };
+            };
+            /** @description Invalid filter or parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    handler: {
+        parameters: {
+            query?: {
+                /** @description Free-form client label for logs and metrics */
+                client?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Switching Protocols: the WebSocket session starts */
+            101: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a WebSocket upgrade request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many concurrent connections from this client */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
 }

@@ -7,6 +7,7 @@ import { ItemDrawer } from "@/components/item-drawer"
 import { LiveFeed } from "@/components/live-feed"
 import { NewsMap } from "@/components/news-map"
 import { SystemHealth } from "@/components/system-health"
+import { TrendingPanel } from "@/components/trending-panel"
 import { TopBar } from "@/components/top-bar"
 import { Button } from "@/components/ui/button"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -22,7 +23,7 @@ export function App() {
   const [focus, setFocus] = useState<{ bounds: Bounds; nonce: number } | null>(
     null
   )
-  const [panel, setPanel] = useState<string>("health")
+  const [panel, setPanel] = useState<string>("trending")
   const [panelOpen, setPanelOpen] = useState(true)
 
   const onViewport = useCallback(
@@ -66,6 +67,7 @@ export function App() {
             >
               <div className="flex items-center gap-2 px-2 py-1">
                 <TabsList>
+                  <TabsTrigger value="trending">Trending</TabsTrigger>
                   <TabsTrigger value="health">System health</TabsTrigger>
                   <TabsTrigger value="playground">API playground</TabsTrigger>
                 </TabsList>
@@ -81,6 +83,9 @@ export function App() {
               </div>
               {panelOpen && (
                 <div className="h-[38vh] overflow-auto">
+                  <TabsContent value="trending">
+                    <TrendingPanel filter={filter} setFilter={setFilter} />
+                  </TabsContent>
                   <TabsContent value="health">
                     <SystemHealth />
                   </TabsContent>

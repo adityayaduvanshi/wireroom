@@ -12,7 +12,7 @@ ENV VITE_API_URL=$VITE_API_URL VITE_WS_URL=$VITE_WS_URL VITE_MAP_STYLE_URL=$VITE
 RUN npx vite build
 
 FROM nginx:1.30.9-alpine-slim
-ENV WIREROOM_GATEWAY_UPSTREAM=gateway:8080
+ENV WIREROOM_GATEWAY_UPSTREAM=gateway:8080 WIREROOM_DNS_RESOLVER=127.0.0.11
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
