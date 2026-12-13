@@ -2,6 +2,7 @@
 
 pub(crate) mod geo;
 pub(crate) mod items;
+pub(crate) mod layers;
 pub(crate) mod meta;
 pub(crate) mod status;
 pub(crate) mod stories;
@@ -58,8 +59,9 @@ pub(crate) fn parse_query(
 /// Validates a filter against the taxonomy and limits.
 pub(crate) fn validate(state: &AppState, filter: &Filter) -> Result<ValidFilter, Problem> {
     filter
-        .validate(
+        .validate_with_layers(
             &state.taxonomy,
+            &state.layers.filters,
             state.filter_limits(),
             OffsetDateTime::now_utc(),
         )
@@ -108,5 +110,7 @@ pub(crate) fn router(state: SharedState) -> Router {
         .route("/v1/system/status", get(status::status))
         .route("/v1/trending", get(stories::trending))
         .route("/v1/clusters/{id}", get(stories::cluster))
+        .route("/v1/layers", get(layers::list))
+        .route("/v1/layers/{id}", get(layers::features))
         .with_state(state)
 }

@@ -139,7 +139,12 @@ pub(crate) async fn handler(
             }
         }
     }
-    let valid = match filter.validate(&rt.taxonomy, rt.filter_limits, OffsetDateTime::now_utc()) {
+    let valid = match filter.validate_with_layers(
+        &rt.taxonomy,
+        &rt.layers.filters,
+        rt.filter_limits,
+        OffsetDateTime::now_utc(),
+    ) {
         Ok(v) => v,
         Err(e) => return Problem::invalid_filter(e).into_response(),
     };

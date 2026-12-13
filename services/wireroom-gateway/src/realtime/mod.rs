@@ -26,6 +26,8 @@ pub(crate) struct Realtime {
     pub(crate) hub: Arc<Hub>,
     pub(crate) pool: PgPool,
     pub(crate) taxonomy: Arc<Taxonomy>,
+    /// Layer filters for the `layer` field.
+    pub(crate) layers: Arc<crate::api::layers::Layers>,
     pub(crate) filter_limits: FilterLimits,
     pub(crate) max_query_string_bytes: usize,
     pub(crate) shutdown: CancellationToken,

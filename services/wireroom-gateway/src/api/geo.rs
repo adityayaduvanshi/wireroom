@@ -28,7 +28,7 @@ fn tile(p: GeoPoint, zoom: u8) -> (u32, u32) {
     (clamp(x), clamp(y))
 }
 
-fn feature(item: &Item, point: GeoPoint) -> Value {
+pub(crate) fn feature(item: &Item, point: GeoPoint) -> Value {
     let geometry = item
         .event
         .as_ref()
@@ -52,6 +52,10 @@ fn feature(item: &Item, point: GeoPoint) -> Value {
             "geo_precision": item.geo_precision,
             "event_kind": item.event.as_ref().map(|e| e.kind.as_str().to_owned()),
             "severity": item.event.as_ref().map(|e| e.severity),
+            "event_status": item.event.as_ref().map(|e| e.status),
+            "native_severity": item.event.as_ref().and_then(|e| e.native_severity.as_ref()),
+            "ends_at": item.event.as_ref().and_then(|e| e.ends_at).and_then(|t| t.format(&time::format_description::well_known::Rfc3339).ok()),
+            "summary": item.summary,
         }
     })
 }

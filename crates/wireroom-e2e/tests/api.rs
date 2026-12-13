@@ -17,8 +17,9 @@ use ulid::Ulid;
 use url::Url;
 use wireroom_config::{ConfigLoader, HumanDuration, MeilisearchConfig, Secret, load_taxonomy};
 use wireroom_core::{
-    CategoryId, ClassificationMeta, Entities, GeoPoint, GeoPrecision, Importance, Item, ItemType,
-    LanguageCode, ReliabilityTier, SourceId, SourceRef, Taxonomy,
+    CategoryId, ClassificationMeta, Entities, EventData, EventKind, EventStatus, GeoPoint,
+    GeoPrecision, Geometry, Importance, Item, ItemType, LanguageCode, Position, ReliabilityTier,
+    Severity, SourceId, SourceRef, Taxonomy,
 };
 use wireroom_gateway::{ApiDeps, LimiterBackend, build_router};
 use wireroom_search::{MeiliSearch, SearchIndex};
@@ -75,6 +76,40 @@ fn item(tax: &Taxonomy, n: u32, country: &str, title: &str, lang: &str) -> Item 
     }
 }
 
+/// World events: a recent earthquake, an active cyclone with a track, an ended cyclone.
+fn events(tax: &Taxonomy) -> Vec<Item> {
+    let now = time::OffsetDateTime::now_utc();
+    let event = |n: u32, kind: EventKind, status: EventStatus, lat: f64, lon: f64| {
+        let mut i = item(tax, 100 + n, "JP", &format!("Event {n}"), "en");
+        i.item_type = ItemType::Event;
+        i.category = None;
+        i.published_at = now - time::Duration::hours(1);
+        i.geo = GeoPoint::new(lat, lon).ok();
+        i.geo_precision = Some(GeoPrecision::Exact);
+        i.event = Some(EventData {
+            kind,
+            severity: Severity::clamped(0.6),
+            native_severity: None,
+            status,
+            starts_at: Some(i.published_at),
+            ends_at: None,
+            geometry: None,
+        });
+        i
+    };
+    let quake = event(1, EventKind::Earthquake, EventStatus::Closed, 38.3, 142.4);
+    let mut storm = event(2, EventKind::Cyclone, EventStatus::Active, 20.0, 130.0);
+    if let Some(e) = storm.event.as_mut() {
+        e.ends_at = Some(now + time::Duration::days(2));
+        e.geometry = Some(Geometry::LineString(vec![
+            Position([128.0, 18.0]),
+            Position([130.0, 20.0]),
+        ]));
+    }
+    let gone = event(3, EventKind::Cyclone, EventStatus::Closed, 25.0, 135.0);
+    vec![quake, storm, gone]
+}
+
 async fn send(app: &Router, request: Request<Body>) -> (StatusCode, axum::http::HeaderMap, Value) {
     let response = app.clone().oneshot(request).await.unwrap();
     let status = response.status();
@@ -122,6 +157,7 @@ async fn setup() -> Env {
         };
         items.push(item(&tax, n, country, &title, lang));
     }
+    items.extend(events(&tax));
     for i in &items {
         upsert_item(
             &pool,
@@ -415,6 +451,54 @@ async fn rest_api_end_to_end() {
         get(app, "/v1/clusters/not-a-ulid").await.0,
         StatusCode::BAD_REQUEST
     );
+
+    // Map layers.
+    let (status, headers, body) = get(app, "/v1/layers").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(headers.contains_key(header::ETAG));
+    let layers = body["layers"].as_array().unwrap();
+    assert!(
+        layers
+            .iter()
+            .any(|l| l["id"] == "earthquakes" && l["default_on"] == true)
+    );
+    assert_eq!(layers[0]["href"], "/v1/layers/earthquakes");
+    let (status, headers, body) = get(app, "/v1/layers/earthquakes").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(headers[header::CONTENT_TYPE], "application/geo+json");
+    assert_eq!(body["features"].as_array().unwrap().len(), 1, "{body}");
+    assert_eq!(
+        body["features"][0]["properties"]["event_kind"],
+        "earthquake"
+    );
+    let (_, _, body) = get(app, "/v1/layers/earthquakes?bbox=-10,35,30,60").await;
+    assert_eq!(
+        body["features"].as_array().unwrap().len(),
+        0,
+        "outside the box"
+    );
+    let (_, _, body) = get(app, "/v1/layers/cyclones").await;
+    let storms = body["features"].as_array().unwrap();
+    assert_eq!(storms.len(), 1, "only the active storm: {body}");
+    assert_eq!(storms[0]["geometry"]["type"], "LineString");
+    // The track crosses the box though the current position does not.
+    let (_, _, body) = get(app, "/v1/layers/cyclones?bbox=127,17,129,19").await;
+    assert_eq!(body["features"].as_array().unwrap().len(), 1, "{body}");
+    assert_eq!(get(app, "/v1/layers/nope").await.0, StatusCode::NOT_FOUND);
+    assert_eq!(
+        get(app, "/v1/layers/earthquakes?country=GB").await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        get(app, "/v1/layers/earthquakes?bbox=10,0,5,1").await.0,
+        StatusCode::BAD_REQUEST
+    );
+    // `layer` as a filter shorthand, OR across layers.
+    let (status, _, body) = get(app, "/v1/items?layer=earthquakes,cyclones").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"].as_array().unwrap().len(), 3, "{body}");
+    let (status, _, body) = get(app, "/v1/items?layer=volcanoes-on-mars").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
 
     let _ = HumanDuration::new(Duration::ZERO);
     let _ = GeoPoint::new(0.0, 0.0);

@@ -174,6 +174,7 @@ mod tests {
                 max_query_string_bytes: 8192,
             },
             realtime: wireroom_config::RealtimeConfig::default(),
+            layers_file: "layers.yaml".into(),
         }
     }
 

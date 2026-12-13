@@ -24,6 +24,8 @@ pub(crate) struct AppState {
     pub(crate) enricher_consumer: String,
     /// Stream names (RAW, ITEMS, DLQ) for status reporting.
     pub(crate) stream_names: Vec<String>,
+    /// Map layers.
+    pub(crate) layers: Arc<crate::api::layers::Layers>,
     /// Strong `ETag` of the taxonomy responses (content is immutable for the process lifetime).
     pub(crate) taxonomy_etag: String,
 }

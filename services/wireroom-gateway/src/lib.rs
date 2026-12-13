@@ -78,11 +78,16 @@ pub fn build_router(deps: ApiDeps) -> Result<axum::Router, String> {
         LimiterBackend::Redis(client) => Arc::new(RedisCounter::new(client)),
     };
     let gateway = deps.gateway;
+    let layers = Arc::new(api::layers::Layers::load(
+        &gateway.layers_file,
+        &deps.taxonomy,
+    )?);
     let hub = realtime::hub::Hub::new(Arc::clone(&deps.taxonomy), gateway.realtime.clone());
     let realtime = Arc::new(realtime::Realtime {
         hub: Arc::clone(&hub),
         pool: deps.pool.clone(),
         taxonomy: Arc::clone(&deps.taxonomy),
+        layers: Arc::clone(&layers),
         filter_limits: wireroom_filter::FilterLimits {
             max_values_per_field: gateway.limits.max_values_per_field,
             max_total_values: gateway.limits.max_total_values,
@@ -111,6 +116,7 @@ pub fn build_router(deps: ApiDeps) -> Result<axum::Router, String> {
         readiness: deps.readiness.clone(),
         enricher_consumer: deps.enricher_consumer,
         stream_names: deps.stream_names,
+        layers,
         taxonomy_etag,
     });
     let api = app::Api {

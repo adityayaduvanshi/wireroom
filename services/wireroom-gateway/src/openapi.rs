@@ -104,6 +104,12 @@ pub(crate) struct FilterParams {
     exclude_source: Option<String>,
     /// Exclude countries (items without a country are kept).
     exclude_country: Option<String>,
+    /// Exclude event kinds (items that are not events are kept). Example: `flight`
+    #[param(example = "flight")]
+    exclude_event_kind: Option<String>,
+    /// Map layers (`/v1/layers`): items of any of these layers. Example: `earthquakes`
+    #[param(example = "earthquakes")]
+    layer: Option<String>,
 }
 
 /// Paging parameters.
@@ -178,6 +184,8 @@ pub(crate) struct GeoParams {
         crate::api::status::status,
         crate::api::stories::trending,
         crate::api::stories::cluster,
+        crate::api::layers::list,
+        crate::api::layers::features,
         crate::realtime::ws::handler,
         crate::realtime::sse::handler,
     ),
@@ -189,6 +197,7 @@ pub(crate) struct GeoParams {
         (name = "sources", description = "Configured sources and their health"),
         (name = "system", description = "Pipeline status"),
         (name = "stories", description = "Story clusters across outlets and what is trending"),
+        (name = "layers", description = "World-event map layers (earthquakes, storms, fires, warnings, flights)"),
         (name = "realtime", description = "Live delivery: WebSocket and Server-Sent Events"),
     )
 )]

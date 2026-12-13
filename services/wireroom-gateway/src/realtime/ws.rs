@@ -382,14 +382,18 @@ async fn handle(rt: &Arc<Realtime>, conn: ConnId, queue: &Arc<OutQueue>, text: &
                 return;
             }
             let filter = filter.map_or_else(Filter::default, |f| *f);
-            let valid =
-                match filter.validate(&rt.taxonomy, rt.filter_limits, OffsetDateTime::now_utc()) {
-                    Ok(v) => v,
-                    Err(e) => {
-                        send(error_frame(Some(&id), &Problem::invalid_filter(e)));
-                        return;
-                    }
-                };
+            let valid = match filter.validate_with_layers(
+                &rt.taxonomy,
+                &rt.layers.filters,
+                rt.filter_limits,
+                OffsetDateTime::now_utc(),
+            ) {
+                Ok(v) => v,
+                Err(e) => {
+                    send(error_frame(Some(&id), &Problem::invalid_filter(e)));
+                    return;
+                }
+            };
             if valid.q.is_some() {
                 send(error_frame(
                     Some(&id),

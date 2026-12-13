@@ -28,7 +28,7 @@ use wireroom_core::{
     GeoPrecision, GeoScope, Importance, Item, ItemType, LanguageCode, MarketData, ReliabilityTier,
     Sentiment, Severity, SourceId, SourceRef, SubdivisionCode, Symbol, Tag, Taxonomy,
 };
-use wireroom_filter::{Filter, FilterLimits, NearSpec, ValidFilter};
+use wireroom_filter::{Filter, FilterLimits, LayerFilters, NearSpec, ValidFilter};
 use wireroom_search::{MeiliSearch, SearchIndex, SearchRequest, SearchSort};
 use wireroom_storage::items::{OutboxMessage, upsert_item};
 use wireroom_storage::query::matching_ids;
@@ -327,6 +327,8 @@ fn filter() -> impl Strategy<Value = Filter> {
         some_of(&["politics", "election", "sport"]),
         some_of(&["s0", "s1"]),
         some_of(&["GB", "US", "IN"]),
+        some_of(&["quakes", "strong", "gb-politics"]),
+        some_of(&["earthquake", "flood", "flight"]),
     );
     (a, b, c, d, e).prop_map(|(a, b, c, d, e)| Filter {
         item_type: a.0,
@@ -378,7 +380,32 @@ fn filter() -> impl Strategy<Value = Filter> {
         exclude_category: e.2,
         exclude_source: e.3,
         exclude_country: e.4,
+        layer: e.5,
+        exclude_event_kind: e.6,
     })
+}
+
+/// Layers used by the `layer` field: each expands to its own filter, OR-ed together.
+fn layers() -> LayerFilters {
+    let quakes = Filter {
+        item_type: vec!["event".into()],
+        event_kind: vec!["earthquake".into()],
+        ..Filter::default()
+    };
+    let strong = Filter {
+        severity_min: Some(0.5),
+        ..Filter::default()
+    };
+    let gb_politics = Filter {
+        country: vec!["GB".into()],
+        category: vec!["politics".into()],
+        ..Filter::default()
+    };
+    LayerFilters::new([
+        ("quakes".to_owned(), quakes),
+        ("strong".to_owned(), strong),
+        ("gb-politics".to_owned(), gb_politics),
+    ])
 }
 
 /// Items within 0.5% of a `near` radius are ambiguous between haversine implementations.
@@ -464,8 +491,9 @@ fn matcher_sql_and_meilisearch_agree() {
         failure_persistence: None,
         ..Config::default()
     });
+    let layers = layers();
     let result = runner.run(&filter(), |f| {
-        let Ok(valid) = f.validate(&tax, FilterLimits::default(), now) else {
+        let Ok(valid) = f.validate_with_layers(&tax, &layers, FilterLimits::default(), now) else {
             return Err(TestCaseError::reject("invalid filter"));
         };
         if near_is_ambiguous(&items, &valid) {
