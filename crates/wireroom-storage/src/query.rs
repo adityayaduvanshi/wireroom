@@ -300,3 +300,54 @@ pub async fn trending(
         })
         .collect()
 }
+
+/// Options of [`layer_items`].
+#[derive(Debug, Clone, Copy)]
+pub struct LayerQuery {
+    /// Only events still in effect at `now`: status `active` and not past `ends_at`.
+    pub active_only: bool,
+    /// Reference time for `active_only`.
+    pub now: OffsetDateTime,
+    /// Footprints must intersect this `[min_lon, min_lat, max_lon, max_lat]` box.
+    pub area: Option<[f64; 4]>,
+    /// Most rows.
+    pub limit: i64,
+}
+
+/// Items of a map layer: matching `filter`, highest severity (then newest) first. The area test
+/// uses the event footprint (track or polygon) when there is one, else the item's point.
+pub async fn layer_items(
+    pool: &PgPool,
+    filter: &ValidFilter,
+    q: LayerQuery,
+) -> Result<Vec<Item>, StorageError> {
+    let mut qb = QueryBuilder::<Postgres>::new("SELECT i.doc FROM items i WHERE TRUE");
+    filter.push_sql(&mut qb);
+    if q.active_only {
+        qb.push(
+            " AND i.event_status = 'active' AND (i.event_ends_at IS NULL OR i.event_ends_at > ",
+        )
+        .push_bind(q.now)
+        .push(")");
+    }
+    if let Some([min_lon, min_lat, max_lon, max_lat]) = q.area {
+        qb.push(" AND ST_Intersects(COALESCE(i.footprint, i.geo), ST_MakeEnvelope(")
+            .push_bind(min_lon)
+            .push(", ")
+            .push_bind(min_lat)
+            .push(", ")
+            .push_bind(max_lon)
+            .push(", ")
+            .push_bind(max_lat)
+            .push(", 4326)::geography)");
+    }
+    qb.push(" ORDER BY i.severity DESC NULLS LAST, i.published_at DESC, i.id DESC LIMIT ")
+        .push_bind(q.limit);
+    let rows = qb.build().fetch_all(pool).await?;
+    rows.into_iter()
+        .map(|row| {
+            let doc: serde_json::Value = row.try_get("doc")?;
+            Ok(serde_json::from_value(doc)?)
+        })
+        .collect()
+}

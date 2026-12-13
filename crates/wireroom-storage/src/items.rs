@@ -70,6 +70,7 @@ async fn lock_keys(
     Ok(())
 }
 
+#[allow(clippy::too_many_lines)] // one bound parameter per column, for insert and update
 async fn write_row(
     tx: &mut Transaction<'_, Postgres>,
     item: &Item,
@@ -87,17 +88,29 @@ async fn write_row(
         .and_then(|g| g.as_str())
         .map(str::to_owned);
     let r = &item.region;
+    let event = item.event.as_ref();
+    let event_kind = event.map(|e| e.kind.as_str().to_owned());
+    let severity = event.map(|e| f32::from(e.severity));
+    let event_status = enum_str(event.map(|e| &e.status));
+    let event_ends_at = event.and_then(|e| e.ends_at);
+    let footprint = event
+        .and_then(|e| e.geometry.as_ref())
+        .map(serde_json::to_string)
+        .transpose()?;
     if insert {
         sqlx::query!(
             "INSERT INTO items (id, published_at, item_type, source_id, title, summary, url,
                  image_url, guid, ingested_at, updated_at, language, category, subcategory, tags,
                  continent, subregion, country, state, city, scope, geo, geo_precision,
-                 sentiment, importance, cluster_id, doc)
+                 sentiment, importance, cluster_id, doc, event_kind, severity, event_status,
+                 event_ends_at, footprint)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17,
                  $18, $19, $20, $21,
                  CASE WHEN $22::float8 IS NULL THEN NULL
                       ELSE ST_SetSRID(ST_MakePoint($23, $22), 4326)::geography END,
-                 $24, $25, $26, $27, $28)",
+                 $24, $25, $26, $27, $28, $29, $30, $31, $32,
+                 CASE WHEN $33::text IS NULL THEN NULL
+                      ELSE ST_GeomFromGeoJSON($33)::geography END)",
             id,
             item.published_at,
             item.item_type.as_str(),
@@ -126,6 +139,11 @@ async fn write_row(
             f32::from(item.importance),
             item.cluster_id.map(Uuid::from),
             doc,
+            event_kind,
+            severity,
+            event_status,
+            event_ends_at,
+            footprint,
         )
         .execute(&mut **tx)
         .await?;
@@ -137,7 +155,10 @@ async fn write_row(
                  geo = CASE WHEN $18::float8 IS NULL THEN NULL
                             ELSE ST_SetSRID(ST_MakePoint($19, $18), 4326)::geography END,
                  geo_precision = $20, sentiment = $21, importance = $22, cluster_id = $23,
-                 doc = $24
+                 doc = $24, event_kind = $25, severity = $26, event_status = $27,
+                 event_ends_at = $28,
+                 footprint = CASE WHEN $29::text IS NULL THEN NULL
+                                  ELSE ST_GeomFromGeoJSON($29)::geography END
              WHERE id = $1 AND published_at = $2",
             id,
             item.published_at,
@@ -163,6 +184,11 @@ async fn write_row(
             f32::from(item.importance),
             item.cluster_id.map(Uuid::from),
             doc,
+            event_kind,
+            severity,
+            event_status,
+            event_ends_at,
+            footprint,
         )
         .execute(&mut **tx)
         .await?;
