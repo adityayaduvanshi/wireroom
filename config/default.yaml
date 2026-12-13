@@ -124,3 +124,15 @@ enricher:
   language:
     min_confidence: 0.5
     expected_language_weight: 20.0   # prior for the source's expected language
+  rules_dir: rules                   # category rules, entities, sentiment lexicon, stopwords
+  importance:                        # see docs/enrichment.md
+    tier_weight: 0.4
+    category_weight: 0.25
+    entity_weight: 0.15
+    place_weight: 0.2
+    cluster_boost: 0.25
+  clustering:
+    window: 36h
+    max_terms: 14
+    min_shared_terms: 3
+    min_similarity: 0.34

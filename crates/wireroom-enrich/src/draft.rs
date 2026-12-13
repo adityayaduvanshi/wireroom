@@ -50,6 +50,8 @@ pub struct Draft {
     pub classification: ClassificationMeta,
     /// Dedupe keys for storage.
     pub keys: Vec<String>,
+    /// Key terms for near-duplicate clustering.
+    pub terms: Vec<String>,
     /// Extras merged into `Item::extra`.
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
@@ -77,6 +79,7 @@ impl Draft {
             importance: Importance::clamped(0.0),
             classification: ClassificationMeta::default(),
             keys: Vec::new(),
+            terms: Vec::new(),
             extra: serde_json::Map::new(),
             raw,
         }

@@ -1,0 +1,14 @@
+# Function words ignored when extracting a story's key terms for near-duplicate clustering.
+# Lower case; one list per language (all lists apply to every item).
+
+en: [a, an, the, and, or, but, of, in, on, at, to, for, from, by, with, as, is, are, was, were, be, been, being, has, have, had, it, its, this, that, these, those, after, before, over, under, into, out, up, down, about, amid, says, said, say, will, would, could, should, can, may, might, new, more, most, than, not, no, his, her, their, they, he, she, we, you, who, what, when, where, why, how, all, any, some, just, also, other, first, two, three, one, year, years, day, days, week, today, latest, live, news, update, updates, report, reports, video, watch, photos, here, there, now, get, gets, set, take, make, makes, back, off, again, still, very, much, many, own, s]
+es: [el, la, los, las, un, una, unos, unas, de, del, al, y, o, en, por, para, con, sin, sobre, que, se, su, sus, es, son, fue, ha, han, lo, le, les, como, más, pero, ya, este, esta, estos, estas, tras, ante, entre, hasta, desde, cuando, qué, cómo, dice, según, nuevo, nueva, año, años, hoy]
+pt: [o, a, os, as, um, uma, de, do, da, dos, das, e, ou, em, no, na, nos, nas, por, para, com, sem, sobre, que, se, seu, sua, é, são, foi, ao, aos, à, às, como, mais, mas, já, este, esta, após, entre, até, desde, quando, diz, novo, nova, ano, anos, hoje]
+fr: [le, la, les, un, une, des, de, du, et, ou, en, dans, par, pour, avec, sans, sur, que, qui, se, son, sa, ses, est, sont, a, ont, au, aux, ce, cette, comme, plus, mais, après, avant, entre, selon, dit, nouveau, nouvelle, an, ans, aujourd'hui, l, d]
+de: [der, die, das, den, dem, des, ein, eine, einen, einem, einer, und, oder, in, im, an, am, auf, aus, bei, mit, nach, von, vom, zu, zum, zur, für, über, unter, gegen, ist, sind, war, wird, werden, hat, haben, sich, nicht, auch, als, wie, mehr, noch, nur, so, dass, er, sie, es, wir, neue, neuen, jahr, jahre, heute]
+it: [il, lo, la, i, gli, le, un, una, di, del, della, dei, e, o, in, nel, nella, per, con, su, che, si, è, sono, al, alla, come, più, ma, dopo, tra, fra, anno, anni, oggi]
+nl: [de, het, een, en, of, in, op, aan, van, voor, met, bij, naar, over, uit, is, zijn, was, wordt, heeft, hebben, niet, ook, als, dan, dat, die, er, nieuwe, jaar, vandaag]
+id: [dan, atau, di, ke, dari, yang, untuk, dengan, pada, dalam, ini, itu, adalah, akan, tidak, juga, sudah, telah, oleh, bagi, karena, saat, ia, mereka, kami, kita, para, jadi, baru, tahun, hari]
+ru: [и, в, во, на, с, со, по, к, ко, о, об, от, до, из, за, для, не, что, как, это, то, же, бы, был, была, были, будет, его, ее, их, он, она, они, мы, вы, а, но, или, у, при, после, также, году, года, лет]
+tr: [ve, veya, ile, bir, bu, şu, için, de, da, mi, mı, ne, gibi, daha, çok, olan, olarak, sonra, önce, yeni, yıl, bugün]
+pl: [i, w, we, na, z, ze, do, od, o, po, przez, dla, że, się, nie, jest, są, był, była, to, ten, ta, a, ale, lub, jak, czy, nowy, roku, dziś]

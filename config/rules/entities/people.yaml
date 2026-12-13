@@ -1,0 +1,71 @@
+# People dictionary. Matched as proper nouns. Prefer full names; surnames are listed as aliases only
+# when they are unambiguous in news. `country` is informational.
+
+people:
+  - { name: Donald Trump, aliases: [Trump], country: US }
+  - { name: JD Vance, aliases: [Vance], country: US }
+  - { name: Joe Biden, aliases: [Biden], country: US }
+  - { name: Kamala Harris, country: US }
+  - { name: Marco Rubio, aliases: [Rubio], country: US }
+  - { name: Elon Musk, aliases: [Musk], country: US }
+  - { name: Jerome Powell, country: US }
+  - { name: Mark Zuckerberg, aliases: [Zuckerberg], country: US }
+  - { name: Jensen Huang, country: US }
+  - { name: Sam Altman, aliases: [Altman], country: US }
+  - { name: Tim Cook, country: US }
+  - { name: Jeff Bezos, aliases: [Bezos], country: US }
+  - { name: Warren Buffett, aliases: [Buffett], country: US }
+  - { name: Taylor Swift, country: US }
+  - { name: Vladimir Putin, aliases: [Putin, Путин, Владимир Путин], country: RU }
+  - { name: Sergey Lavrov, aliases: [Lavrov, Лавров], country: RU }
+  - { name: Dmitry Peskov, aliases: [Peskov, Песков], country: RU }
+  - { name: Volodymyr Zelenskyy, aliases: [Zelenskyy, Zelensky, Selenskyj, Zelenski, Zelensky, Зеленский, Зеленський], country: UA }
+  - { name: Xi Jinping, aliases: [习近平], country: CN }
+  - { name: Li Qiang, country: CN }
+  - { name: Narendra Modi, aliases: [Modi, नरेंद्र मोदी, मोदी], country: IN }
+  - { name: Rahul Gandhi, country: IN }
+  - { name: Amit Shah, country: IN }
+  - { name: Shehbaz Sharif, country: PK }
+  - { name: Benjamin Netanyahu, aliases: [Netanyahu, Нетаньяху], country: IL }
+  - { name: Gadi Eisenkot, aliases: [Eisenkot, Айзенкот], country: IL }
+  - { name: Ali Khamenei, aliases: [Khamenei], country: IR }
+  - { name: Recep Tayyip Erdoğan, aliases: [Erdoğan, Erdogan, Эрдоган], country: TR }
+  - { name: Mohammed bin Salman, aliases: [MBS], country: SA }
+  - { name: Emmanuel Macron, aliases: [Macron, Макрон], country: FR }
+  - { name: Friedrich Merz, aliases: [Merz], country: DE }
+  - { name: Olaf Scholz, aliases: [Scholz], country: DE }
+  - { name: Keir Starmer, aliases: [Starmer], country: GB }
+  - { name: King Charles, aliases: [Charles III], country: GB }
+  - { name: Giorgia Meloni, aliases: [Meloni], country: IT }
+  - { name: Pedro Sánchez, country: ES }
+  - { name: Ursula von der Leyen, aliases: [von der Leyen], country: BE }
+  - { name: Christine Lagarde, aliases: [Lagarde], country: FR }
+  - { name: António Guterres, aliases: [Guterres, Antonio Guterres], country: PT }
+  - { name: Mark Rutte, aliases: [Rutte], country: NL }
+  - { name: Viktor Orbán, aliases: [Orbán, Orban], country: HU }
+  - { name: Donald Tusk, aliases: [Tusk], country: PL }
+  - { name: Luiz Inácio Lula da Silva, aliases: [Lula], country: BR }
+  - { name: Javier Milei, aliases: [Milei], country: AR }
+  - { name: Claudia Sheinbaum, aliases: [Sheinbaum], country: MX }
+  - { name: Gustavo Petro, aliases: [Petro], country: CO }
+  - { name: Nicolás Maduro, aliases: [Maduro], country: VE }
+  - { name: Mark Carney, aliases: [Carney], country: CA }
+  - { name: Anthony Albanese, aliases: [Albanese], country: AU }
+  - { name: Shigeru Ishiba, aliases: [Ishiba], country: JP }
+  - { name: Sanae Takaichi, aliases: [Takaichi], country: JP }
+  - { name: Lee Jae-myung, aliases: [이재명], country: KR }
+  - { name: Kim Jong Un, aliases: [Kim Jong-un, 김정은, Ким Чен Ын], country: KP }
+  - { name: Prabowo Subianto, aliases: [Prabowo], country: ID }
+  - { name: Anwar Ibrahim, country: MY }
+  - { name: Ferdinand Marcos Jr., aliases: [Marcos], country: PH }
+  - { name: Cyril Ramaphosa, aliases: [Ramaphosa], country: ZA }
+  - { name: Bola Tinubu, aliases: [Tinubu], country: NG }
+  - { name: William Ruto, aliases: [Ruto], country: KE }
+  - { name: Abdel Fattah el-Sisi, aliases: [Sisi, el-Sisi], country: EG }
+  - { name: Pope Leo XIV, aliases: [Pope Leo, León XIV, Leão XIV, Leo XIV], country: VA }
+  - { name: Bashar al-Assad, aliases: [Assad], country: SY }
+  - { name: Ahmed al-Sharaa, aliases: [al-Sharaa], country: SY }
+  - { name: Cristiano Ronaldo, aliases: [Ronaldo], country: PT }
+  - { name: Lionel Messi, aliases: [Messi], country: AR }
+  - { name: Virat Kohli, aliases: [Kohli], country: IN }
+  - { name: LeBron James, country: US }

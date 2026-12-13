@@ -1,0 +1,61 @@
+# Organisations dictionary. Matched as proper nouns; acronyms in upper case match case-sensitively.
+
+orgs:
+  - { name: United Nations, aliases: [UN, U.N., ONU, OON, ООН, Vereinte Nationen, Nations unies, Naciones Unidas, Nações Unidas, PBB] }
+  - { name: UN Security Council, aliases: [Security Council, Consejo de Seguridad, Conseil de sécurité] }
+  - { name: NATO, aliases: [OTAN, НАТО, Nato] }
+  - { name: European Union, aliases: [EU, UE, ЕС, Europäische Union, Unión Europea, Union européenne, União Europeia] }
+  - { name: European Commission, aliases: [Commission européenne, Comisión Europea, EU-Kommission] }
+  - { name: European Central Bank, aliases: [ECB, BCE, EZB] }
+  - { name: Federal Reserve, aliases: [Fed] }
+  - { name: International Monetary Fund, aliases: [IMF, FMI, МВФ, IWF] }
+  - { name: World Bank, aliases: [Banco Mundial, Banque mondiale, Weltbank] }
+  - { name: World Health Organization, aliases: [WHO, OMS, ВОЗ, WHO's] }
+  - { name: World Trade Organization, aliases: [WTO, OMC] }
+  - { name: OPEC, aliases: [OPEC+, ОПЕК] }
+  - { name: G7 }
+  - { name: G20 }
+  - { name: BRICS, aliases: [БРИКС] }
+  - { name: ASEAN }
+  - { name: African Union, aliases: [Union africaine] }
+  - { name: Arab League, aliases: [League of Arab States] }
+  - { name: International Criminal Court, aliases: [ICC, CPI] }
+  - { name: International Court of Justice, aliases: [ICJ, CIJ] }
+  - { name: Red Cross, aliases: [ICRC, Cruz Roja, Croix-Rouge] }
+  - { name: UNICEF }
+  - { name: UNHCR, aliases: [ACNUR] }
+  - { name: UNRWA }
+  - { name: Amnesty International }
+  - { name: Human Rights Watch }
+  - { name: Greenpeace }
+  - { name: FIFA }
+  - { name: UEFA }
+  - { name: IOC, aliases: [International Olympic Committee] }
+  - { name: Hamas, aliases: [Хамас, حماس] }
+  - { name: Hezbollah, aliases: [Hizbollah, Хезболла, حزب الله] }
+  - { name: Houthis, aliases: [Houthi, Ansar Allah, хуситы] }
+  - { name: Taliban, aliases: [Талибан] }
+  - { name: Islamic State, aliases: [ISIS, ISIL, Daesh, ИГИЛ] }
+  - { name: Wagner Group, aliases: [Wagner] }
+  - { name: FBI }
+  - { name: CIA }
+  - { name: Pentagon }
+  - { name: NASA }
+  - { name: ESA, aliases: [European Space Agency] }
+  - { name: ISRO }
+  - { name: Reserve Bank of India, aliases: [RBI] }
+  - { name: Bank of England, aliases: [BoE] }
+  - { name: Bank of Japan, aliases: [BOJ, BoJ] }
+  - { name: People's Bank of China, aliases: [PBOC] }
+  - { name: Bundesbank }
+  - { name: Kremlin, aliases: [Кремль] }
+  - { name: White House, aliases: [Casa Blanca, Maison Blanche, Weißes Haus, Белый дом] }
+  - { name: Bharatiya Janata Party, aliases: [BJP] }
+  - { name: Indian National Congress }
+  - { name: Democratic Party, aliases: [Democrats] }
+  - { name: Republican Party, aliases: [Republicans, GOP] }
+  - { name: Conservative Party, aliases: [Tories] }
+  - { name: Labour Party }
+  - { name: AfD, aliases: [Alternative für Deutschland] }
+  - { name: CDU }
+  - { name: SPD }

@@ -1,0 +1,174 @@
+# Company dictionary: names and aliases → ticker. Matched as proper nouns (capitalized) and whole
+# words. Tickers use the exchange's own symbol; `exchange` is the MIC-style short code used by the
+# markets milestone. Extend freely (no code change).
+
+companies:
+  # United States
+  - { name: Apple, aliases: [Apple Inc], ticker: AAPL, exchange: NASDAQ }
+  - { name: Microsoft, ticker: MSFT, exchange: NASDAQ }
+  - { name: Alphabet, aliases: [Google], ticker: GOOGL, exchange: NASDAQ }
+  - { name: Amazon, aliases: [Amazon.com, AWS], ticker: AMZN, exchange: NASDAQ }
+  - { name: Meta Platforms, aliases: [Meta, Facebook, Instagram, WhatsApp], ticker: META, exchange: NASDAQ }
+  - { name: Nvidia, aliases: [NVIDIA], ticker: NVDA, exchange: NASDAQ }
+  - { name: Tesla, ticker: TSLA, exchange: NASDAQ }
+  - { name: Netflix, ticker: NFLX, exchange: NASDAQ }
+  - { name: Intel, ticker: INTC, exchange: NASDAQ }
+  - { name: AMD, aliases: [Advanced Micro Devices], ticker: AMD, exchange: NASDAQ }
+  - { name: Broadcom, ticker: AVGO, exchange: NASDAQ }
+  - { name: Qualcomm, ticker: QCOM, exchange: NASDAQ }
+  - { name: Cisco, ticker: CSCO, exchange: NASDAQ }
+  - { name: Oracle, ticker: ORCL, exchange: NYSE }
+  - { name: Salesforce, ticker: CRM, exchange: NYSE }
+  - { name: IBM, ticker: IBM, exchange: NYSE }
+  - { name: Adobe, ticker: ADBE, exchange: NASDAQ }
+  - { name: Palantir, ticker: PLTR, exchange: NASDAQ }
+  - { name: Uber, ticker: UBER, exchange: NYSE }
+  - { name: Airbnb, ticker: ABNB, exchange: NASDAQ }
+  - { name: PayPal, ticker: PYPL, exchange: NASDAQ }
+  - { name: Visa, ticker: V, exchange: NYSE }
+  - { name: Mastercard, ticker: MA, exchange: NYSE }
+  - { name: JPMorgan, aliases: [JPMorgan Chase, JP Morgan], ticker: JPM, exchange: NYSE }
+  - { name: Goldman Sachs, ticker: GS, exchange: NYSE }
+  - { name: Morgan Stanley, ticker: MS, exchange: NYSE }
+  - { name: Bank of America, ticker: BAC, exchange: NYSE }
+  - { name: Citigroup, aliases: [Citi], ticker: C, exchange: NYSE }
+  - { name: Wells Fargo, ticker: WFC, exchange: NYSE }
+  - { name: BlackRock, ticker: BLK, exchange: NYSE }
+  - { name: Berkshire Hathaway, ticker: BRK.B, exchange: NYSE }
+  - { name: Exxon Mobil, aliases: [ExxonMobil, Exxon], ticker: XOM, exchange: NYSE }
+  - { name: Chevron, ticker: CVX, exchange: NYSE }
+  - { name: Boeing, ticker: BA, exchange: NYSE }
+  - { name: Lockheed Martin, ticker: LMT, exchange: NYSE }
+  - { name: General Motors, aliases: [GM], ticker: GM, exchange: NYSE }
+  - { name: Ford, aliases: [Ford Motor], ticker: F, exchange: NYSE }
+  - { name: Walmart, ticker: WMT, exchange: NYSE }
+  - { name: Costco, ticker: COST, exchange: NASDAQ }
+  - { name: Coca-Cola, ticker: KO, exchange: NYSE }
+  - { name: PepsiCo, ticker: PEP, exchange: NASDAQ }
+  - { name: McDonald's, ticker: MCD, exchange: NYSE }
+  - { name: Starbucks, ticker: SBUX, exchange: NASDAQ }
+  - { name: Nike, ticker: NKE, exchange: NYSE }
+  - { name: Disney, aliases: [Walt Disney], ticker: DIS, exchange: NYSE }
+  - { name: Pfizer, ticker: PFE, exchange: NYSE }
+  - { name: Johnson & Johnson, ticker: JNJ, exchange: NYSE }
+  - { name: Eli Lilly, aliases: [Lilly], ticker: LLY, exchange: NYSE }
+  - { name: Moderna, ticker: MRNA, exchange: NASDAQ }
+  - { name: Merck, ticker: MRK, exchange: NYSE }
+  - { name: UnitedHealth, ticker: UNH, exchange: NYSE }
+  - { name: Chevron, ticker: CVX, exchange: NYSE }
+  - { name: AT&T, ticker: T, exchange: NYSE }
+  - { name: Verizon, ticker: VZ, exchange: NYSE }
+  - { name: Comcast, ticker: CMCSA, exchange: NASDAQ }
+  - { name: Warner Bros. Discovery, aliases: [Warner Bros], ticker: WBD, exchange: NASDAQ }
+  - { name: Spotify, ticker: SPOT, exchange: NYSE }
+  - { name: Coinbase, ticker: COIN, exchange: NASDAQ }
+  - { name: Micron, ticker: MU, exchange: NASDAQ }
+  # Europe
+  - { name: SAP, ticker: SAP, exchange: XETRA }
+  - { name: Siemens, ticker: SIE, exchange: XETRA }
+  - { name: Volkswagen, aliases: [VW], ticker: VOW3, exchange: XETRA }
+  - { name: BMW, ticker: BMW, exchange: XETRA }
+  - { name: Mercedes-Benz, ticker: MBG, exchange: XETRA }
+  - { name: Porsche, ticker: P911, exchange: XETRA }
+  - { name: Allianz, ticker: ALV, exchange: XETRA }
+  - { name: Deutsche Bank, ticker: DBK, exchange: XETRA }
+  - { name: BASF, ticker: BAS, exchange: XETRA }
+  - { name: Bayer, ticker: BAYN, exchange: XETRA }
+  - { name: Lufthansa, ticker: LHA, exchange: XETRA }
+  - { name: Rheinmetall, ticker: RHM, exchange: XETRA }
+  - { name: Airbus, ticker: AIR, exchange: EPA }
+  - { name: LVMH, ticker: MC, exchange: EPA }
+  - { name: TotalEnergies, ticker: TTE, exchange: EPA }
+  - { name: L'Oréal, aliases: [L'Oreal], ticker: OR, exchange: EPA }
+  - { name: BNP Paribas, ticker: BNP, exchange: EPA }
+  - { name: Renault, ticker: RNO, exchange: EPA }
+  - { name: Stellantis, ticker: STLAM, exchange: MIL }
+  - { name: Ferrari, ticker: RACE, exchange: MIL }
+  - { name: ENI, aliases: [Eni], ticker: ENI, exchange: MIL }
+  - { name: UniCredit, ticker: UCG, exchange: MIL }
+  - { name: Nestlé, aliases: [Nestle], ticker: NESN, exchange: SIX }
+  - { name: Novartis, ticker: NOVN, exchange: SIX }
+  - { name: Roche, ticker: ROG, exchange: SIX }
+  - { name: UBS, ticker: UBSG, exchange: SIX }
+  - { name: ASML, ticker: ASML, exchange: AMS }
+  - { name: Shell, ticker: SHEL, exchange: LSE }
+  - { name: BP, ticker: BP., exchange: LSE }
+  - { name: HSBC, ticker: HSBA, exchange: LSE }
+  - { name: Barclays, ticker: BARC, exchange: LSE }
+  - { name: Lloyds Banking Group, aliases: [Lloyds], ticker: LLOY, exchange: LSE }
+  - { name: Vodafone, ticker: VOD, exchange: LSE }
+  - { name: AstraZeneca, ticker: AZN, exchange: LSE }
+  - { name: GSK, ticker: GSK, exchange: LSE }
+  - { name: Unilever, ticker: ULVR, exchange: LSE }
+  - { name: Rolls-Royce, ticker: RR., exchange: LSE }
+  - { name: BAE Systems, ticker: BA., exchange: LSE }
+  - { name: Tesco, ticker: TSCO, exchange: LSE }
+  - { name: Rio Tinto, ticker: RIO, exchange: LSE }
+  - { name: Glencore, ticker: GLEN, exchange: LSE }
+  - { name: Novo Nordisk, ticker: NOVO-B, exchange: CPH }
+  - { name: Maersk, ticker: MAERSK-B, exchange: CPH }
+  - { name: Equinor, ticker: EQNR, exchange: OSL }
+  - { name: Ericsson, ticker: ERIC-B, exchange: STO }
+  - { name: Nokia, ticker: NOKIA, exchange: HEL }
+  - { name: Spotify Technology, ticker: SPOT, exchange: NYSE }
+  - { name: Inditex, aliases: [Zara], ticker: ITX, exchange: BME }
+  - { name: Santander, aliases: [Banco Santander], ticker: SAN, exchange: BME }
+  - { name: Iberdrola, ticker: IBE, exchange: BME }
+  - { name: Telefónica, aliases: [Telefonica], ticker: TEF, exchange: BME }
+  - { name: Gazprom, aliases: [Газпром], ticker: GAZP, exchange: MOEX }
+  - { name: Rosneft, aliases: [Роснефть], ticker: ROSN, exchange: MOEX }
+  - { name: Lukoil, aliases: [Лукойл, ЛУКОЙЛ], ticker: LKOH, exchange: MOEX }
+  - { name: Sberbank, aliases: [Сбербанк, Сбер], ticker: SBER, exchange: MOEX }
+  # Asia-Pacific
+  - { name: Toyota, ticker: "7203", exchange: TSE }
+  - { name: Sony, ticker: "6758", exchange: TSE }
+  - { name: Nintendo, ticker: "7974", exchange: TSE }
+  - { name: SoftBank, ticker: "9984", exchange: TSE }
+  - { name: Honda, ticker: "7267", exchange: TSE }
+  - { name: Nissan, ticker: "7201", exchange: TSE }
+  - { name: Hitachi, ticker: "6501", exchange: TSE }
+  - { name: Samsung, aliases: [Samsung Electronics, 삼성전자], ticker: "005930", exchange: KRX }
+  - { name: SK Hynix, aliases: [SK하이닉스], ticker: "000660", exchange: KRX }
+  - { name: Hyundai, aliases: [Hyundai Motor, 현대차], ticker: "005380", exchange: KRX }
+  - { name: LG Electronics, ticker: "066570", exchange: KRX }
+  - { name: TSMC, aliases: [Taiwan Semiconductor], ticker: "2330", exchange: TWSE }
+  - { name: Foxconn, aliases: [Hon Hai], ticker: "2317", exchange: TWSE }
+  - { name: Alibaba, aliases: [阿里巴巴], ticker: "9988", exchange: HKEX }
+  - { name: Tencent, aliases: [腾讯], ticker: "0700", exchange: HKEX }
+  - { name: BYD, aliases: [比亚迪], ticker: "1211", exchange: HKEX }
+  - { name: Xiaomi, aliases: [小米], ticker: "1810", exchange: HKEX }
+  - { name: Huawei, aliases: [华为] }
+  - { name: Baidu, aliases: [百度], ticker: "9888", exchange: HKEX }
+  - { name: JD.com, ticker: "9618", exchange: HKEX }
+  - { name: CATL, ticker: "300750", exchange: SZSE }
+  - { name: Reliance Industries, aliases: [Reliance, RIL], ticker: RELIANCE, exchange: NSE }
+  - { name: Tata Consultancy Services, aliases: [TCS], ticker: TCS, exchange: NSE }
+  - { name: Infosys, ticker: INFY, exchange: NSE }
+  - { name: Wipro, ticker: WIPRO, exchange: NSE }
+  - { name: HDFC Bank, ticker: HDFCBANK, exchange: NSE }
+  - { name: ICICI Bank, ticker: ICICIBANK, exchange: NSE }
+  - { name: State Bank of India, aliases: [SBI], ticker: SBIN, exchange: NSE }
+  - { name: Adani Group, aliases: [Adani Enterprises, Adani], ticker: ADANIENT, exchange: NSE }
+  - { name: Tata Motors, ticker: TATAMOTORS, exchange: NSE }
+  - { name: Bharti Airtel, aliases: [Airtel], ticker: BHARTIARTL, exchange: NSE }
+  - { name: Larsen & Toubro, aliases: [L&T], ticker: LT, exchange: NSE }
+  - { name: BHP, ticker: BHP, exchange: ASX }
+  - { name: Commonwealth Bank, ticker: CBA, exchange: ASX }
+  - { name: Qantas, ticker: QAN, exchange: ASX }
+  - { name: Telkom Indonesia, ticker: TLKM, exchange: IDX }
+  - { name: Bank Central Asia, aliases: [BCA], ticker: BBCA, exchange: IDX }
+  - { name: Aramco, aliases: [Saudi Aramco], ticker: "2222", exchange: TADAWUL }
+  # Americas (ex-US)
+  - { name: Petrobras, ticker: PETR4, exchange: B3 }
+  - { name: Vale, ticker: VALE3, exchange: B3 }
+  - { name: Itaú, aliases: [Itau Unibanco], ticker: ITUB4, exchange: B3 }
+  - { name: Embraer, ticker: EMBR3, exchange: B3 }
+  - { name: Shopify, ticker: SHOP, exchange: TSX }
+  - { name: Royal Bank of Canada, aliases: [RBC], ticker: RY, exchange: TSX }
+  - { name: MercadoLibre, aliases: [Mercado Libre], ticker: MELI, exchange: NASDAQ }
+  - { name: América Movil, aliases: [América Móvil], ticker: AMXB, exchange: BMV }
+  - { name: Pemex }
+  - { name: OpenAI }
+  - { name: Anthropic }
+  - { name: SpaceX }
+  - { name: ByteDance, aliases: [TikTok] }

@@ -40,8 +40,15 @@ fn pipeline() -> &'static Pipeline {
                 min_confidence: 0.5,
                 expected_language_weight: 20.0,
             },
+            rules_dir: "rules".into(),
+            importance: wireroom_config::ImportanceConfig::default(),
+            clustering: wireroom_config::ClusteringConfig::default(),
         };
-        Pipeline::standard(taxonomy(), &cfg)
+        let tax = taxonomy();
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config/taxonomy");
+        let rules = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config/rules");
+        let knowledge = crate::Knowledge::load(&dir, &rules, &tax).unwrap();
+        Pipeline::standard(tax, &cfg, knowledge)
     })
 }
 
@@ -133,7 +140,12 @@ fn enriches_english_item_with_source_defaults() {
             .collect::<Vec<_>>(),
         vec!["world", "climate change"]
     );
-    assert!((f32::from(item.importance) - 0.5).abs() < 1e-6);
+    // 0.4 × tier-2 factor 0.8 + 0.25 × politics 0.8 (no entities, no named place).
+    assert!(
+        (f32::from(item.importance) - 0.52).abs() < 1e-4,
+        "{:?}",
+        item.importance
+    );
     assert_eq!(item.extra["guid"], "g-1");
     // Placed near the UK centroid (55.4, -3.4), jittered, deterministic.
     let geo = item.geo.unwrap();
@@ -206,7 +218,7 @@ fn subcategory_default_implies_top_level_and_aliases_resolve() {
     let mut defaults = gb_politics();
     defaults.category = Some(CategoryId::parse("technology").unwrap()); // alias of science-technology
     let item = pipeline()
-        .run(raw("Chipmaker unveils new processor", None, defaults), NOW)
+        .run(raw("Quarterly update published", None, defaults), NOW)
         .unwrap()
         .item;
     assert_eq!(
@@ -262,7 +274,12 @@ fn stage_order_is_stable() {
             "dedupe_keys",
             "language",
             "source_defaults",
-            "geo_centroid"
+            "geo",
+            "categories",
+            "entities",
+            "sentiment",
+            "importance",
+            "key_terms"
         ]
     );
 }
@@ -304,4 +321,161 @@ fn clearly_different_language_still_wins_over_the_prior() {
         .unwrap()
         .item;
     assert_eq!(item.language.as_str(), "ja");
+}
+
+#[test]
+fn places_story_where_the_headline_says() {
+    let enriched = pipeline()
+        .run(
+            raw(
+                "Earthquake shakes Istanbul as residents flee buildings",
+                None,
+                gb_politics(),
+            ),
+            NOW,
+        )
+        .unwrap();
+    let item = &enriched.item;
+    assert_eq!(item.region.country.as_ref().unwrap().as_str(), "TR");
+    assert_eq!(item.region.city.as_deref(), Some("Istanbul"));
+    assert_eq!(item.geo_precision, Some(wireroom_core::GeoPrecision::City));
+    assert_eq!(
+        item.scope,
+        Some(GeoScope::International),
+        "UK source, Turkish story"
+    );
+    let p = item.classification.get(ClassifiedField::Region).unwrap();
+    assert_eq!(p.source, ProvenanceSource::Gazetteer);
+    assert!(p.detail.as_deref().unwrap().contains("Istanbul"));
+    let geo = item.geo.unwrap();
+    assert!(
+        (geo.lat() - 41.0).abs() < 0.2 && (geo.lon() - 28.95).abs() < 0.2,
+        "{geo:?}"
+    );
+}
+
+fn classify(title: &str, summary: Option<&str>) -> wireroom_core::Item {
+    pipeline()
+        .run(raw(title, summary, SourceDefaults::default()), NOW)
+        .unwrap()
+        .item
+}
+
+#[test]
+fn rules_assign_categories_in_many_languages() {
+    let cases = [
+        (
+            "Liverpool striker scores twice as Premier League leaders win",
+            "sport",
+        ),
+        (
+            "Earthquake of magnitude 6.1 shakes western Turkey",
+            "disaster",
+        ),
+        (
+            "Inflation eases as central bank holds interest rates",
+            "economy-business",
+        ),
+        (
+            "Polizei nimmt Verdächtige nach Messerangriff fest",
+            "crime-law",
+        ),
+        (
+            "Elecciones presidenciales: así votaron los ciudadanos",
+            "politics",
+        ),
+        ("Ракетный удар по Харькову: есть погибшие", "conflict"),
+        ("Hujan lebat dan banjir melanda Jakarta", "disaster"),
+        (
+            "Le gouvernement présente son projet de loi sur les retraites",
+            "politics",
+        ),
+    ];
+    for (title, expected) in cases {
+        let item = classify(title, None);
+        assert_eq!(
+            item.category
+                .as_ref()
+                .map(wireroom_core::CategoryId::as_str),
+            Some(expected),
+            "{title}"
+        );
+        assert_eq!(
+            item.classification
+                .get(ClassifiedField::Category)
+                .unwrap()
+                .source,
+            ProvenanceSource::Rule,
+            "{title}"
+        );
+    }
+    let election = classify("Voters queue at polling stations in tight election", None);
+    assert_eq!(
+        election
+            .subcategory
+            .as_ref()
+            .map(wireroom_core::CategoryId::as_str),
+        Some("election")
+    );
+    // No clear signal: no category is invented.
+    assert!(
+        classify("Things to know this morning", None)
+            .category
+            .is_none()
+    );
+}
+
+#[test]
+fn entities_sentiment_terms_and_importance() {
+    let item = classify(
+        "Putin and Zelensky agree holiday ceasefire after UN talks",
+        Some("Shares of Rheinmetall and Lockheed Martin fell as investors weighed the deal."),
+    );
+    assert!(item.entities.people.contains(&"Vladimir Putin".to_owned()));
+    assert!(
+        item.entities
+            .people
+            .contains(&"Volodymyr Zelenskyy".to_owned())
+    );
+    assert!(item.entities.orgs.contains(&"United Nations".to_owned()));
+    let tickers: Vec<&str> = item
+        .entities
+        .tickers
+        .iter()
+        .map(wireroom_core::Symbol::as_str)
+        .collect();
+    assert_eq!(tickers, vec!["RHM", "LMT"]);
+    assert!(item.sentiment.is_some());
+    // An apple is fruit, not the company (proper-noun matching).
+    assert_eq!(
+        classify("Eat an apple a day, doctors say", None)
+            .entities
+            .tickers,
+        [] as [wireroom_core::Symbol; 0]
+    );
+
+    let grim = classify("Flood kills dozens, thousands injured", None);
+    assert!(f32::from(grim.sentiment.unwrap()) < -0.5);
+
+    let enriched = pipeline()
+        .run(
+            raw(
+                "Trump signs bill to avert government shutdown",
+                None,
+                SourceDefaults::default(),
+            ),
+            NOW,
+        )
+        .unwrap();
+    assert!(
+        enriched.terms.contains(&"shutdown".to_owned()),
+        "{:?}",
+        enriched.terms
+    );
+    assert!(
+        enriched.terms.contains(&"@donald trump".to_owned()),
+        "{:?}",
+        enriched.terms
+    );
+    assert!(!enriched.terms.contains(&"to".to_owned()));
 }

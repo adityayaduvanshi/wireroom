@@ -21,9 +21,9 @@ pub use app::{
 pub use duration::HumanDuration;
 pub use load::{ConfigError, ConfigLoader};
 pub use pipeline::{
-    CircuitBreakerConfig, DomainLimits, EnricherConfig, FetchConfig, IngestConfig,
-    LanguageDetectionConfig, PollDefaults, RateLimitBackend, RobotsConfig, SourcesConfig,
-    StreamConfig, StreamsConfig,
+    CircuitBreakerConfig, ClusteringConfig, DomainLimits, EnricherConfig, FetchConfig,
+    ImportanceConfig, IngestConfig, LanguageDetectionConfig, PollDefaults, RateLimitBackend,
+    RobotsConfig, SourcesConfig, StreamConfig, StreamsConfig,
 };
 pub use secret::Secret;
 pub use taxonomy::{TaxonomyLoadError, load_taxonomy, load_taxonomy_data};

@@ -7,10 +7,13 @@ use time::OffsetDateTime;
 use wireroom_config::EnricherConfig;
 use wireroom_core::{Item, RawItem, Taxonomy};
 
-use crate::draft::Draft;
-use crate::stages::{
-    DedupeKeysStage, GeoCentroidStage, LanguageStage, NormalizeStage, SourceDefaultsStage,
+use crate::classify::{
+    CategoryRulesStage, EntityStage, ImportanceStage, KeyTermsStage, SentimentStage,
 };
+use crate::draft::Draft;
+use crate::geo::GeoStage;
+use crate::knowledge::Knowledge;
+use crate::stages::{DedupeKeysStage, LanguageStage, NormalizeStage, SourceDefaultsStage};
 
 /// Context shared by all stages for one item.
 pub struct StageContext<'a> {
@@ -52,6 +55,8 @@ pub struct Enriched {
     pub item: Item,
     /// Dedupe keys for storage.
     pub keys: Vec<String>,
+    /// Key terms for near-duplicate clustering.
+    pub terms: Vec<String>,
 }
 
 /// Processing failed permanently.
@@ -76,9 +81,13 @@ impl Pipeline {
         Self { stages, taxonomy }
     }
 
-    /// The standard pipeline: normalize → dedupe keys → language → source defaults →
-    /// country-centroid geo.
-    pub fn standard(taxonomy: Arc<Taxonomy>, config: &EnricherConfig) -> Self {
+    /// The standard pipeline: normalize → dedupe keys → language → source defaults → geo →
+    /// categories → entities → sentiment → importance → key terms.
+    pub fn standard(
+        taxonomy: Arc<Taxonomy>,
+        config: &EnricherConfig,
+        knowledge: Arc<Knowledge>,
+    ) -> Self {
         Self::new(
             vec![
                 Box::new(NormalizeStage {
@@ -90,7 +99,12 @@ impl Pipeline {
                     config.language.expected_language_weight,
                 )),
                 Box::new(SourceDefaultsStage),
-                Box::new(GeoCentroidStage),
+                Box::new(GeoStage::new(Arc::clone(&knowledge))),
+                Box::new(CategoryRulesStage::new(Arc::clone(&knowledge))),
+                Box::new(EntityStage::new(Arc::clone(&knowledge))),
+                Box::new(SentimentStage::new(Arc::clone(&knowledge))),
+                Box::new(ImportanceStage::new(config.importance.clone())),
+                Box::new(KeyTermsStage::new(knowledge, config.clustering.max_terms)),
             ],
             taxonomy,
         )
@@ -128,10 +142,11 @@ impl Pipeline {
             }
         }
         let keys = draft.keys.clone();
+        let terms = draft.terms.clone();
         let item = draft.into_item(now).map_err(|e| PipelineError {
             stage: "build",
             error: e.to_string(),
         })?;
-        Ok(Enriched { item, keys })
+        Ok(Enriched { item, keys, terms })
     }
 }

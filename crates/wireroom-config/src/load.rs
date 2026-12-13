@@ -96,6 +96,9 @@ impl ConfigLoader {
         if config.taxonomy.dir.is_relative() {
             config.taxonomy.dir = self.dir.join(&config.taxonomy.dir);
         }
+        if config.enricher.rules_dir.is_relative() {
+            config.enricher.rules_dir = self.dir.join(&config.enricher.rules_dir);
+        }
         if config.sources.dir.is_relative() {
             config.sources.dir = self.dir.join(&config.sources.dir);
         }

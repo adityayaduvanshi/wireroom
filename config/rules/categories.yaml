@@ -1,0 +1,1902 @@
+# Keyword rules for IPTC Media Topic categories (data, not code: edit and restart the enricher).
+#
+# Matching (wireroom-enrich `CategoryRulesStage`):
+#   * terms are case-insensitive whole words or phrases; `word*` matches any word starting with
+#     `word` (e.g. `elect*` → election, electoral, elected); Chinese/Japanese terms match anywhere;
+#   * a term found in the title scores 2 × weight, in the summary 1 × weight (each term counted once);
+#   * a rule's score adds to its category; the best category wins if it reaches `min_score` and
+#     beats the runner-up by `margin`; the best subcategory rule inside that category sets the
+#     subcategory;
+#   * the result replaces a source default only if its confidence is higher (see `confidence`).
+#
+# Terms of all languages apply to every item: keep terms specific (multi-letter, not common words
+# in another language). Languages are grouped by comments for maintenance only. Terms written in
+# upper case with at most 5 letters (AI, IA, KI, WHO, TB, COP*) match case-sensitively.
+
+min_score: 2
+margin: 0.5
+confidence:
+  base: 0.45
+  per_point: 0.08
+  max: 0.9
+
+rules:
+  # ------------------------------------------------------------------ sport
+  - id: sport-general
+    category: sport
+    terms:
+      # en
+      - football
+      - soccer
+      - cricket
+      - tennis
+      - basketball
+      - baseball
+      - rugby
+      - hockey
+      - golf
+      - cycling
+      - athletics
+      - marathon
+      - boxing
+      - wrestling
+      - motorsport
+      - "Formula 1"
+      - F1
+      - Grand Prix
+      - Olympic*
+      - Paralympic*
+      - World Cup
+      - Champions League
+      - Premier League
+      - La Liga
+      - Bundesliga
+      - Serie A
+      - Ligue 1
+      - IPL
+      - NBA
+      - NFL
+      - NHL
+      - MLB
+      - UFC
+      - FIFA
+      - UEFA
+      - ICC
+      - striker
+      - goalkeeper
+      - midfielder
+      - defender*
+      - batsman
+      - bowler
+      - wicket*
+      - innings
+      - quarterback
+      - touchdown
+      - transfer window
+      - head coach
+      - semi-final*
+      - semifinal*
+      - quarter-final*
+      - quarterfinal*
+      - tournament
+      - championship*
+      - medal*
+      - league leaders
+      - hat-trick
+      - padel
+      - snooker
+      - darts
+      - skiing
+      - badminton
+      - volleyball
+      - handball
+      - esports
+      # es / pt
+      - fútbol
+      - futebol
+      - baloncesto
+      - basquete
+      - tenista
+      - futbolista
+      - jogador
+      - jugador*
+      - entrenador
+      - técnico do
+      - goleador
+      - golazo
+      - campeonato
+      - torneo
+      - copa del mundo
+      - Copa Libertadores
+      - Copa América
+      - partido de
+      - selección
+      - seleção
+      - Brasileirão
+      - clásico
+      - liguilla
+      - voleibol
+      - vôlei
+      # fr
+      - footballeur
+      - entraîneur
+      - match nul
+      - Coupe du monde
+      - sélectionneur
+      - tennisman
+      # de
+      - Fußball
+      - Fussball
+      - Trainer
+      - Torwart
+      - Stürmer
+      - Spieltag
+      - Weltmeisterschaft
+      - Tabellenführer
+      - Eishockey
+      - Handball-*
+      # it
+      - calcio
+      - allenatore
+      - calciomercato
+      - scudetto
+      # nl
+      - voetbal
+      - Eredivisie
+      - wielrenn*
+      # id
+      - sepak bola
+      - Timnas
+      - pebulu tangkis
+      - Liga 1
+      # ru / uk / pl / tr
+      - футбол*
+      - хоккей*
+      - теннис*
+      - матч*
+      - сборн*
+      - чемпионат*
+      - тренер*
+      - piłk*
+      - reprezentacj*
+      - futbol
+      - Süper Lig
+      - teknik direktör
+      # other scripts
+      - كرة القدم
+      - مباراة
+      - क्रिकेट
+      - फुटबॉल
+      - 足球
+      - 比赛
+      - サッカー
+      - 野球
+      - 축구
+      - 야구
+
+  # ------------------------------------------------------------------ politics
+  - id: politics-election
+    category: politics
+    subcategory: election
+    weight: 1.5
+    terms:
+      - election*
+      - electoral
+      - ballot*
+      - polling station*
+      - voter*
+      - vote count
+      - runoff
+      - by-election
+      - primaries
+      - referendum
+      - campaign trail
+      - elecci*
+      - eleições
+      - eleição
+      - votación
+      - urnas
+      - élection*
+      - scrutin
+      - présidentielle
+      - législatives
+      - Wahl
+      - Wahlen
+      - Bundestagswahl
+      - Landtagswahl
+      - Wahlkampf
+      - elezioni
+      - verkiezing*
+      - pemilu
+      - pilkada
+      - Pilpres
+      - выбор*
+      - wybor*
+      - seçim*
+      - انتخابات
+      - चुनाव
+      - 选举
+      - 選挙
+      - 선거
+  - id: politics-government
+    category: politics
+    subcategory: government
+    terms:
+      - government
+      - parliament*
+      - lawmaker*
+      - legislat*
+      - senator*
+      - Senate
+      - Congress
+      - congressman
+      - congresswoman
+      - cabinet
+      - minister*
+      - prime minister
+      - president*
+      - presidency
+      - opposition
+      - coalition
+      - ruling party
+      - impeach*
+      - no-confidence
+      - shutdown
+      - executive order
+      - White House
+      - Kremlin
+      - Downing Street
+      - Lok Sabha
+      - Rajya Sabha
+      - BJP
+      - Congress party
+      - Democrats
+      - Republicans
+      - GOP
+      - Tories
+      - Labour Party
+      - gobierno
+      - governo
+      - gouvernement
+      - Regierung
+      - Bundestag
+      - Bundesregierung
+      - Kanzler*
+      - Minister*
+      - Parlament*
+      - parlamento
+      - Parlement
+      - Assemblée nationale
+      - presidente
+      - ministro
+      - senado
+      - diputad*
+      - deputado
+      - prefeito
+      - alcalde
+      - governador
+      - gobernador
+      - regering
+      - kabinet
+      - pemerintah
+      - menteri
+      - presiden
+      - DPR
+      - правительств*
+      - президент*
+      - министр*
+      - Госдум*
+      - депутат*
+      - rząd
+      - premier
+      - Sejm
+      - hükümet
+      - bakan*
+      - Cumhurbaşkanı
+      - TBMM
+      - الحكومة
+      - البرلمان
+      - सरकार
+      - संसद
+      - 政府
+      - 国会
+      - 정부
+      - 국회
+  - id: politics-policy
+    category: politics
+    subcategory: government-policy
+    terms:
+      - bill
+      - legislation
+      - policy
+      - reform
+      - budget
+      - tariff*
+      - sanction*
+      - regulation*
+      - Gesetz*
+      - reforma
+      - projeto de lei
+      - proyecto de ley
+      - projet de loi
+      - réforme
+      - RUU
+      - законопроект*
+      - ustaw*
+      - kanun teklifi
+  - id: politics-international
+    category: politics
+    subcategory: international-relations
+    terms:
+      - diplomat*
+      - summit
+      - bilateral
+      - foreign minister
+      - foreign policy
+      - embassy
+      - ambassador*
+      - envoy
+      - treaty
+      - G7
+      - G20
+      - NATO
+      - United Nations
+      - UN Security Council
+      - BRICS
+      - ASEAN
+      - European Union
+      - Brussels
+      - cumbre
+      - cúpula
+      - canciller*
+      - embajad*
+      - sommet
+      - diplomatie
+      - Gipfel*
+      - Außenminister*
+      - Botschaft*
+      - vertice
+      - KTT
+      - дипломат*
+      - саммит*
+      - посол*
+      - МИД
+      - zirve
+      - büyükelçi*
+      - قمة
+      - 外交
+      - 外務
+      - 외교
+
+  # ------------------------------------------------------------------ conflict
+  - id: conflict-armed
+    category: conflict
+    subcategory: armed-conflict
+    weight: 1.5
+    terms:
+      - war
+      - wars
+      - warfare
+      - military
+      - troops
+      - soldier*
+      - army
+      - airstrike*
+      - air strike*
+      - missile*
+      - drone strike*
+      - drones
+      - shelling
+      - offensive
+      - ceasefire
+      - frontline
+      - front line
+      - invasion
+      - rebels
+      - militant*
+      - insurgen*
+      - artillery
+      - Hamas
+      - Hezbollah
+      - Houthi*
+      - IDF
+      - Pentagon
+      - guerra
+      - militar*
+      - tropas
+      - soldados
+      - ataque
+      - misil*
+      - míssil
+      - cessar-fogo
+      - alto el fuego
+      - guerre
+      - armée
+      - soldats
+      - frappe*
+      - cessez-le-feu
+      - Krieg*
+      - Militär*
+      - Soldaten
+      - Bundeswehr
+      - Angriff*
+      - Raketen*
+      - Waffenruhe
+      - Waffenstillstand
+      - esercito
+      - oorlog
+      - leger
+      - perang
+      - militer
+      - tentara
+      - serangan
+      - войн*
+      - военн*
+      - ВСУ
+      - СВО
+      - обстрел*
+      - ракет*
+      - беспилотник*
+      - атак*
+      - удар*
+      - wojn*
+      - wojsk*
+      - savaş*
+      - asker*
+      - ordu
+      - الحرب
+      - غارة
+      - صاروخ
+      - युद्ध
+      - सेना
+      - 战争
+      - 军队
+      - 戦争
+      - 軍
+      - 전쟁
+      - 군대
+  - id: conflict-terror
+    category: conflict
+    subcategory: act-of-terror
+    weight: 1.5
+    terms:
+      - terror*
+      - suicide bomb*
+      - jihadist*
+      - Islamic State
+      - ISIS
+      - al-Qaeda
+      - terroris*
+      - Terror*
+      - Anschlag
+      - teroris*
+      - теракт*
+      - террорист*
+      - terör*
+      - إرهاب*
+  - id: conflict-unrest
+    category: conflict
+    subcategory: civil-unrest
+    terms:
+      - protest*
+      - riot*
+      - demonstrators
+      - tear gas
+      - unrest
+      - manifestaci*
+      - protestas
+      - manifestantes
+      - manifestation*
+      - émeutes
+      - Proteste
+      - Demonstration*
+      - Krawall*
+      - demonstrasi
+      - unjuk rasa
+      - протест*
+      - митинг*
+      - protesty
+      - eylem*
+      - احتجاج*
+  - id: conflict-peace
+    category: conflict
+    subcategory: peace-process
+    terms:
+      - peace talks
+      - peace deal
+      - peace plan
+      - truce
+      - negociaciones de paz
+      - acuerdo de paz
+      - pourparlers de paix
+      - Friedensgespräch*
+      - Friedensplan
+      - мирные переговоры
+      - мирных переговоров
+      - перемирие
+
+  # ------------------------------------------------------------------ crime / law
+  - id: crime
+    category: crime-law
+    subcategory: crime
+    weight: 1.2
+    terms:
+      - murder*
+      - killed
+      - stabbed
+      - stabbing
+      - shooting
+      - gunman
+      - robbery
+      - theft
+      - fraud*
+      - scam*
+      - kidnap*
+      - rape*
+      - smuggl*
+      - drug trafficking
+      - cartel
+      - homicide
+      - assault
+      - hacker*
+      - ransomware
+      - data breach*
+      - asesin*
+      - homicidio
+      - robo
+      - estafa
+      - secuestr*
+      - narcotráfico
+      - tiroteo
+      - assassin*
+      - assalto
+      - tráfico de drogas
+      - meurtre
+      - escroquerie
+      - fusillade
+      - Mord*
+      - Diebstahl
+      - Betrug*
+      - Raub*
+      - Messerangriff
+      - omicidio
+      - truffa
+      - moord
+      - pembunuhan
+      - pencurian
+      - penipuan
+      - narkoba
+      - убийств*
+      - мошенни*
+      - краж*
+      - похищени*
+      - zabójstw*
+      - oszust*
+      - cinayet*
+      - dolandırıc*
+      - جريمة
+      - قتل
+      - हत्या
+      - 犯罪
+      - 殺人
+      - 살인
+  - id: law-enforcement
+    category: crime-law
+    subcategory: law-enforcement
+    terms:
+      - police
+      - arrested
+      - arrest*
+      - detained
+      - suspect*
+      - investigation
+      - raid
+      - FBI
+      - policía
+      - polícia
+      - detenid*
+      - presos
+      - preso
+      - police
+      - interpellé*
+      - gendarmerie
+      - Polizei
+      - festgenommen
+      - Festnahme
+      - Ermittlung*
+      - polizia
+      - arrestat*
+      - politie
+      - polisi
+      - ditangkap
+      - полици*
+      - задержан*
+      - policj*
+      - zatrzyma*
+      - polis
+      - gözaltı*
+      - الشرطة
+      - पुलिस
+      - 警方
+      - 警察
+      - 경찰
+  - id: judiciary
+    category: crime-law
+    subcategory: judiciary
+    terms:
+      - court
+      - judge
+      - trial
+      - verdict
+      - sentenced
+      - lawsuit
+      - Supreme Court
+      - High Court
+      - prosecutor*
+      - indict*
+      - convicted
+      - acquitted
+      - appeal court
+      - tribunal
+      - juez
+      - jueza
+      - juicio
+      - fiscal*
+      - condenad*
+      - sentencia
+      - STF
+      - juiz
+      - julgamento
+      - condamné
+      - procès
+      - juge
+      - Gericht*
+      - Richter*
+      - Urteil*
+      - Staatsanwalt*
+      - verurteilt
+      - tribunale
+      - processo
+      - rechter
+      - rechtbank
+      - pengadilan
+      - hakim
+      - jaksa
+      - divonis
+      - суд*
+      - приговор*
+      - прокурор*
+      - sąd*
+      - wyrok
+      - mahkeme*
+      - savcı*
+      - المحكمة
+      - अदालत
+      - 法院
+      - 裁判
+      - 법원
+
+  # ------------------------------------------------------------------ economy / business
+  - id: markets
+    category: economy-business
+    subcategory: market-and-exchange
+    weight: 1.3
+    terms:
+      - stocks
+      - shares
+      - stock market
+      - Wall Street
+      - Nasdaq
+      - "S&P 500"
+      - Dow Jones
+      - FTSE
+      - DAX
+      - Nikkei
+      - Sensex
+      - Nifty
+      - bond yield*
+      - Treasur*
+      - forex
+      - currency
+      - dollar
+      - rupee
+      - yen
+      - bitcoin
+      - crypto*
+      - oil prices
+      - Brent
+      - gold price*
+      - investors
+      - IPO
+      - bolsa
+      - acciones
+      - ações
+      - Ibovespa
+      - Bourse
+      - CAC 40
+      - Börse
+      - Aktie*
+      - Anleger
+      - borsa
+      - beurs
+      - saham
+      - IHSG
+      - rupiah
+      - биржа
+      - акци*
+      - рубл*
+      - курс доллара
+      - giełd*
+      - akcj*
+      - borsa İstanbul
+      - dolar
+      - البورصة
+      - शेयर बाजार
+      - 股市
+      - 株価
+      - 주식
+  - id: economy
+    category: economy-business
+    subcategory: economy
+    weight: 1.2
+    terms:
+      - economy
+      - economic*
+      - inflation
+      - interest rate*
+      - central bank
+      - Federal Reserve
+      - the Fed
+      - ECB
+      - RBI
+      - GDP
+      - recession
+      - growth forecast
+      - trade deficit
+      - exports
+      - imports
+      - IMF
+      - World Bank
+      - fiscal
+      - economía
+      - economia
+      - inflación
+      - inflação
+      - tasas de interés
+      - juros
+      - Banco Central
+      - PIB
+      - économie
+      - croissance
+      - Wirtschaft*
+      - Konjunktur
+      - Zinsen
+      - Leitzins
+      - EZB
+      - Bundesbank
+      - Haushalt*
+      - economia
+      - BCE
+      - economie
+      - ekonomi
+      - inflasi
+      - suku bunga
+      - Bank Indonesia
+      - экономик*
+      - инфляци*
+      - ВВП
+      - ЦБ
+      - Центробанк
+      - ключевая ставка
+      - ключевую ставку
+      - ключевой ставки
+      - gospodar*
+      - inflacj*
+      - ekonomi
+      - enflasyon
+      - faiz
+      - Merkez Bankası
+      - الاقتصاد
+      - التضخم
+      - अर्थव्यवस्था
+      - महंगाई
+      - 经济
+      - 通胀
+      - 経済
+      - 경제
+  - id: business
+    category: economy-business
+    subcategory: business-enterprise
+    terms:
+      - company
+      - companies
+      - CEO
+      - chief executive
+      - profit*
+      - revenue
+      - earnings
+      - quarterly results
+      - merger
+      - acquisition
+      - takeover
+      - layoff*
+      - startup*
+      - start-up*
+      - bankruptcy
+      - shareholders
+      - deal worth
+      - empresa*
+      - compañía
+      - lucro
+      - ganancias
+      - fusión
+      - adquisición
+      - entreprise*
+      - chiffre d'affaires
+      - bénéfice*
+      - Unternehmen*
+      - Konzern*
+      - Umsatz
+      - Gewinn*
+      - Übernahme
+      - Insolvenz
+      - azienda
+      - bedrijf*
+      - perusahaan
+      - laba
+      - компани*
+      - прибыл*
+      - выручк*
+      - firma
+      - spółk*
+      - şirket*
+      - الشركة
+      - कंपनी
+      - 公司
+      - 企業
+      - 기업
+
+  # ------------------------------------------------------------------ labour
+  - id: labour
+    category: labour
+    weight: 1.2
+    terms:
+      - walkout
+      - on strike
+      - general strike
+      - strike action
+      - trade union*
+      - labor union*
+      - labour union*
+      - wage*
+      - minimum wage
+      - unemployment
+      - jobless
+      - jobs report
+      - workers
+      - pension*
+      - retirement age
+      - huelga
+      - sindicat*
+      - salario mínimo
+      - salário mínimo
+      - desempleo
+      - desemprego
+      - grève
+      - syndicat*
+      - chômage
+      - Streik*
+      - Gewerkschaft*
+      - Tarif*
+      - Arbeitslos*
+      - sciopero
+      - staking
+      - mogok
+      - buruh
+      - pengangguran
+      - забастовк*
+      - безработиц*
+      - зарплат*
+      - strajk*
+      - grev
+      - asgari ücret
+      - إضراب
+      - हड़ताल
+      - 罢工
+      - ストライキ
+      - 파업
+
+  # ------------------------------------------------------------------ disaster / accidents
+  - id: disaster
+    category: disaster
+    subcategory: disaster-disaster
+    weight: 1.6
+    terms:
+      - earthquake*
+      - quake
+      - tsunami
+      - flood*
+      - flooding
+      - landslide*
+      - wildfire*
+      - bushfire*
+      - hurricane*
+      - cyclone*
+      - typhoon*
+      - tornado*
+      - volcano*
+      - eruption
+      - drought
+      - avalanche
+      - famine
+      - terremoto*
+      - sismo
+      - inundaci*
+      - enchente*
+      - deslizamiento
+      - incendio forestal
+      - incêndio
+      - huracán
+      - furacão
+      - séisme
+      - tremblement de terre
+      - inondation*
+      - incendie*
+      - ouragan
+      - Erdbeben
+      - Überschwemmung*
+      - Hochwasser
+      - Waldbrand*
+      - Wirbelsturm
+      - alluvione
+      - aardbeving
+      - overstroming*
+      - gempa*
+      - banjir
+      - tanah longsor
+      - kebakaran hutan
+      - erupsi
+      - землетрясени*
+      - наводнени*
+      - пожар*
+      - извержени*
+      - trzęsienie ziemi
+      - powódź
+      - deprem*
+      - sel felaketi
+      - orman yangın*
+      - زلزال
+      - فيضان*
+      - भूकंप
+      - बाढ़
+      - 地震
+      - 洪水
+      - 台风
+      - 台風
+      - 지진
+      - 홍수
+  - id: accident
+    category: disaster
+    subcategory: accident-and-emergency-incident
+    weight: 1.3
+    terms:
+      - crash
+      - plane crash
+      - collision
+      - derail*
+      - explosion
+      - blast
+      - blaze
+      - capsized
+      - shipwreck
+      - accidente
+      - acidente
+      - explosión
+      - explosão
+      - incendio
+      - accident
+      - explosion
+      - Unfall
+      - Unglück
+      - Explosion
+      - Absturz
+      - incidente
+      - ongeluk
+      - kecelakaan
+      - ledakan
+      - kebakaran
+      - авари*
+      - ДТП
+      - крушени*
+      - взрыв*
+      - wypadek
+      - katastrof*
+      - kaza
+      - patlama
+      - حادث
+      - انفجار
+      - हादसा
+      - दुर्घटना
+      - 事故
+      - 爆炸
+      - 사고
+
+  # ------------------------------------------------------------------ weather
+  - id: weather
+    category: weather
+    weight: 1.2
+    terms:
+      - weather
+      - forecast
+      - heatwave
+      - heat wave
+      - cold snap
+      - snowfall
+      - snowstorm
+      - blizzard
+      - storm
+      - rainfall
+      - monsoon
+      - Met Office
+      - IMD
+      - temperatures
+      - lluvias
+      - chuvas
+      - ola de calor
+      - onda de calor
+      - tormenta
+      - météo
+      - canicule
+      - tempête
+      - Wetter
+      - Unwetter
+      - Hitzewelle
+      - Sturm
+      - Schnee
+      - maltempo
+      - weerbericht
+      - cuaca
+      - hujan lebat
+      - BMKG
+      - погод*
+      - жара
+      - снегопад*
+      - pogoda
+      - hava durumu
+      - kar yağışı
+      - الطقس
+      - मौसम
+      - 天气
+      - 天気
+      - 날씨
+
+  # ------------------------------------------------------------------ environment
+  - id: climate
+    category: environment
+    subcategory: climate-change
+    weight: 1.3
+    terms:
+      - climate change
+      - climate crisis
+      - global warming
+      - emissions
+      - carbon
+      - net zero
+      - COP*
+      - renewable*
+      - solar power
+      - wind farm*
+      - cambio climático
+      - mudança climática
+      - mudanças climáticas
+      - emisiones
+      - changement climatique
+      - réchauffement
+      - Klimawandel
+      - Klimaschutz
+      - Klima*
+      - Emissionen
+      - cambiamento climatico
+      - klimaat*
+      - perubahan iklim
+      - изменение климата
+      - изменения климата
+      - климат*
+      - zmiany klimatu
+      - zmian klimatu
+      - iklim değişikliği
+      - تغير المناخ
+      - जलवायु परिवर्तन
+      - 气候变化
+      - 気候変動
+      - 기후변화
+  - id: environment
+    category: environment
+    terms:
+      - pollution
+      - air quality
+      - AQI
+      - smog
+      - deforestation
+      - biodiversity
+      - wildlife
+      - endangered
+      - conservation
+      - plastic waste
+      - contaminación
+      - poluição
+      - deforestación
+      - desmatamento
+      - pollution
+      - Umwelt*
+      - Artenschutz
+      - inquinamento
+      - polusi
+      - экологи*
+      - загрязнени*
+      - zanieczyszcz*
+      - kirlilik
+      - التلوث
+      - प्रदूषण
+      - 污染
+      - 環境
+      - 환경
+
+  # ------------------------------------------------------------------ health
+  - id: health
+    category: health
+    weight: 1.2
+    terms:
+      - health
+      - hospital*
+      - patient*
+      - doctor*
+      - nurse*
+      - vaccine*
+      - vaccination
+      - virus
+      - outbreak
+      - pandemic
+      - epidemic
+      - cancer
+      - diabetes
+      - disease*
+      - infection*
+      - measles
+      - dengue
+      - malaria
+      - tuberculosis
+      - TB
+      - HIV
+      - mpox
+      - WHO
+      - NHS
+      - surgery
+      - mental health
+      - obesity
+      - salud
+      - saúde
+      - hospital
+      - médico*
+      - vacuna*
+      - vacina*
+      - enfermedad*
+      - doença*
+      - santé
+      - hôpital
+      - vaccin*
+      - maladie*
+      - Gesundheit*
+      - Krankenhaus
+      - Klinik*
+      - Impf*
+      - Krankheit*
+      - Ärzte
+      - salute
+      - ospedale
+      - gezondheid*
+      - ziekenhuis
+      - kesehatan
+      - rumah sakit
+      - vaksin*
+      - penyakit
+      - здравоохранени*
+      - больниц*
+      - врач*
+      - вакцин*
+      - болезн*
+      - zdrowi*
+      - szpital*
+      - sağlık
+      - hastane*
+      - aşı
+      - الصحة
+      - مستشفى
+      - स्वास्थ्य
+      - अस्पताल
+      - 健康
+      - 医院
+      - 病院
+      - 병원
+      - 건강
+
+  # ------------------------------------------------------------------ science / technology
+  - id: technology
+    category: science-technology
+    subcategory: technology-and-engineering
+    weight: 1.2
+    terms:
+      - technology
+      - tech
+      - AI
+      - artificial intelligence
+      - chatbot*
+      - OpenAI
+      - ChatGPT
+      - Google
+      - Apple
+      - Microsoft
+      - Meta
+      - Nvidia
+      - semiconductor*
+      - chip*
+      - smartphone*
+      - iPhone
+      - Android
+      - software
+      - app
+      - cyber*
+      - data center*
+      - datacenter*
+      - robot*
+      - 5G
+      - satellite*
+      - tecnología
+      - tecnologia
+      - inteligencia artificial
+      - inteligência artificial
+      - IA
+      - technologie
+      - intelligence artificielle
+      - Technologie
+      - KI
+      - künstliche Intelligenz
+      - Rechenzentr*
+      - intelligenza artificiale
+      - kunstmatige intelligentie
+      - teknologi
+      - kecerdasan buatan
+      - технолог*
+      - искусственный интеллект
+      - искусственного интеллекта
+      - нейросет*
+      - sztuczna inteligencja
+      - sztucznej inteligencji
+      - yapay zeka
+      - teknoloji
+      - الذكاء الاصطناعي
+      - तकनीक
+      - 人工智能
+      - 科技
+      - 人工知能
+      - 인공지능
+  - id: science
+    category: science-technology
+    subcategory: scientific-research
+    weight: 1.2
+    terms:
+      - scientists
+      - study finds
+      - researchers
+      - research
+      - NASA
+      - spacecraft
+      - space agency
+      - space station
+      - ISRO
+      - ESA
+      - rocket launch
+      - astronaut*
+      - telescope
+      - Mars
+      - Moon mission
+      - fossil*
+      - dinosaur*
+      - científicos
+      - cientistas
+      - investigación
+      - pesquisa
+      - scientifiques
+      - chercheurs
+      - Forscher
+      - Wissenschaftler
+      - Studie
+      - Raumfahrt
+      - scienziati
+      - wetenschappers
+      - ilmuwan
+      - peneliti
+      - учён*
+      - учен*
+      - исследовани*
+      - космос*
+      - naukowc*
+      - bilim insanları
+      - علماء
+      - वैज्ञानिक
+      - 科学家
+      - 研究
+      - 과학
+
+  # ------------------------------------------------------------------ education
+  - id: education
+    category: education
+    weight: 1.2
+    terms:
+      - school*
+      - students
+      - university
+      - universities
+      - college
+      - exam*
+      - teachers
+      - education
+      - tuition
+      - CBSE
+      - NEET
+      - JEE
+      - escuela*
+      - escola*
+      - estudiantes
+      - estudantes
+      - universidad
+      - universidade
+      - educación
+      - educação
+      - école*
+      - élèves
+      - université
+      - éducation
+      - Schule*
+      - Schüler
+      - Universität
+      - Bildung
+      - Lehrer
+      - scuola
+      - università
+      - onderwijs
+      - sekolah
+      - siswa
+      - mahasiswa
+      - pendidikan
+      - школ*
+      - студент*
+      - образовани*
+      - ЕГЭ
+      - szkoł*
+      - okul*
+      - öğrenci*
+      - üniversite*
+      - الطلاب
+      - التعليم
+      - शिक्षा
+      - छात्र
+      - 教育
+      - 学生
+      - 学校
+      - 교육
+      - 학생
+
+  # ------------------------------------------------------------------ arts / culture / media
+  - id: arts-entertainment
+    category: arts-culture
+    subcategory: arts-and-entertainment
+    weight: 1.2
+    terms:
+      - film
+      - movie*
+      - box office
+      - Hollywood
+      - Bollywood
+      - actor
+      - actress
+      - singer
+      - album
+      - concert*
+      - music
+      - festival
+      - Oscar*
+      - Grammy*
+      - Emmy*
+      - Netflix
+      - theatre
+      - theater
+      - exhibition
+      - museum
+      - novel
+      - película
+      - filme
+      - cantante
+      - cantor
+      - actriz
+      - concierto
+      - cinéma
+      - chanteur
+      - chanteuse
+      - Film
+      - Kino
+      - Sänger*
+      - Schauspieler*
+      - Konzert*
+      - Ausstellung
+      - cinema
+      - zanger*
+      - penyanyi
+      - konser
+      - фильм*
+      - кино
+      - певиц*
+      - певец
+      - концерт*
+      - актёр*
+      - актер*
+      - aktor*
+      - piosenk*
+      - dizi
+      - şarkıcı
+      - فيلم
+      - मूवी
+      - फिल्म
+      - 电影
+      - 映画
+      - 영화
+  - id: media
+    category: arts-culture
+    subcategory: mass-media
+    terms:
+      - journalist*
+      - newspaper*
+      - broadcaster
+      - press freedom
+      - periodista*
+      - jornalista*
+      - journaliste*
+      - Journalist*
+      - giornalist*
+      - wartawan
+      - журналист*
+      - dziennikar*
+      - gazeteci*
+
+  # ------------------------------------------------------------------ religion
+  - id: religion
+    category: religion
+    weight: 1.3
+    terms:
+      - Pope
+      - Vatican
+      - church
+      - bishop*
+      - mosque*
+      - temple
+      - Ramadan
+      - Eid
+      - Christmas
+      - Easter
+      - Diwali
+      - Hanukkah
+      - pilgrim*
+      - Hajj
+      - religious
+      - Papa León
+      - iglesia
+      - igreja
+      - Pape
+      - église
+      - Papst
+      - Kirche
+      - Moschee
+      - chiesa
+      - kerk
+      - masjid
+      - gereja
+      - Lebaran
+      - церк*
+      - патриарх*
+      - Kości*
+      - papież*
+      - cami*
+      - Diyanet
+      - الكنيسة
+      - المسجد
+      - रमजान
+      - मंदिर
+      - 教会
+      - 寺
+
+  # ------------------------------------------------------------------ society
+  - id: immigration
+    category: society
+    subcategory: immigration
+    weight: 1.3
+    terms:
+      - migrant*
+      - immigra*
+      - refugee*
+      - asylum
+      - deportation*
+      - border crossing*
+      - migrantes
+      - inmigra*
+      - refugiad*
+      - migrants
+      - réfugiés
+      - Migrant*
+      - Flüchtling*
+      - Asyl*
+      - Abschiebung*
+      - migranti
+      - asielzoekers
+      - pengungsi
+      - мигрант*
+      - беженц*
+      - migrant*
+      - uchodźc*
+      - göçmen*
+      - mülteci*
+      - مهاجرين
+      - لاجئين
+  - id: social
+    category: society
+    terms:
+      - poverty
+      - homeless*
+      - housing crisis
+      - welfare
+      - inequality
+      - discrimination
+      - racism
+      - LGBTQ*
+      - gay
+      - abortion
+      - gender
+      - women's rights
+      - human rights
+      - pobreza
+      - desigualdad
+      - derechos humanos
+      - direitos humanos
+      - pauvreté
+      - droits de l'homme
+      - Armut
+      - Menschenrechte
+      - Rassismus
+      - povertà
+      - kemiskinan
+      - бедност*
+      - права человека
+      - ubóstw*
+      - yoksulluk
+      - الفقر
+      - गरीबी
+
+  # ------------------------------------------------------------------ lifestyle / human interest
+  - id: lifestyle
+    category: lifestyle
+    terms:
+      - travel
+      - tourism
+      - tourist*
+      - recipe*
+      - food
+      - restaurant*
+      - fashion
+      - wellness
+      - fitness
+      - vacation
+      - turismo
+      - viaje*
+      - receta*
+      - moda
+      - tourisme
+      - voyage
+      - recette*
+      - Reise*
+      - Urlaub
+      - Rezept*
+      - viaggio
+      - reizen
+      - wisata
+      - kuliner
+      - туризм*
+      - путешеств*
+      - рецепт*
+      - turystyk*
+      - tatil
+      - turizm
+      - السياحة
+      - यात्रा
+      - 旅游
+      - 旅行
+      - 여행
+  - id: human-interest
+    category: human-interest
+    terms:
+      - celebrity
+      - royal*
+      - King Charles
+      - Prince
+      - Princess
+      - Duchess
+      - wedding
+      - birthday
+      - anniversary
+      - award*
+      - prize
+      - Nobel
+      - oldest
+      - famosos
+      - realeza
+      - premio
+      - prêmio
+      - célébrité
+      - Promi*
+      - Royals
+      - Hochzeit
+      - premio
+      - pernikahan
+      - знаменитост*
+      - свадьб*
+      - nagrod*
+      - ödül
+      - جائزة
+      - पुरस्कार
+      - 奖
+
+  # ================================================================== extended vocabulary (M4)
+  # Added after measuring coverage on stored headlines (see docs/enrichment.md). Korean terms use
+  # `*` because particles attach to words (경찰이, 정부는).
+
+  - id: sport-2
+    category: sport
+    terms: [chess, goals, brace, relegation, FA Cup, Ballon d'Or, heavyweight, WBBL, T20, ODI, Test match, Ashes, batting, bowling, wickets, runs, Man City, Man Utd, Manchester City, Manchester United, Real Madrid, Arsenal, Tottenham, Bayern, Juventus, PSG, Inter Milan, AC Milan, Boca Juniors, River Plate, Flamengo, Palmeiras, Corinthians, Ajax, PSV, Feyenoord, Al Nassr, Al Hilal, sporting director, coach,             fichaje, temporada, Mundial, goles, gol, gimnasia, convocados, Derby, Kantersieg, Schach, Formel-1, Formel 1, Bundesliga-*, partita, Napoli calcio, jogo, gols, pertandingan, meci, wedstrijd,
+            обыграл*, обыграть, гол, НХЛ, КХЛ, финал*, полуфинал*, турнир*, баскетбол*, Гран-при,
+            축구*, 야구*, 농구*, 배구*, 골프*, 선수*, 감독*, 우승*, 경기*, 리그*,
+            مباراة, المنتخب, الدوري, بطولة, لاعب,
+            bóng đá, đội tuyển, trận đấu, HLV, V-League, giải đấu,
+            fotboll*, hockey*, allsvenskan,
+            篮球, 冠军, 球队, 優勝, 選手, 試合,
+            मैच, खिलाड़ी, टीम इंडिया,
+            fotbal*]
+  - id: politics-2
+    category: politics
+    subcategory: government
+    terms: [politics, political, politician*, vice president, VP, governor, mayor, National Assembly, far-right, far right, Labor, AfD, PPP, independence, separatist*, minister*, MPs, MP,
+            política, político*, independencia, independentismo, independentista*, alcaldesa, Congreso, Generalitat, Moncloa, político, Kicillof,
+            politisch*, Regierung*, Bundesrat, Rechtsextrem*, Sozialreform*, Bundeshaus,
+            sindaco, Regione, premier, manovra, Palazzo Chigi,
+            Câmara dos Deputados, Planalto,
+            Tweede Kamer, kabinet,
+            KPK, DPR RI,
+            ГД, санкци*, иноагент*, иностранным агентом, губернатор*,
+            정치*, 국회*, 대통령*, 정부*, 장관*, 여당*, 야당*, 국무총리*,
+            الرئيس, رئيس الوزراء, وزير, الوزراء, مجلس النواب,
+            Quốc hội, Chính phủ, Thủ tướng, bộ trưởng, Chủ tịch nước,
+            regeringen, riksdagen, statsminister*, partiet,
+            总统, 主席, 外交部, 国务院, 首相, 内閣, 与党,
+            प्रधानमंत्री, मंत्री, भाजपा, कांग्रेस, मुख्यमंत्री,
+            guvern*, președinte*, ministru, ministrul, premierul]
+  - id: politics-election-2
+    category: politics
+    subcategory: election
+    weight: 1.5
+    terms: [polls, vote, votes, candidate*, candidacy, bid for, eleição, candidato*, alegeri, val, 선거*, 후보*, bầu cử, 投票, चुनाव]
+  - id: politics-international-2
+    category: politics
+    subcategory: international-relations
+    terms: [trade pact, agreement, visit, talks, UN chief, envoy, Security Council, DPRK, bilateral, посольств*, переговор*, 외교*, 정상회담*, 外长, cumbre, acuerdo, visita oficial, Staatsbesuch]
+  - id: conflict-2
+    category: conflict
+    subcategory: armed-conflict
+    weight: 1.5
+    terms: [ceasefire*, strikes kill, strike kills, strikes on, strike on, killed in strike*, drone attack*, attacks, attack, armed forces, Air Force, Land Forces, air defence*, air defense*, weapons, nuclear weapon*, nuclear arsenal, rifle*, warship*, submarine*, navy, naval, fighter jet*, defence minister, defense minister, fighting, civilians, ceasefire, militia*, armoured, armored, troops, Russian forces, Israeli forces,
+            ataques, fuerzas armadas, ejército, bombardeo*,
+            Armee, Streitkräfte, Drohnen*, Luftangriff*,
+            esercito, attacco,
+            БПЛА, дрон*, генерал*, армии, ВС РФ, ВСУ, обстрел*, ракетн*,
+            북한*, 미사일*, 군사*, 공격*, 국방*,
+            هجوم, الجيش, صواريخ, مسيرة, غارات, القوات,
+            chiến tranh, quân đội, tên lửa, không kích,
+            försvar*, Nato,
+            军队, 导弹, 袭击, 军事, ミサイル, 攻撃, 防衛,
+            सैनिक, हमला, ड्रोन,
+            armat*, război*, atac*]
+  - id: crime-2
+    category: crime-law
+    subcategory: crime
+    weight: 1.2
+    terms: [jail*, jailed, prison*, charged, graft, corruption, bribe*, malversation, seized, smuggl*, drugs, child abuse, hit-and-run, hit-run, stolen, steal*, mowed down, gunmen, shot dead, abuse, laundering, gang*, police say,
+            cárcel, matar, mató, violencia, droga*, lavado, corrupción, narco*, crimen*,
+            Gefängnis, Haft, getötet, Täter, Ermittler*,
+            carabinieri, arresto, rapina, femminicidio,
+            preso, presa, corrupção, tráfico,
+            korupsi, ditahan, tersangka, pembunuhan,
+            уголовн*, возбудил*, задержал*, СКР, следовател*, мошенни*,
+            경찰*, 검찰*, 체포*, 구속*, 사기*, 살인*, 범죄*,
+            الشرطة, اعتقال, قتل, جريمة, سرقة,
+            công an, bắt giữ, khởi tố, lừa đảo, ma túy,             polis*, gripen, åtal*, mord*, rån*,
+            警方, 逮捕, 诈骗, 判刑, 容疑者,
+            गिरफ्तार, पुलिस, अपराध,
+            poliți*, arestat*, crimă]
+  - id: judiciary-2
+    category: crime-law
+    subcategory: judiciary
+    terms: [chief justice, justices, Constitutional Court, cleared of, acquitted, ruling, Corte Constitucional, Audiencia Nacional, TSJ*, tribunal*, juzgado, Verfassungsgericht, Bundesgericht, tribunale, STJ, 법원*, 재판*, 헌법재판소*, المحكمة, tòa án, xét xử, domstol*, 法院, 裁判所, अदालत, instanț*, tribunal]
+  - id: economy-2
+    category: economy-business
+    subcategory: economy
+    weight: 1.2
+    terms: [prices, price, cost of living, cost-of-living, tax, taxes, tariff, trade deficit, exports, exporters, export*, wealth fund, property slump, property market, housing market, consumer*, billion, financially, financial, budget, survey, Business, markets,
+            precios, inflación, crecimiento, económic*, FMI, BID, impuesto*, presupuesto, sueldo, salario,
+            Preise, Steuern, Investitionen, Ökonom*, Energiekrise, Haushalt, Rente,
+            prezzi, bollette, tasse, pensioni, economia,
+            preços, juros, PIB,
+            harga, ekonomi, investasi,
+            млрд, экономик*, инфляци*, ФАС, цен*, налог*,
+            경제*, 주가*, 코스피*, 환율*, 금리*, 수출*, 물가*,
+            الاقتصاد, النفط, أسعار, التضخم,
+            kinh tế, chứng khoán, giá vàng, lãi suất, xuất khẩu,
+            ekonomi*, räntan, börsen, priser,
+            经济, 关税, 贸易, 美元, 円安, 物価,
+            अर्थव्यवस्था, शेयर बाजार, महंगाई, बजट,
+            economi*, inflați*, prețuri, taxe]
+  - id: business-2
+    category: economy-business
+    subcategory: business-enterprise
+    terms: [executive, chief executive, firm, company, companies, shares, stock, investors, hedge fund*, startup, supermarket*, retail*, airline*, airport*, railway*, rail network, shipping, port, factory, plant, expansion, deal, sells, acquire*, merger,
+            empresa*, compañía*, negocio*, fábrica, aerolínea*,
+            Unternehmen, Konzern, Werk, Fabrik, Bahn, Zugverkehr, Zugfahrt*,
+            azienda, aziende, fabbrica,
+            empresa, companhia,
+            perusahaan,
+            завод*, компани*, аэропорт*, авиакомпани*, инвестир*,
+            기업*, 회사*, 삼성*, 현대*, 공장*,
+            الشركة, شركة,
+            doanh nghiệp, công ty,
+            företag*, bolag*,
+            公司, 企業, 工厂,
+            कंपनी,
+            companie]
+  - id: tech-2
+    category: science-technology
+    subcategory: technology-and-engineering
+    weight: 1.2
+    terms: [smart home, smart TV, CarPlay, EV, EVs, electric vehicle*, WhatsApp, messaging app*, SIM, apps, Windows, software, security flaw, vulnerability, encryption, data breach, cybersecurity, cyberattack*, hacker*, Palantir, GPT*, gadget*, phone*, laptop*, Xbox, PlayStation, GTA, video game*, gaming, solar modules, photovoltaic*, battery, batteries,
+            tecnológic*, aplicación, ciberataque*,
+            Software, Verschlüsselung, Kryptografie, Videospiel*, Games, Sicherheitslücke, Lücke, heise*,
+            tecnologia,
+            teknologi, aplikasi,
+            нейросет*, технолог*, кибератак*,
+            인공지능*, 반도체*, 기술*,
+            التكنولوجيا, الذكاء الاصطناعي, تطبيق,
+            công nghệ, trí tuệ nhân tạo,
+            teknik*,
+            芯片, 半导体, 科技, 半導体,
+            तकनीक]
+  - id: science-2
+    category: science-technology
+    subcategory: scientific-research
+    weight: 1.2
+    terms: [physics, universe, Milky Way, galaxy, astronom*, Northern Lights, aurora, meteor shower, archaeolog*, Bronze Age, early human*, species, plasma, tokamak, study, scientist, científic*, investigadores, astronomía, Forschung, Wissenschaft*, ricerca, ilmuwan, учёные, исследовани*, 연구*, 과학*, علماء, nhà khoa học, forskare, 科学家, 研究人员, वैज्ञानिक]
+  - id: health-2
+    category: health
+    weight: 1.2
+    terms: [phase 1, phase 3, clinical trial*, drug candidate, deficiency, vitamin*, diagnosed, diagnosis, bird flu, flu, superfood, childbirth, gynaecolog*, Health Minister, HSE, treatment, therapy, medicine, medical, dementia, autism,
+            medicina, salud, cáncer, vacuna, hospital*, gripe, brote*,
+            Ernährung, Krebs, Corona, Gesundheit*, Medizin,
+            sanità, malattia,
+            saúde, doença,
+            kesehatan,
+            здоровь*, больниц*, врач*, медицин*,
+            병원*, 의료*, 환자*, 백신*, 질병*,
+            المستشفى, الصحة, مرض,
+            bệnh viện, sức khỏe, bệnh nhân,
+            sjukhus*, vård*,
+            医院, 疫情, 病院, 医療,
+            अस्पताल, स्वास्थ्य,
+            spital*, sănătate]
+  - id: arts-2
+    category: arts-culture
+    subcategory: arts-and-entertainment
+    weight: 1.2
+    terms: [Avengers, book, author, composer, artist*, documentary, streaming, cartoon, comic*, podcast, Time100, award show, Game Awards, Monet,
+            teatro, canción, artista, libro, escritor*, cine, serie,
+            Ausstellungen, Kunst, Künstler*, Roman, Serie,
+            musica, concerto,
+            filme, música, novela,
+            film*, musik,
+            музей*, фильм*, сериал*, спектакл*, театр*,
+            영화*, 드라마*, 가수*, 배우*, 콘서트*, 앨범*,
+            فيلم, مهرجان, مسلسل,
+            phim, ca sĩ, nghệ sĩ,
+            musik*, konst*,
+            电影, 电视剧, 映画, 歌手,
+            फिल्म, अभिनेता, अभिनेत्री,
+            muzică]
+  - id: weather-2
+    category: weather
+    weight: 1.2
+    terms: [El Niño, La Niña, big freeze, winter storm, cold wave, snow, rain, heat, frost*, Northern Lights forecast,
+            lluvia*, calor, frío, nevada*,
+            Schnee, Regen, Kälte, Glätte,
+            neve, pioggia,
+            chuva*, frio,
+                        снег*, мороз*, дожд*,
+            날씨*, 한파*, 폭설*, 기온*, 폭염*,
+            الطقس, أمطار, عاصفة,
+            thời tiết, mưa lớn, bão, rét,
+            väder*, snö*,
+            天气, 暴雨, 大雪, 寒波,
+            मौसम, बारिश, ठंड,
+            vremea, ninsori]
+  - id: disaster-2
+    category: disaster
+    subcategory: accident-and-emergency-incident
+    weight: 1.3
+    terms: [explosion*, esplosion*, fire breaks out, blaze*, lorry, crashed, crash, drown*, collision, derailment, rescue*, rescuers, firefighter*, dies in, died in, killed in crash, accident*,
+            incendio*, accidente*, explosión, rescate,
+            Unfall, Unfälle, Explosion, Feuerwehr, Brand in,
+            incidente*, esplosione,
+            acidente*, incêndio*,
+            kecelakaan, kebakaran,
+            взрыв*, авари*, пожар*, столкнул*, завал*, спасател*, пострадал*,
+            화재*, 사고*, 폭발*,
+            حريق, حادث, انفجار,
+            cháy, tai nạn,             olycka*,             火灾, 爆炸, 火災,
+            आग, हादसा, दुर्घटना,
+            incendiu, accident*]
+  - id: natural-disaster-2
+    category: disaster
+    subcategory: disaster-disaster
+    weight: 1.5
+    terms: [floods, flooded, landslides, quake, cyclone, storm surge, eruption, 지진*, 홍수*, 태풍*, زلزال, فيضانات, động đất, lũ lụt, 地震, 洪水, भूकंप, बाढ़, cutremur*, inundați*]
+  - id: education-2
+    category: education
+    weight: 1.2
+    terms: [teacher, maths, quiz, marks, grades, curriculum, school, pupils, education, UPSC, SSLC,
+            escuela, colegio, alumnos, profesor*, universidad*,
+            Schule, Schüler, Lehrer, Abitur, Uni,
+            studenti, insegnant*,
+            escola, alunos, professor*,
+            sekolah, siswa, guru,
+            школ*, ЕГЭ, учител*, студент*,
+            학교*, 학생*, 교육*, 대학*, 수능*,
+            الطلاب, الجامعة, التعليم, مدرسة,
+            giáo dục, học sinh, trường học, đại học,
+            skola*, elever, lärare,
+            学校, 学生, 大学,
+            शिक्षा, छात्र, स्कूल, परीक्षा,
+            școal*, elevi, profesori]
+  - id: religion-2
+    category: religion
+    weight: 1.2
+    terms: [Muslims, Muslim, Christians, Christian, Jewish, Hindu*, Buddhist*, mosque, church, churches, synagogue, Hanukkah, Chanukka, Navidad, Natal, Weihnacht*, Natale, Santa, Christmas, Lourdes, papa León, Papa Leone, interfaith, 교회*, 성당*, 사찰*, المسجد, الكنيسة, nhà thờ, kyrka*, 教会, 寺庙, मस्जिद, मंदिर, biseric*]
+  - id: society-2
+    category: society
+    terms: [citizenship, women, misogyny, activists, toddler, children, family, families, marriage, poverty, homeless, migrants, deported, deport*, remigración, migración, Migration, migrazione, imigra*, 이민*, 난민*, المهاجرين, di cư, invandr*, 移民, प्रवासी, migran*]
+  - id: lifestyle-2
+    category: lifestyle
+    terms: [Sagittarius, horoscope, zodiac, cakes, culinary, recipes, diet, wellness, fashion, travel, tourist*, tourism, hotels, hotel, restaurant*, coffee, café, car, cars, tyres, tires, driving, gardening, pets, dog*, cat, cats, zoo, tiger, elephant, rhino, parrot,
+            viaje*, turíst*, gato, perro*, receta*, moda,
+            Reise*, Urlaub, Kaffee, Uhren, Hund*, Katze*, Rezept*,
+            viaggio, turismo,
+            viagem, turismo,
+            wisata, kuliner,
+            туризм*, отдых*, путешеств*,
+            여행*, 관광*, 맛집*,
+            السياحة, سفر,
+            du lịch,
+            resa*, turism*,
+            旅游, 旅行, 观光,
+            यात्रा, पर्यटन,
+            turism*, vacanță]

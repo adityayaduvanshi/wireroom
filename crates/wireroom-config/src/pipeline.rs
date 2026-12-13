@@ -188,6 +188,104 @@ pub struct EnricherConfig {
     pub summary_max_chars: usize,
     /// Language detection.
     pub language: LanguageDetectionConfig,
+    /// Directory with category rules, entity dictionaries, sentiment lexicon and stopwords;
+    /// relative paths are resolved against the config dir.
+    #[serde(default = "default_rules_dir")]
+    pub rules_dir: std::path::PathBuf,
+    /// Importance score formula.
+    #[serde(default)]
+    pub importance: ImportanceConfig,
+    /// Near-duplicate story clustering.
+    #[serde(default)]
+    pub clustering: ClusteringConfig,
+}
+
+fn default_rules_dir() -> std::path::PathBuf {
+    "rules".into()
+}
+
+/// Importance = Σ weight × factor, each factor in 0..=1 (documented in `docs/enrichment.md`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct ImportanceConfig {
+    /// Weight of the source reliability tier.
+    pub tier_weight: f32,
+    /// Weight of the category.
+    pub category_weight: f32,
+    /// Weight of known entities (people, organisations, companies; 3+ = full).
+    pub entity_weight: f32,
+    /// Weight of a place named in the text (title = full, summary = 0.6).
+    pub place_weight: f32,
+    /// Factor per reliability tier, best (1) first.
+    pub tiers: Vec<f32>,
+    /// Factor per top-level category id; others use `default_category`.
+    pub categories: std::collections::BTreeMap<String, f32>,
+    /// Factor for items without a listed category.
+    pub default_category: f32,
+    /// Added when a story is covered by several sources: `cluster_boost × min(n − 1, 5) / 5`.
+    pub cluster_boost: f32,
+}
+
+impl Default for ImportanceConfig {
+    fn default() -> Self {
+        let categories = [
+            ("conflict", 1.0),
+            ("disaster", 1.0),
+            ("politics", 0.8),
+            ("economy-business", 0.7),
+            ("health", 0.7),
+            ("crime-law", 0.6),
+            ("science-technology", 0.6),
+            ("environment", 0.6),
+            ("labour", 0.5),
+            ("society", 0.5),
+            ("weather", 0.5),
+            ("education", 0.4),
+            ("religion", 0.4),
+            ("sport", 0.3),
+            ("arts-culture", 0.3),
+            ("lifestyle", 0.2),
+            ("human-interest", 0.2),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_owned(), v))
+        .collect();
+        Self {
+            tier_weight: 0.4,
+            category_weight: 0.25,
+            entity_weight: 0.15,
+            place_weight: 0.2,
+            tiers: vec![1.0, 0.8, 0.6, 0.45, 0.3],
+            categories,
+            default_category: 0.4,
+            cluster_boost: 0.25,
+        }
+    }
+}
+
+/// Near-duplicate clustering of stories across outlets (key-term overlap).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct ClusteringConfig {
+    /// Look for related items published within this distance of each other.
+    pub window: HumanDuration,
+    /// Key terms extracted per item.
+    pub max_terms: usize,
+    /// Minimum shared key terms.
+    pub min_shared_terms: u32,
+    /// Minimum Jaccard similarity of the key-term sets.
+    pub min_similarity: f32,
+}
+
+impl Default for ClusteringConfig {
+    fn default() -> Self {
+        Self {
+            window: HumanDuration::new(std::time::Duration::from_hours(36)),
+            max_terms: 14,
+            min_shared_terms: 3,
+            min_similarity: 0.34,
+        }
+    }
 }
 
 fn positive(issues: &mut Vec<ConfigIssue>, field: &str, ok: bool) {
@@ -300,6 +398,26 @@ fn validate_enricher(enricher: &EnricherConfig, issues: &mut Vec<ConfigIssue>) {
         "enricher.summary_max_chars",
         enricher.summary_max_chars > 0,
     );
+    let imp = &enricher.importance;
+    let weights = [
+        imp.tier_weight,
+        imp.category_weight,
+        imp.entity_weight,
+        imp.place_weight,
+    ];
+    if weights.iter().any(|w| !(0.0..=1.0).contains(w)) || imp.tiers.is_empty() {
+        issues.push(ConfigIssue {
+            field: "enricher.importance".into(),
+            problem: "weights must be within 0..=1 and `tiers` must not be empty".into(),
+        });
+    }
+    let c = &enricher.clustering;
+    if c.max_terms < 3 || c.min_shared_terms == 0 || !(0.0..=1.0).contains(&c.min_similarity) {
+        issues.push(ConfigIssue {
+            field: "enricher.clustering".into(),
+            problem: "max_terms >= 3, min_shared_terms >= 1 and min_similarity within 0..=1".into(),
+        });
+    }
     let weight = enricher.language.expected_language_weight;
     if weight.is_nan() || weight < 1.0 {
         issues.push(ConfigIssue {

@@ -8,12 +8,19 @@
 //! Milestone M1 stages: [`stages::NormalizeStage`], [`stages::DedupeKeysStage`],
 //! [`stages::LanguageStage`], [`stages::SourceDefaultsStage`].
 
+pub mod classify;
 pub mod draft;
+pub mod geo;
+pub mod knowledge;
 pub mod pipeline;
+pub mod reenrich;
+pub mod rules;
 pub mod stages;
+pub mod terms;
 pub mod text;
 
 pub use draft::Draft;
+pub use knowledge::{Knowledge, KnowledgeError};
 pub use pipeline::{Enriched, Pipeline, PipelineError, Stage, StageContext, StageError};
 
 #[cfg(test)]
