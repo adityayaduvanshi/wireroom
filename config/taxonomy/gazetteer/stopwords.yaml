@@ -1,0 +1,164 @@
+# Place names that are also common words, first names or surnames. They are never used as
+# evidence on their own (case-insensitive). Countries listed under `weak_countries` count only when
+# the text also mentions another place in that country or repeats the name.
+#
+# Extend freely; precision of map placement matters more than recall.
+
+names:
+  # English words
+  - Of
+  - Is
+  - Best
+  - Most
+  - Police
+  - Nice
+  - Reading
+  - Mobile
+  - Bath
+  - Split
+  - Mission
+  - Independence
+  - Liberty
+  - Victory
+  - Union
+  - Providence
+  - Concord
+  - Unity
+  - Hope
+  - Opportunity
+  - Enterprise
+  - Commerce
+  - Industry
+  - Normal
+  - Battle
+  - March
+  - May
+  - August
+  - Florida City
+  - Orange
+  - Mercedes
+  - Corona
+  - Gold Coast
+  - Sale
+  - Wells
+  - Deal
+  - Hull
+  - Bury
+  - Bristol Bay
+  - Sandy
+  - Bend
+  - Rugby
+  - Chester
+  - Derby
+  - Prague Spring
+  - Santa
+  - San
+  - Plus
+  - Man
+  - Bar
+  - Bat
+  - Van
+  - Of
+  - Ede
+  - Sur
+  - Pau
+  - Bra
+  - Toto
+  - Mandi
+  - Lata
+  - Hit
+  - Maker
+  - Barra
+  - Paras
+  - Golden
+  - Oberhausen Rheinhausen
+  # First names and surnames that are also city names
+  - Jackson
+  - Austin
+  - Charlotte
+  - Victoria
+  - Elizabeth
+  - Lincoln
+  - Douglas
+  - Marion
+  - Florence
+  - Lafayette
+  - Madison
+  - Jefferson
+  - Hamilton
+  - Franklin
+  - Warren
+  - Clinton
+  - Kennedy
+  - Taylor
+  - Murray
+  - Carson
+  - Wilson
+  - Lawrence
+  - Bryan
+  - Tyler
+  - Irving
+  - Logan
+  - Mesa
+  - Rio
+  - Leon
+  - David
+  - Mohammed
+  - Ali
+  - Hassan
+  - Fernando
+  - Salvador
+  - Santiago de Compostela Airport
+  - Valentine
+  - Bruno
+  - Felix
+  - Pedro
+  - Luis
+  - Natal
+  - Regina
+  - Maria
+  - Isabela
+  - Teresa
+  - Bella
+  - Sofia Vergara
+  - Hailey
+  - Wayne
+  - Jose Rizal
+  - San Martín
+  - San Martin
+  - Independiente
+  - Real
+  - Ayr
+  - Kent
+  - Essex
+  - Tours
+  - Mons
+  - Bonn Agreement
+  # Ambiguous in news context
+  - Trump
+  - Biden
+  - Modi
+  - Gandhi
+  - Musk
+  - Apple
+  - Amazon
+  - Nike
+  - Shell
+  - Oracle
+  - Target
+  - Meta
+
+weak_countries:
+  - TD   # Chad (first name)
+  - JO   # Jordan (first name, river)
+  - GE   # Georgia (US state)
+  - TR   # Turkey (bird) -- "Türkiye"/"Turkish" still count
+  - GN   # Guinea
+  - NE   # Niger (river)
+  - ML   # Mali
+  - TG   # Togo
+  - CI   # Ivory Coast (also matched via "Côte d'Ivoire")
+  - DM   # Dominica vs Dominican Republic
+  - VA   # Holy See / Vatican
+  - CK   # Cook Islands
+  - MO   # Macao

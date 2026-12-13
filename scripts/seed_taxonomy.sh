@@ -20,6 +20,7 @@ if [[ -z "$python_bin" ]]; then
 fi
 
 "$python_bin" -I "$root/scripts/seed_taxonomy.py" --out "$root/config/taxonomy" --cache "$cache"
+"$python_bin" -I "$root/scripts/seed_gazetteer.py" --out "$root/config/taxonomy" --cache "$root/scripts/.cache/gazetteer"
 
 if command -v cargo >/dev/null 2>&1; then
   (cd "$root" && cargo run --quiet -p wireroom-admin -- taxonomy validate)

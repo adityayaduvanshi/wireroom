@@ -1,0 +1,22 @@
+[package]
+name = "wireroom-geo"
+description = "Wireroom gazetteer: finds places in headlines and places items on the map."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+wireroom-core.workspace = true
+aho-corasick.workspace = true
+serde.workspace = true
+serde-saphyr.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+wireroom-config.workspace = true
