@@ -232,6 +232,14 @@ pub struct Filter {
     /// Minimum normalized event severity (0..=1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub severity_min: Option<f32>,
+    /// Map layers (`/v1/layers`): shorthand for each layer's own filter. Several layers match
+    /// items of any of them.
+    #[serde(
+        default,
+        deserialize_with = "one_or_many",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub layer: Vec<String>,
     /// Exclude these categories (matched against category and subcategory).
     #[serde(
         default,
@@ -253,6 +261,13 @@ pub struct Filter {
         skip_serializing_if = "Vec::is_empty"
     )]
     pub exclude_country: Vec<String>,
+    /// Exclude these event kinds (items that are not events are kept), e.g. `flight`.
+    #[serde(
+        default,
+        deserialize_with = "one_or_many",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub exclude_event_kind: Vec<String>,
 }
 
 /// Query parameters that are not filter fields (handled by the endpoint).
@@ -362,9 +377,11 @@ impl Filter {
                 "exchange" => Some(&mut f.exchange),
                 "geo_precision" => Some(&mut f.geo_precision),
                 "event_kind" => Some(&mut f.event_kind),
+                "layer" => Some(&mut f.layer),
                 "exclude_category" => Some(&mut f.exclude_category),
                 "exclude_source" => Some(&mut f.exclude_source),
                 "exclude_country" => Some(&mut f.exclude_country),
+                "exclude_event_kind" => Some(&mut f.exclude_event_kind),
                 _ => None,
             };
             if let Some(list) = list {

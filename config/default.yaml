@@ -75,6 +75,7 @@ gateway:
     catchup_max_age: 24h
     sse_keepalive: 15s
     system_interval: 10s
+  layers_file: layers.yaml       # map layers (/v1/layers), relative to the config directory
 
 sources:
   dir: sources              # relative to the config directory; *.yaml files, searched recursively

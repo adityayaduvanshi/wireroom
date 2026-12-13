@@ -1,0 +1,97 @@
+# Map layers served at /v1/layers. Each layer is an item filter (the API filter grammar) plus
+# display hints; the dashboard builds its layer panel from this list, so adding a layer here needs
+# no code change. A layer can also be used as a filter shorthand: `layer=earthquakes`.
+#
+# Fields: id, name, description, filter, style {icon, color, severity_colors, radius, fill_opacity},
+# default_on, refresh_interval, window, active_only, max_features, attribution.
+
+- id: earthquakes
+  name: Earthquakes
+  description: Earthquakes of magnitude 2.5 and above (USGS) and GDACS earthquake alerts.
+  filter: { type: event, event_kind: earthquake }
+  style:
+    icon: earthquake
+    color: "#f97316"
+    severity_colors: ["#fde68a", "#f97316", "#b91c1c"]
+    radius: [4, 20]
+  default_on: true
+  refresh_interval: 5m
+  window: 48h
+  attribution: USGS, GDACS
+
+- id: cyclones
+  name: Tropical cyclones & storms
+  description: Tropical cyclones with their tracks (NASA EONET, GDACS).
+  filter: { type: event, event_kind: [cyclone] }
+  style:
+    icon: cyclone
+    color: "#8b5cf6"
+    severity_colors: ["#c4b5fd", "#8b5cf6", "#5b21b6"]
+    radius: [6, 22]
+  default_on: true
+  refresh_interval: 15m
+  window: 14d
+  active_only: true
+  attribution: NASA EONET, GDACS
+
+- id: wildfires
+  name: Wildfires
+  description: Wildfires and active fire clusters (NASA EONET, GDACS, NASA FIRMS when a key is set).
+  filter: { type: event, event_kind: wildfire }
+  style:
+    icon: fire
+    color: "#ef4444"
+    severity_colors: ["#fca5a5", "#ef4444", "#7f1d1d"]
+    radius: [3, 14]
+    fill_opacity: 0.35
+  default_on: true
+  refresh_interval: 30m
+  window: 7d
+  active_only: true
+  attribution: NASA EONET, GDACS, NASA FIRMS
+
+- id: disasters
+  name: Floods, volcanoes & droughts
+  description: Floods, volcanic activity and droughts (GDACS, NASA EONET).
+  filter: { type: event, event_kind: [flood, volcano, drought] }
+  style:
+    icon: alert
+    color: "#0ea5e9"
+    severity_colors: ["#7dd3fc", "#0ea5e9", "#075985"]
+    radius: [5, 18]
+  default_on: true
+  refresh_interval: 30m
+  window: 30d
+  active_only: true
+  attribution: GDACS, NASA EONET
+
+- id: weather-alerts
+  name: Severe-weather warnings
+  description: Official moderate-to-extreme weather warnings for Europe (MeteoAlarm).
+  filter: { type: event, event_kind: [severe-weather, flood, avalanche], source: meteoalarm-europe }
+  style:
+    icon: storm
+    color: "#eab308"
+    severity_colors: ["#fde047", "#f97316", "#dc2626"]
+    radius: [4, 12]
+  default_on: false
+  refresh_interval: 15m
+  window: 3d
+  active_only: true
+  attribution: MeteoAlarm.org (CC BY 4.0)
+
+- id: flights
+  name: Flights
+  description: A sample of airborne aircraft (OpenSky Network); emergency squawks highlighted.
+  filter: { type: event, event_kind: flight }
+  style:
+    icon: plane
+    color: "#38bdf8"
+    severity_colors: ["#38bdf8", "#f59e0b", "#dc2626"]
+    radius: [2, 10]
+  default_on: false
+  refresh_interval: 10m
+  window: 24h
+  active_only: true
+  max_features: 3000
+  attribution: The OpenSky Network

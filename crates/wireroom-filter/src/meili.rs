@@ -266,6 +266,25 @@ impl ValidFilter {
                 list(&self.exclude_countries)
             ));
         }
+        if !self.exclude_event_kinds.is_empty() {
+            let kinds: Vec<&str> = self
+                .exclude_event_kinds
+                .iter()
+                .map(wireroom_core::EventKind::as_str)
+                .collect();
+            e.push(format!("NOT {EVENT_KIND} IN {}", list(&kinds)));
+        }
+        if !self.layer_filters.is_empty() {
+            // A layer without conditions matches everything, and so does the whole OR.
+            let alternatives: Option<Vec<String>> = self
+                .layer_filters
+                .iter()
+                .map(|layer| layer.to_meili().map(|x| format!("({x})")))
+                .collect();
+            if let Some(alternatives) = alternatives {
+                e.push(format!("({})", alternatives.join(" OR ")));
+            }
+        }
         if e.0.is_empty() {
             None
         } else {

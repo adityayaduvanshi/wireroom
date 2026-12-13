@@ -8,6 +8,7 @@
 
 pub mod app;
 pub mod duration;
+pub mod layers;
 pub mod load;
 pub mod pipeline;
 pub mod secret;
@@ -19,6 +20,7 @@ pub use app::{
     ServicesConfig, TaxonomyConfig, TelemetryConfig,
 };
 pub use duration::HumanDuration;
+pub use layers::{LayerDefinition, LayerLoadError, LayerStyle, load_layers};
 pub use load::{ConfigError, ConfigLoader};
 pub use pipeline::{
     CircuitBreakerConfig, ClusteringConfig, DomainLimits, EnricherConfig, FetchConfig,

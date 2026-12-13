@@ -115,9 +115,14 @@ pub struct ValidFilter {
     pub geo_precisions: Vec<GeoPrecision>,
     pub event_kinds: Vec<EventKind>,
     pub severity_min: Option<f32>,
+    /// Requested layer ids (sorted).
+    pub layers: Vec<String>,
+    /// The layers' own filters, in the order of `layers`; an item must match at least one.
+    pub layer_filters: Vec<ValidFilter>,
     pub exclude_categories: Vec<CategoryId>,
     pub exclude_sources: Vec<SourceId>,
     pub exclude_countries: Vec<CountryCode>,
+    pub exclude_event_kinds: Vec<EventKind>,
 }
 
 struct Ctx<'a> {
@@ -261,12 +266,40 @@ fn parse_precision(v: &str) -> Result<GeoPrecision, String> {
         .map_err(|_| format!("`{v}` is not exact, city, state or country"))
 }
 
+/// The item filters of the configured map layers, by layer id (see `layer`).
+#[derive(Debug, Clone, Default)]
+pub struct LayerFilters(std::collections::BTreeMap<String, Filter>);
+
+impl LayerFilters {
+    /// Creates the set. Layer filters may not themselves use `layer`.
+    pub fn new(layers: impl IntoIterator<Item = (String, Filter)>) -> Self {
+        Self(layers.into_iter().collect())
+    }
+
+    /// A layer's filter.
+    pub fn get(&self, id: &str) -> Option<&Filter> {
+        self.0.get(id)
+    }
+}
+
 impl Filter {
-    /// Validates and normalizes against the taxonomy. `now` resolves relative times.
-    #[allow(clippy::too_many_lines)] // one block per field, in declaration order
+    /// Validates and normalizes against the taxonomy. `now` resolves relative times. The
+    /// `layer` field is rejected (no layers known); see [`Filter::validate_with_layers`].
     pub fn validate(
         &self,
         taxonomy: &Taxonomy,
+        limits: FilterLimits,
+        now: OffsetDateTime,
+    ) -> Result<ValidFilter, FilterError> {
+        self.validate_with_layers(taxonomy, &LayerFilters::default(), limits, now)
+    }
+
+    /// Validates and normalizes against the taxonomy and the configured map layers.
+    #[allow(clippy::too_many_lines)] // one block per field, in declaration order
+    pub fn validate_with_layers(
+        &self,
+        taxonomy: &Taxonomy,
+        layers: &LayerFilters,
         limits: FilterLimits,
         now: OffsetDateTime,
     ) -> Result<ValidFilter, FilterError> {
@@ -414,9 +447,28 @@ impl Filter {
         v.event_kinds = c.list("event_kind", &self.event_kind, |_, s| {
             EventKind::parse(s).map_err(|e| e.to_string())
         });
+        v.layers = c.list("layer", &self.layer, |_, s| {
+            let id = s.trim();
+            match layers.get(id) {
+                Some(f) if f.layer.is_empty() => Ok(id.to_owned()),
+                Some(_) => Err(format!("layer `{id}` is misconfigured (nested layer)")),
+                None => Err(format!("unknown layer `{id}` (see /v1/layers)")),
+            }
+        });
+        for id in &v.layers {
+            if let Some(filter) = layers.get(id) {
+                match filter.validate(taxonomy, limits, now) {
+                    Ok(valid) => v.layer_filters.push(valid),
+                    Err(e) => c.issue("layer", format!("layer `{id}` is misconfigured: {e}")),
+                }
+            }
+        }
         v.exclude_categories = c.category("exclude_category", &self.exclude_category);
         v.exclude_sources = c.code("exclude_source", &self.exclude_source);
         v.exclude_countries = c.country("exclude_country", &self.exclude_country);
+        v.exclude_event_kinds = c.list("exclude_event_kind", &self.exclude_event_kind, |_, s| {
+            EventKind::parse(s).map_err(|e| e.to_string())
+        });
 
         if c.total > limits.max_total_values {
             let max = limits.max_total_values;

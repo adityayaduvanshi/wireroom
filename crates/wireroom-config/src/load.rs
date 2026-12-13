@@ -99,6 +99,9 @@ impl ConfigLoader {
         if config.enricher.rules_dir.is_relative() {
             config.enricher.rules_dir = self.dir.join(&config.enricher.rules_dir);
         }
+        if config.gateway.layers_file.is_relative() {
+            config.gateway.layers_file = self.dir.join(&config.gateway.layers_file);
+        }
         if config.sources.dir.is_relative() {
             config.sources.dir = self.dir.join(&config.sources.dir);
         }

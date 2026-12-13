@@ -189,16 +189,14 @@ impl ValidFilter {
         }
         c.text_any("i.geo_precision", enum_strs(&self.geo_precisions));
         c.text_any(
-            "i.doc->'event'->>'kind'",
+            "i.event_kind",
             self.event_kinds
                 .iter()
                 .map(|k| k.as_str().to_owned())
                 .collect(),
         );
         if let Some(m) = self.severity_min {
-            c.and()
-                .push("(i.doc->'event'->>'severity')::real >= ")
-                .push_bind(m);
+            c.and().push("i.severity >= ").push_bind(m);
         }
         if !self.exclude_categories.is_empty() {
             let v = strs(&self.exclude_categories);
@@ -221,6 +219,30 @@ impl ValidFilter {
                 .push_bind(strs(&self.exclude_countries))
                 .push("::text[]))");
         }
+        if !self.exclude_event_kinds.is_empty() {
+            c.and()
+                .push("(i.event_kind IS NULL OR i.event_kind <> ALL(")
+                .push_bind(
+                    self.exclude_event_kinds
+                        .iter()
+                        .map(|k| k.as_str().to_owned())
+                        .collect::<Vec<_>>(),
+                )
+                .push("::text[]))");
+        }
+        if !self.layer_filters.is_empty() {
+            let qb = c.and();
+            qb.push("(");
+            for (n, layer) in self.layer_filters.iter().enumerate() {
+                if n > 0 {
+                    qb.push(" OR ");
+                }
+                qb.push("(TRUE");
+                layer.push_sql(qb);
+                qb.push(")");
+            }
+            qb.push(")");
+        }
     }
 }
 
@@ -241,6 +263,56 @@ mod tests {
         let mut qb = QueryBuilder::<Postgres>::new("SELECT i.id FROM items i WHERE TRUE");
         v.push_sql(&mut qb);
         qb.sql().as_str().to_owned()
+    }
+
+    #[test]
+    fn layers_expand_to_alternatives() {
+        let tax = crate::valid::tests_support::taxonomy();
+        let layers = crate::LayerFilters::new([
+            (
+                "quakes".to_owned(),
+                Filter {
+                    event_kind: vec!["earthquake".into()],
+                    ..Filter::default()
+                },
+            ),
+            (
+                "gb".to_owned(),
+                Filter {
+                    country: vec!["GB".into()],
+                    ..Filter::default()
+                },
+            ),
+        ]);
+        let now = time::OffsetDateTime::now_utc();
+        let f = Filter {
+            layer: vec!["quakes".into(), "gb".into()],
+            ..Filter::default()
+        };
+        let v = f
+            .validate_with_layers(tax, &layers, crate::FilterLimits::default(), now)
+            .unwrap();
+        assert_eq!(v.layers, vec!["gb".to_owned(), "quakes".to_owned()]);
+        let mut qb = QueryBuilder::<Postgres>::new("SELECT i.id FROM items i WHERE TRUE");
+        v.push_sql(&mut qb);
+        let sql = qb.sql().as_str().to_owned();
+        assert!(sql.contains(")) OR (TRUE AND i.event_kind"), "{sql}");
+        let meili = v.to_meili().unwrap();
+        assert!(meili.contains(" OR "), "{meili}");
+
+        let unknown = Filter {
+            layer: vec!["nope".into()],
+            ..Filter::default()
+        };
+        let err = unknown
+            .validate_with_layers(tax, &layers, crate::FilterLimits::default(), now)
+            .unwrap_err();
+        assert!(err.to_string().contains("unknown layer `nope`"), "{err}");
+        assert!(
+            unknown
+                .validate(tax, crate::FilterLimits::default(), now)
+                .is_err()
+        );
     }
 
     #[test]

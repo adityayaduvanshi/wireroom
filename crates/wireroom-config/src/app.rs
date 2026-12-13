@@ -163,6 +163,8 @@ pub struct GatewayConfig {
     pub limits: ApiLimits,
     /// WebSocket / SSE delivery.
     pub realtime: RealtimeConfig,
+    /// Map layer definitions (relative to the config directory).
+    pub layers_file: PathBuf,
 }
 
 /// What to do when a client cannot keep up.

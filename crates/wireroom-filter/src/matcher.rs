@@ -31,7 +31,7 @@ impl ValidFilter {
         let e = &item.entities;
         let market = item.market.as_ref();
         // Evaluated lazily and in order: cheap, selective checks first; stops at the first miss.
-        let checks: [&dyn Fn() -> bool; 37] = [
+        let checks: [&dyn Fn() -> bool; 39] = [
             &|| self.item_types.is_empty() || self.item_types.contains(&item.item_type),
             &|| self.categories.is_empty() || cat_or_sub(&self.categories),
             &|| any_in(&self.subcategories, item.subcategory.as_ref()),
@@ -140,6 +140,15 @@ impl ValidFilter {
                 r.country
                     .as_ref()
                     .is_none_or(|c| !self.exclude_countries.contains(c))
+            },
+            &|| {
+                item.event
+                    .as_ref()
+                    .is_none_or(|e| !self.exclude_event_kinds.contains(&e.kind))
+            },
+            &|| {
+                self.layer_filters.is_empty()
+                    || self.layer_filters.iter().any(|layer| layer.matches(item))
             },
         ];
         checks.iter().all(|check| check())
