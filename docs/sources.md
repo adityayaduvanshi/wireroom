@@ -38,6 +38,23 @@ edit is rejected and the previous definitions stay active, with an error in the 
 3. Save the file. A running ingest picks it up; first polls of new sources are spread over
    `fetch.poll.min_interval`.
 
+## GDELT (`type: gdelt`)
+
+`config/sources/gdelt.yaml` defines two sources on GDELT's 15-minute Global Knowledge Graph:
+`feed: english` and `feed: translation` (65 languages). Each item is one article GDELT saw: title,
+link, publisher and date (no summary). Options: `max_items` per 15-minute file (default 300),
+`per_domain` per publisher (default 5). The publisher's domain is shown as the item's source name;
+`source=gdelt-english` still filters them. See ADR-0014 (also: why there is no Google News adapter).
+
+```yaml
+- id: gdelt-english
+  type: gdelt
+  name: "GDELT - English-language news"
+  reliability_tier: 4
+  poll: { min_interval: 15m, max_interval: 15m }
+  options: { feed: english, max_items: 150, per_domain: 3 }
+```
+
 ## Source health
 
 ```bash

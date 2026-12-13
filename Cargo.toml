@@ -19,6 +19,7 @@ wireroom-testkit = { path = "crates/wireroom-testkit" }
 wireroom-bus = { path = "crates/wireroom-bus" }
 wireroom-sources = { path = "crates/wireroom-sources" }
 wireroom-enrich = { path = "crates/wireroom-enrich" }
+wireroom-geo = { path = "crates/wireroom-geo" }
 wireroom-ingest = { path = "services/wireroom-ingest" }
 wireroom-enricher = { path = "services/wireroom-enricher" }
 wireroom-filter = { path = "crates/wireroom-filter" }
@@ -35,6 +36,8 @@ tower-http = { version = "0.7.1", features = ["trace", "cors", "compression-gzip
 
 # serialization / config
 serde = { version = "1.0.230", features = ["derive"] }
+aho-corasick = "1.1.5"
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 serde_json = "1.0.157"
 serde-saphyr = { version = "3.0.0", default-features = false, features = ["deserialize", "serialize", "figment"] }
 figment = { version = "0.10.19", features = ["env"] }

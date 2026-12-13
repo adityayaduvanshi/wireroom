@@ -112,7 +112,14 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   - [x] System health (status, sources, `system` channel) and API playground (REST/curl/WS/SSE, raw frame console)
   - [x] Vitest component/unit tests, Playwright end-to-end test; nginx container at :3000 in docker compose
   - [x] Pulled forward from M4: country-centroid map placement (enricher stage + `wireroom-admin items backfill-geo`)
-- [ ] **M4 — Global enrichment**
+- [x] **M4 — Global enrichment** (completed 2026-12-13 with one target missed; see report below)
+  - [x] Gazetteer (`wireroom-geo`): GeoNames cities, CLDR country/subdivision names, aliases, stopwords; placement rules (ADR-0013)
+  - [x] Category rules (IPTC, multilingual), entity dictionaries with tickers, sentiment lexicon, importance formula
+  - [x] Story clusters (key terms, Jaccard, `clusters`/`item_terms`), `/v1/trending`, `/v1/clusters/{id}`, dashboard Trending tab
+  - [x] `gdelt` adapter (GKG, English + 65-language feed); no `google_news` (robots.txt, ADR-0014)
+  - [x] `wireroom-admin items reenrich`; bootstrap re-enriches recent items when enrichment data changes
+  - [x] Coverage measured on all stored items (report); checks; commit
+  - [ ] Category coverage target (≥ 90%) not met by rules alone: 61% — see report
 - [ ] **M4b — World-event layers**
 - [ ] **M5 — Markets**
 - [ ] **M5b — Intelligence & MCP**
@@ -209,13 +216,43 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 - Bloomberg: 5 official section feeds added (markets, economics, politics, technology, industries);
   297 sources in total. Reddit stays in M7 on the official Data API.
 
-## 11. Deferred (with reason)
+## 11. M4 report
+
+- Checks: fmt, clippy (`-D warnings`), all workspace tests (incl. new gazetteer, rules, clustering
+  and trending tests), `cargo deny` OK; dashboard check and Playwright pass; `scripts/smoke.sh`
+  passes with 5 new M4 checks.
+- Re-enrichment of all 17,948 stored items (3.6 min, release build):
+
+  | Metric | Before M4 | After | Target |
+  |---|---|---|---|
+  | Country | 98% | 99.2% | ≥ 90% (with category) |
+  | Map position | source centroid only | 99.2% (city 3,328 · state 634 · country 13,837) | ≥ 80% of news |
+  | Category | 16% | **61.1%** | ≥ 90% — **missed** |
+  | In a multi-outlet story | – | 7.7% (814 stories) | stories grouped |
+
+- Gazetteer precision: on 400 random headlines ~95% of placements correct by manual review;
+  errors are mostly person or team names (added to `stopwords.yaml`). A name that is also a country
+  means the country.
+- Category rules: tuned on a 3,000-headline sample from 38.7% → 57.6% rule-only coverage with
+  manual precision review; false friends removed ("final", "brand", "morto", Vietnamese "nổ").
+  The remaining items are long-tail (features, opinion, local news, generic titles) and languages
+  with few terms (ko, ar, vi, sv, zh, hi ~25–40%). Reaching 90% needs the classifier of M6 (ONNX
+  model, or an LLM through the provider-agnostic interface) for items the rules leave empty; the
+  rules stay as the fast, explainable first pass.
+- Clusters: the first run showed chaining (unrelated stories joined through one loose member) and
+  feed boilerplate; fixed with title-weighted key terms, same-language matching and a check
+  against the story's lead item. Sampled multi-source clusters are correct.
+- GDELT: both feeds live (150 items/15 min each); the translation feed often lists files before
+  uploading them, handled by falling back to earlier slots. Google News not used (ADR-0014).
+- Found on the way: the dashboard's nginx resolved the gateway once at startup and returned 502
+  after the gateway container was recreated; it now resolves per request.
+
+## 12. Deferred (with reason)
 
 | Item | Deferred to | Reason |
 |---|---|---|
 | `Filter` struct in `wireroom-core` | M2 | Designed together with its compilers and property tests. |
 | Hot reload inside docker compose on Windows hosts | — | Bind-mount file events do not reach Linux containers from Windows; edits apply on `docker compose restart ingest`. Native and Linux hosts reload live. |
-| ISO 3166-2 subdivisions, GeoNames cities | M4 | Need the gazetteer import pipeline. |
 | Firecrawl compose profile | M7 | Self-hosted Firecrawl is a multi-container stack; added with its adapter. |
 | Dashboard layers, briefs, markets, countries panels | M4b–M5b | Added by the milestones that build those APIs (spec §14). |
 | `layer` filter field | M4b | Shorthand for a map layer's filter; needs `config/layers.yaml`. |
@@ -224,5 +261,7 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 | WebSocket `briefs` / `signals` channels | M5b | They carry briefs and Signal Index changes, built in M5b. |
 | `translate_to` on WS/SSE | M6 | Needs the translator. |
 | Quote coalescing per symbol per connection | M5 | Quote streams arrive in M5; the queue design leaves room for per-symbol slots. |
+| `google_news` adapter | — | news.google.com robots.txt disallows `/rss`; replaced by GDELT + direct feeds (ADR-0014, agreed with the owner). |
+| Cross-language story clusters | M6 | Needs multilingual embeddings (`ml` feature). |
 | `reddit` adapter | M7 | Reddit's robots.txt disallows all crawlers and its Public Content Policy requires the official Data API: build it on OAuth with an app the operator registers (free, non-commercial, ~100 req/min); no scraping. |
 | Publish-sequence catch-up cursor | — | Closes the millisecond out-of-order commit window described in ADR-0011 if it ever matters. |

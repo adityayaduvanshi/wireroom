@@ -23,6 +23,8 @@ There is no authentication. Requests are rate limited per client IP (default 600
 | GET | `/v1/languages` | ISO 639-1 languages |
 | GET | `/v1/sources` | Configured sources with health |
 | GET | `/v1/system/status` | Dependencies, pipeline counters, bus lag, search index, source health |
+| GET | `/v1/trending` | Stories (clusters) gaining coverage fastest for a filter; `window=6h…7d` |
+| GET | `/v1/clusters/{id}` | One story and its items across outlets |
 | GET | `/v1/ws` | WebSocket: live items for any number of filters, `system` channel, catch-up |
 | GET | `/v1/stream` | Server-Sent Events: live items for one filter (query parameters), `Last-Event-ID` resume |
 | GET | `/healthz`, `/readyz` | Liveness / readiness |
@@ -87,6 +89,22 @@ with the search engine it is relevance search (tokenization, prefixes, typo tole
 Postgres fallback every whitespace-separated term must appear (case-insensitively).
 
 Not yet available: `layer` (shorthand for a map layer's filter) arrives with map layers in M4b.
+
+## Stories and trending
+
+Items covering the same story across outlets share a `cluster_id` (see `docs/enrichment.md`).
+
+```bash
+# What is trending in Europe today, and in Indian politics this week
+curl -s 'http://localhost:8080/v1/trending?continent=europe&window=24h&limit=5'
+curl -s 'http://localhost:8080/v1/trending?country=IN&category=politics&window=7d'
+# One story with all its items; or filter anything by it
+curl -s 'http://localhost:8080/v1/clusters/01M9...'
+curl -s 'http://localhost:8080/v1/items?cluster_id=01M9...'
+```
+
+Each trending entry has the story (`item_count`, `source_count`, lead title, dominant category and
+country), its activity in the window (`items`, `recent`, `sources`), a `score` and the `lead` item.
 
 ## Paging and sorting
 
