@@ -104,7 +104,14 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   - [x] WebSocket `/v1/ws` protocol v1 (subscribe / unsubscribe / list / ping, `system` channel), limits per IP and connection, heartbeats, idle timeout, `reconnect` on shutdown
   - [x] Catch-up via `since` with no gaps or duplicates at the boundary; SSE `/v1/stream` with `Last-Event-ID`
   - [x] Two-replica test with 10,000 WebSocket subscribers (200 in CI); `docs/api.md` protocol guide; ADR-0011
-- [ ] **M3b — Test dashboard v1**
+- [x] **M3b — Test dashboard v1** (completed 2026-12-13; see report below)
+  - [x] `dashboard/`: Vite + React + TS (strict) + shadcn/ui (ADR-0012); typed client from `/openapi.json`, CI drift check
+  - [x] Map (MapLibre + OpenFreeMap, GPU clustering, popups, live pulse, region presets, filter-to-map-view)
+  - [x] Filter builder from the taxonomy endpoints with disjunctive facet counts; "show as JSON"; filter in the URL
+  - [x] Live feed (REST page + WS subscription, virtualized, pause/resume, cluster grouping); item drawer with provenance
+  - [x] System health (status, sources, `system` channel) and API playground (REST/curl/WS/SSE, raw frame console)
+  - [x] Vitest component/unit tests, Playwright end-to-end test; nginx container at :3000 in docker compose
+  - [x] Pulled forward from M4: country-centroid map placement (enricher stage + `wireroom-admin items backfill-geo`)
 - [ ] **M4 — Global enrichment**
 - [ ] **M4b — World-event layers**
 - [ ] **M5 — Markets**
@@ -182,20 +189,40 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   nothing, so a balancer adds no behaviour) and NATS outages mid-stream (clients recover with
   `since`); load test with k6/goose is M8.
 
-## 10. Deferred (with reason)
+## 10. M3b report
+
+- Checks: Rust fmt/clippy/tests and `cargo deny` OK; dashboard `npm run check` (strict TypeScript,
+  ESLint with the React compiler rules, Prettier, 13 Vitest tests, production build) OK; Playwright
+  end-to-end test passes against both the Vite dev server and the nginx container at :3000;
+  `scripts/smoke.sh` passes including 4 new dashboard checks (page, `/v1` proxy, map positions,
+  WebSocket upgrade through nginx).
+- Verified by hand in a browser at 1440×900: Europe preset + Sport → URL
+  `?category=sport&continent=europe`, ≈335 matches, 335 map points, an all-sport feed, facet counts
+  (disjunctive on the selected fields), item drawer with provenance, playground frame console
+  (`list` shows the `feed` subscription and the `system` channel).
+- Map placement pulled forward from M4: 15,346 stored items placed at a jittered country centroid
+  by `wireroom-admin items backfill-geo` (run by `bootstrap`); new items get it in the enricher.
+- Found and fixed on the way: CI only ran on pushes to `main` while the branch is `master` (no
+  M0–M3 run had happened); the OpenAPI document now includes `/v1/ws` and `/v1/stream`.
+- The Playwright live-item step injects one marked frame through a proxied WebSocket (ADR-0012);
+  the subscription and the server's replies in that test are real.
+- Bloomberg: 5 official section feeds added (markets, economics, politics, technology, industries);
+  297 sources in total. Reddit stays in M7 on the official Data API.
+
+## 11. Deferred (with reason)
 
 | Item | Deferred to | Reason |
 |---|---|---|
 | `Filter` struct in `wireroom-core` | M2 | Designed together with its compilers and property tests. |
-| Geo point from source country centroid | M4 | Geo stage (with jitter and precision) is part of the gazetteer work. |
 | Hot reload inside docker compose on Windows hosts | — | Bind-mount file events do not reach Linux containers from Windows; edits apply on `docker compose restart ingest`. Native and Linux hosts reload live. |
 | ISO 3166-2 subdivisions, GeoNames cities | M4 | Need the gazetteer import pipeline. |
 | Firecrawl compose profile | M7 | Self-hosted Firecrawl is a multi-container stack; added with its adapter. |
-| Dashboard compose service | M3b | Dashboard does not exist before M3b. |
+| Dashboard layers, briefs, markets, countries panels | M4b–M5b | Added by the milestones that build those APIs (spec §14). |
 | `layer` filter field | M4b | Shorthand for a map layer's filter; needs `config/layers.yaml`. |
 | Grafana starter dashboard JSON | M8 | Metrics worth charting appear from M1 on; spec puts it in M8. |
 | Coverage measurement (`cargo llvm-cov`) | M8 | Target applies to the finished library crates. |
 | WebSocket `briefs` / `signals` channels | M5b | They carry briefs and Signal Index changes, built in M5b. |
 | `translate_to` on WS/SSE | M6 | Needs the translator. |
 | Quote coalescing per symbol per connection | M5 | Quote streams arrive in M5; the queue design leaves room for per-symbol slots. |
+| `reddit` adapter | M7 | Reddit's robots.txt disallows all crawlers and its Public Content Policy requires the official Data API: build it on OAuth with an app the operator registers (free, non-commercial, ~100 req/min); no scraping. |
 | Publish-sequence catch-up cursor | — | Closes the millisecond out-of-order commit window described in ADR-0011 if it ever matters. |

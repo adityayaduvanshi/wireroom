@@ -7,10 +7,11 @@ them into one `Item` schema, enriches and geolocates them, and serves them throu
 API, WebSocket/SSE push, GeoJSON map layers, AI briefs and an MCP endpoint. A test dashboard
 exercises the whole API.
 
-> **Status: milestone M3.** 292 verified feeds (68 countries, 32 languages) are ingested, enriched,
-> stored and indexed continuously, served by the `/v1` filter API (OpenAPI docs at `/docs`) and
-> pushed live over WebSocket (`/v1/ws`) and SSE (`/v1/stream`) with gap-free catch-up. The test
-> dashboard comes next; see [`PLAN.md`](PLAN.md).
+> **Status: milestone M3b.** 292 verified feeds (68 countries, 32 languages) are ingested, enriched,
+> stored and indexed continuously, served by the `/v1` filter API (OpenAPI docs at `/docs`), pushed
+> live over WebSocket (`/v1/ws`) and SSE (`/v1/stream`) with gap-free catch-up, and explorable in
+> the test dashboard at **http://localhost:3000**. Global enrichment (M4) comes next; see
+> [`PLAN.md`](PLAN.md).
 
 ## Quickstart
 
@@ -21,6 +22,7 @@ git clone https://github.com/adityayaduvanshi/wireroom.git && cd wireroom
 cp .env.example .env             # optional: change ports/passwords
 docker compose up -d --build      # infrastructure + all services
 scripts/smoke.sh                  # verify everything is healthy
+# test dashboard (map, filters, live feed, health, API playground): http://localhost:3000
 curl -s 'http://localhost:8080/v1/items?country=IN&from=24h&limit=5'
 curl -s 'http://localhost:8080/v1/items?q=climate&lang=en'
 curl -N 'http://localhost:8080/v1/stream?continent=europe'   # live items (SSE)
@@ -47,6 +49,16 @@ cargo run -p wireroom-gateway                              # API on 127.0.0.1:80
 WIREROOM__TELEMETRY__LOG_FORMAT=pretty cargo run -p wireroom-ingest
 ```
 
+Dashboard (Node 22+; the dev server proxies `/v1` to the gateway port from `.env`):
+
+```bash
+cd dashboard && npm ci
+npm run dev                 # http://localhost:5173
+npm run check               # typecheck, lint, unit/component tests, build
+npx playwright install chromium && npm run e2e   # against http://localhost:3000 (DASHBOARD_URL to override)
+# after an API change: cargo run -p wireroom-gateway -- openapi > dashboard/openapi.json && npm run gen:api
+```
+
 Checks run in CI and before every milestone is closed:
 
 ```bash
@@ -66,6 +78,7 @@ After changing a SQL query, refresh the offline query data with
 |---|---|
 | `crates/` | Libraries: `wireroom-core`, `wireroom-config`, `wireroom-telemetry`, `wireroom-bus`, `wireroom-storage`, `wireroom-sources`, `wireroom-enrich`, `wireroom-filter`, `wireroom-search`, `wireroom-testkit` (+ test-only `wireroom-e2e`) |
 | `services/` | Binaries: `wireroom-ingest`, `wireroom-enricher`, `wireroom-gateway`, `wireroom-intel-worker`, `wireroom-admin` |
+| `dashboard/` | Test dashboard (Vite, React, shadcn/ui, MapLibre); see ADR-0012 |
 | `config/` | YAML configuration and taxonomies |
 | `migrations/` | Reversible SQL migrations |
 | `docs/` | API guide (`api.md`), sources guide, architecture, operations, ADRs |
