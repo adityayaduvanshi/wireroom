@@ -180,10 +180,7 @@ async fn main() -> anyhow::Result<()> {
             let config = load_config()?;
             run_migrations(&config).await?;
             sync(&config).await?;
-            let placed = items::backfill_geo(&config, 500).await?;
-            if placed > 0 {
-                eprintln!("placed {placed} items at their country centroid");
-            }
+            items::reenrich_if_changed(&config, std::time::Duration::from_hours(24 * 7)).await?;
             search::index_if_empty(&config).await?;
         }
     }
