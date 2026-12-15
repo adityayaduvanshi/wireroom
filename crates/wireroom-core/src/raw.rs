@@ -6,6 +6,7 @@ use time::OffsetDateTime;
 use crate::codes::{CategoryId, LanguageCode, Tag};
 use crate::geo::{GeoPoint, GeoScope};
 use crate::item::{EventData, ItemType, Region, SourceRef};
+use crate::quote::Quote;
 
 /// Per-source defaults applied by the enricher when nothing more specific is known.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -129,6 +130,9 @@ pub struct RawItem {
     /// Event data (event adapters).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event: Option<EventData>,
+    /// A price observation (market adapters): takes the quote fast path, not the item pipeline.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quote: Option<Quote>,
 }
 
 impl RawItem {
@@ -147,6 +151,15 @@ impl RawItem {
                     .map(|u| format!("url:{}", u.trim()))
             })
             .unwrap_or_else(|| format!("title:{}", self.title.trim()));
+        if let Some(q) = &self.quote {
+            // Every observation is distinct.
+            return format!(
+                "{}|quote:{}@{}",
+                self.source.reference.id,
+                q.market.symbol,
+                q.ts.unix_timestamp_nanos()
+            );
+        }
         // Events are revised in place (magnitude, alert level, position): each revision is a
         // distinct message, so it is not dropped as a duplicate.
         match (&self.event, self.updated_at) {
@@ -191,6 +204,7 @@ mod tests {
             extra: serde_json::Value::Null,
             location: None,
             event: None,
+            quote: None,
         }
     }
 

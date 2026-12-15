@@ -1,11 +1,14 @@
 //! Wireroom domain model.
 //!
 //! This crate holds the types every other Wireroom crate shares: the unified [`Item`], validated code
-//! newtypes, geographic primitives and the taxonomy model. It performs no I/O.
+//! newtypes, geographic primitives, the taxonomy model, quotes and the market calendar. It
+//! performs no I/O.
 
 pub mod codes;
 pub mod geo;
 pub mod item;
+pub mod market;
+pub mod quote;
 pub mod raw;
 pub mod scores;
 pub mod taxonomy;
@@ -20,6 +23,8 @@ pub use item::{
     ItemError, ItemType, MarketData, MarketState, NativeSeverity, Provenance, ProvenanceSource,
     Region, SourceRef, Translation,
 };
+pub use market::{CalendarError, Exchange, ExchangeSpec, MarketCalendar, SessionsSpec, WeekSpec};
+pub use quote::Quote;
 pub use raw::{RawItem, RawLocation, SourceDefaults, SourceSnapshot};
 pub use scores::{Confidence, Importance, RangeError, ReliabilityTier, Sentiment, Severity};
 pub use taxonomy::{

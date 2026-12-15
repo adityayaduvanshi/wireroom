@@ -44,6 +44,7 @@ figment = { version = "0.10.19", features = ["env"] }
 
 # domain
 ulid = { version = "3.0.0", features = ["serde", "uuid"] }
+jiff = { version = "1.1.1", default-features = false, features = ["std", "tzdb-bundle-always"] }
 time = { version = "0.3.55", features = ["serde", "serde-well-known", "macros", "formatting", "parsing"] }
 url = { version = "2.5.9", features = ["serde"] }
 
