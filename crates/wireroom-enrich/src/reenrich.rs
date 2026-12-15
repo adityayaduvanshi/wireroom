@@ -48,6 +48,7 @@ pub fn raw_from_stored(item: &Item, snapshot: Option<SourceSnapshot>) -> RawItem
                 country: item.region.country.as_ref().map(ToString::to_string),
             }),
         event: item.event.clone(),
+        quote: None,
     }
 }
 

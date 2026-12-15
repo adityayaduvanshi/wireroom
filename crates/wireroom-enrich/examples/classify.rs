@@ -61,6 +61,7 @@ fn main() {
             extra: serde_json::Value::Null,
             location: None,
             event: None,
+            quote: None,
         };
         let Ok(enriched) = pipeline.run(raw, OffsetDateTime::now_utc()) else {
             continue;

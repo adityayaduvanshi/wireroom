@@ -127,6 +127,19 @@ impl Bus {
         &self.client
     }
 
+    /// Publishes stored quotes as live updates (core NATS; at most once, fire and forget).
+    pub async fn publish_quotes(&self, quotes: &[wireroom_core::Quote]) -> Result<(), BusError> {
+        for quote in quotes {
+            let payload = Bytes::from(serde_json::to_vec(quote)?);
+            self.client
+                .publish(subjects::quote_subject(quote), payload)
+                .await
+                .map_err(|e| BusError::Publish(e.to_string()))?;
+        }
+        metrics::counter!("wireroom_bus_quotes_published_total").increment(quotes.len() as u64);
+        Ok(())
+    }
+
     /// Creates the streams, or updates their limits if they exist. Idempotent.
     pub async fn ensure_streams(&self) -> Result<(), BusError> {
         let configs = [

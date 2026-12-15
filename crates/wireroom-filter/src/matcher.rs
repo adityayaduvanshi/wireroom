@@ -154,3 +154,116 @@ impl ValidFilter {
         checks.iter().all(|check| check())
     }
 }
+
+/// Live quote matching. A subscription receives quote updates only if it asks for them, by
+/// naming a market type (`quote`, `crypto`, `forex`, `index`, `commodity`) or a `ticker`, and
+/// constrains nothing quotes do not have (place, category, language, ...). Time bounds are
+/// ignored: updates are live.
+#[derive(Debug, Clone, PartialEq)]
+pub struct QuoteMatcher {
+    types: Vec<wireroom_core::ItemType>,
+    tickers: Vec<wireroom_core::Symbol>,
+    exchanges: Vec<String>,
+    sources: Vec<wireroom_core::SourceId>,
+    exclude_sources: Vec<wireroom_core::SourceId>,
+}
+
+impl ValidFilter {
+    /// The quote matcher of this filter, or `None` if it does not subscribe to quotes.
+    pub fn quote_matcher(&self) -> Option<QuoteMatcher> {
+        let wants = self.item_types.iter().any(|t| t.is_market()) || !self.tickers.is_empty();
+        // Every constraint quotes cannot satisfy must be absent.
+        let rest = Self {
+            item_types: Vec::new(),
+            tickers: Vec::new(),
+            exchanges: Vec::new(),
+            sources: Vec::new(),
+            exclude_sources: Vec::new(),
+            exclude_categories: Vec::new(),
+            exclude_countries: Vec::new(),
+            exclude_event_kinds: Vec::new(),
+            from: None,
+            to: None,
+            ..self.clone()
+        };
+        (wants && rest == Self::default()).then(|| QuoteMatcher {
+            types: self.item_types.clone(),
+            tickers: self.tickers.clone(),
+            exchanges: self.exchanges.clone(),
+            sources: self.sources.clone(),
+            exclude_sources: self.exclude_sources.clone(),
+        })
+    }
+}
+
+impl QuoteMatcher {
+    /// Whether `quote` matches.
+    pub fn matches(&self, quote: &wireroom_core::Quote) -> bool {
+        (self.types.is_empty() || self.types.contains(&quote.kind))
+            && (self.tickers.is_empty() || self.tickers.contains(&quote.market.symbol))
+            && (self.exchanges.is_empty()
+                || quote
+                    .market
+                    .exchange
+                    .as_ref()
+                    .is_some_and(|x| self.exchanges.contains(&x.to_lowercase())))
+            && (self.sources.is_empty() || self.sources.contains(&quote.source))
+            && !self.exclude_sources.contains(&quote.source)
+    }
+}
+
+#[cfg(test)]
+mod quote_tests {
+    use super::*;
+    use crate::raw::Filter;
+
+    fn quote(symbol: &str, kind: wireroom_core::ItemType) -> wireroom_core::Quote {
+        serde_json::from_value(serde_json::json!({
+            "kind": kind, "symbol": symbol, "price": 10.0, "exchange": "XNAS",
+            "ts": "2026-12-15T15:00:00Z", "source": "finnhub-us"
+        }))
+        .unwrap()
+    }
+
+    fn matcher(f: &Filter) -> Option<QuoteMatcher> {
+        f.validate(
+            crate::valid::tests_support::taxonomy(),
+            crate::FilterLimits::default(),
+            time::OffsetDateTime::now_utc(),
+        )
+        .unwrap()
+        .quote_matcher()
+    }
+
+    #[test]
+    fn only_explicit_market_subscriptions_get_quotes() {
+        use wireroom_core::ItemType::{Crypto, Quote};
+        assert!(
+            matcher(&Filter::default()).is_none(),
+            "news feeds get no ticks"
+        );
+        let m = matcher(&Filter {
+            item_type: vec!["quote".into(), "crypto".into()],
+            ..Filter::default()
+        })
+        .unwrap();
+        assert!(m.matches(&quote("AAPL", Quote)) && m.matches(&quote("BTCUSDT", Crypto)));
+        let m = matcher(&Filter {
+            ticker: vec!["AAPL".into()],
+            exchange: vec!["xnas".into()],
+            ..Filter::default()
+        })
+        .unwrap();
+        assert!(m.matches(&quote("AAPL", Quote)));
+        assert!(!m.matches(&quote("MSFT", Quote)));
+        assert!(
+            matcher(&Filter {
+                item_type: vec!["quote".into()],
+                country: vec!["US".into()],
+                ..Filter::default()
+            })
+            .is_none(),
+            "quotes have no country"
+        );
+    }
+}

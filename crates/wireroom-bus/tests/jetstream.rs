@@ -58,6 +58,7 @@ fn raw(guid: &str) -> RawItem {
         extra: serde_json::Value::Null,
         location: None,
         event: None,
+        quote: None,
     }
 }
 

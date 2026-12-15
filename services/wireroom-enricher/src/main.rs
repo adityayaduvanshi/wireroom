@@ -7,7 +7,7 @@ use anyhow::Context;
 use wireroom_bus::{Bus, ItemSink, NatsReadiness};
 use wireroom_config::load_taxonomy;
 use wireroom_enrich::Pipeline;
-use wireroom_enricher::{EnricherWorker, OutboxRelay, SearchIndexer};
+use wireroom_enricher::{EnricherWorker, OutboxRelay, QuoteWriter, SearchIndexer};
 use wireroom_search::{MeiliReadiness, MeiliSearch, SearchIndex};
 use wireroom_storage::{PostgresReadiness, connect_lazy};
 use wireroom_telemetry::ServiceContext;
@@ -54,11 +54,17 @@ async fn main() -> anyhow::Result<()> {
     let pipeline = Arc::new(Pipeline::standard(taxonomy, &config.enricher, knowledge));
     tracing::info!(stages = ?pipeline.stage_names(), "pipeline ready");
 
-    let worker = Arc::new(EnricherWorker::new(
+    let (quote_writer, quote_writing) = QuoteWriter::spawn(
         pool.clone(),
-        pipeline,
-        config.enricher.clone(),
-    ));
+        Some(bus.clone()),
+        config.markets.write_interval.get(),
+        config.markets.write_batch,
+        ctx.shutdown.clone(),
+    );
+    let worker = Arc::new(
+        EnricherWorker::new(pool.clone(), pipeline, config.enricher.clone())
+            .with_quote_writer(quote_writer),
+    );
     let consume = tokio::spawn(Arc::clone(&worker).run(bus.clone(), ctx.shutdown.clone()));
     let sink: Arc<dyn ItemSink> = Arc::new(bus);
     let relay = OutboxRelay::new(
@@ -81,6 +87,7 @@ async fn main() -> anyhow::Result<()> {
     readiness.set_draining();
     consume.await.context("consumer task failed")??;
     relaying.await.context("relay task failed")?;
+    quote_writing.await.context("quote writer task failed")?;
     indexing.await.context("indexer task failed")?;
     ops.await.context("ops server task failed")??;
     pool.close().await;

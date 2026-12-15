@@ -25,5 +25,6 @@ pub mod valid;
 
 pub use error::{FilterError, FilterIssue};
 pub use index::SubscriptionIndex;
+pub use matcher::QuoteMatcher;
 pub use raw::{Filter, NearSpec, RESERVED_PARAMS};
 pub use valid::{BBox, FilterLimits, LayerFilters, Near, ValidFilter};

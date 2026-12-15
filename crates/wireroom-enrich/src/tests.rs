@@ -78,6 +78,7 @@ fn raw(title: &str, summary: Option<&str>, defaults: SourceDefaults) -> RawItem 
         extra: serde_json::Value::Null,
         location: None,
         event: None,
+        quote: None,
     }
 }
 

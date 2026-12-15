@@ -34,6 +34,7 @@ pub struct EnricherWorker {
     pool: PgPool,
     pipeline: Arc<Pipeline>,
     config: EnricherConfig,
+    quotes: Option<crate::quotes::QuoteWriter>,
 }
 
 impl EnricherWorker {
@@ -43,11 +44,40 @@ impl EnricherWorker {
             pool,
             pipeline,
             config,
+            quotes: None,
+        }
+    }
+
+    /// Sends quotes through a batch writer (otherwise each quote is written on its own).
+    #[must_use]
+    pub fn with_quote_writer(mut self, writer: crate::quotes::QuoteWriter) -> Self {
+        self.quotes = Some(writer);
+        self
+    }
+
+    /// The quote fast path.
+    async fn handle_quote(&self, quote: wireroom_core::Quote) -> Handled {
+        if let Err(e) = quote.validate() {
+            return Handled::Rejected(format!("invalid quote: {e}"));
+        }
+        let result = match &self.quotes {
+            Some(writer) => writer.write(quote).await,
+            None => wireroom_storage::quotes::insert_quotes(&self.pool, &[quote])
+                .await
+                .map(|_| ())
+                .map_err(|e| format!("storage: {e}")),
+        };
+        match result {
+            Ok(()) => Handled::Stored(UpsertOutcome::Inserted),
+            Err(e) => Handled::Retry(e),
         }
     }
 
     /// Processes one decoded raw item (no bus involved; used by tests and the consumer).
-    pub async fn handle(&self, raw: RawItem) -> Handled {
+    pub async fn handle(&self, mut raw: RawItem) -> Handled {
+        if let Some(quote) = raw.quote.take() {
+            return self.handle_quote(quote).await;
+        }
         let source = raw.source.reference.id.to_string();
         let pipeline = Arc::clone(&self.pipeline);
         let enriched = tokio::time::timeout(
