@@ -75,6 +75,7 @@ gateway:
     catchup_max_age: 24h
     sse_keepalive: 15s
     system_interval: 10s
+    quote_coalesce: 250ms          # at most one quote update per symbol per connection per interval
   layers_file: layers.yaml       # map layers (/v1/layers), relative to the config directory
 
 sources:
@@ -98,6 +99,8 @@ fetch:
     requests_per_minute: 20
     max_concurrency: 2
     backend: redis          # redis (shared across replicas) | memory
+    overrides:              # domains whose API plan allows a different budget (requests/minute)
+      finnhub.io: 50        # Finnhub free plan: 60/min
   circuit_breaker:
     failure_threshold: 5
     cooldown: 30m
@@ -137,3 +140,8 @@ enricher:
     max_terms: 14
     min_shared_terms: 3
     min_similarity: 0.34
+
+markets:
+  calendar_file: markets.yaml     # exchanges, sessions, holidays (relative to the config directory)
+  write_interval: 500ms           # quote ticks are written to Timescale in batches
+  write_batch: 500

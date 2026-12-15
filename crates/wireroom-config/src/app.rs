@@ -40,6 +40,20 @@ pub struct AppConfig {
     pub ingest: crate::pipeline::IngestConfig,
     /// Enricher worker.
     pub enricher: crate::pipeline::EnricherConfig,
+    /// Market data.
+    pub markets: MarketsConfig,
+}
+
+/// Market data configuration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarketsConfig {
+    /// Market calendar file (relative to the config directory).
+    pub calendar_file: PathBuf,
+    /// Quote batches are written at least this often.
+    pub write_interval: HumanDuration,
+    /// Largest quote batch.
+    pub write_batch: usize,
 }
 
 /// Log output format.
@@ -205,6 +219,8 @@ pub struct RealtimeConfig {
     pub sse_keepalive: HumanDuration,
     /// Interval of `system` channel updates.
     pub system_interval: HumanDuration,
+    /// At most one quote update per symbol per connection in this interval (latest wins).
+    pub quote_coalesce: HumanDuration,
 }
 
 impl Default for RealtimeConfig {
@@ -224,6 +240,7 @@ impl Default for RealtimeConfig {
             catchup_max_age: HumanDuration::new(Duration::from_hours(24)),
             sse_keepalive: HumanDuration::new(Duration::from_secs(15)),
             system_interval: HumanDuration::new(Duration::from_secs(10)),
+            quote_coalesce: HumanDuration::new(Duration::from_millis(250)),
         }
     }
 }

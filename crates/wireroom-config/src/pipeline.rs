@@ -58,6 +58,10 @@ pub struct DomainLimits {
     pub max_concurrency: u32,
     /// Counter backend.
     pub backend: RateLimitBackend,
+    /// Per-domain budgets that differ from `requests_per_minute` (domain → requests per minute;
+    /// also applies to subdomains), e.g. an API whose plan allows more.
+    #[serde(default)]
+    pub overrides: std::collections::BTreeMap<String, u32>,
 }
 
 /// Circuit breaker per source.

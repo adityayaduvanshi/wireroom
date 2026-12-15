@@ -1,0 +1,91 @@
+# Market calendar (/v1/markets): exchanges, session times in local time, holidays and early
+# closes. It decides each quote's market state and how fast quote sources are polled.
+# Holidays are listed for 2026-2027 where they are configured; an exchange without holidays
+# reports `holidays_configured: false` (weekdays and session times only).
+
+- id: XNYS
+  name: New York Stock Exchange
+  country: US
+  timezone: America/New_York
+  sessions: { pre: "04:00-09:30", regular: ["09:30-16:00"], post: "16:00-20:00" }
+  holidays: [2026-01-01, 2026-01-19, 2026-02-16, 2026-04-03, 2026-05-25, 2026-06-19, 2026-07-03,
+             2026-09-07, 2026-11-26, 2026-12-25,
+             2027-01-01, 2027-01-18, 2027-02-15, 2027-03-26, 2027-05-31, 2027-06-18, 2027-07-05,
+             2027-09-06, 2027-11-25, 2027-12-24]
+  early_closes: { "2026-11-27": "13:00", "2026-12-24": "13:00", "2027-11-26": "13:00" }
+
+- id: XNAS
+  name: Nasdaq
+  country: US
+  timezone: America/New_York
+  sessions: { pre: "04:00-09:30", regular: ["09:30-16:00"], post: "16:00-20:00" }
+  holidays: [2026-01-01, 2026-01-19, 2026-02-16, 2026-04-03, 2026-05-25, 2026-06-19, 2026-07-03,
+             2026-09-07, 2026-11-26, 2026-12-25,
+             2027-01-01, 2027-01-18, 2027-02-15, 2027-03-26, 2027-05-31, 2027-06-18, 2027-07-05,
+             2027-09-06, 2027-11-25, 2027-12-24]
+  early_closes: { "2026-11-27": "13:00", "2026-12-24": "13:00", "2027-11-26": "13:00" }
+
+- id: XLON
+  name: London Stock Exchange
+  country: GB
+  timezone: Europe/London
+  sessions: { regular: ["08:00-16:30"] }
+  holidays: [2026-01-01, 2026-04-03, 2026-04-06, 2026-05-04, 2026-05-25, 2026-08-31, 2026-12-25,
+             2026-12-28,
+             2027-01-01, 2027-03-26, 2027-03-29, 2027-05-03, 2027-05-31, 2027-08-30, 2027-12-27,
+             2027-12-28]
+  early_closes: { "2026-12-24": "12:30", "2026-12-31": "12:30", "2027-12-24": "12:30", "2027-12-31": "12:30" }
+
+- id: XETR
+  name: Xetra (Deutsche Börse)
+  country: DE
+  timezone: Europe/Berlin
+  sessions: { regular: ["09:00-17:30"] }
+  holidays: [2026-01-01, 2026-04-03, 2026-04-06, 2026-05-01, 2026-12-24, 2026-12-25, 2026-12-31,
+             2027-01-01, 2027-03-26, 2027-03-29, 2027-12-24, 2027-12-31]
+
+- id: XPAR
+  name: Euronext Paris
+  country: FR
+  timezone: Europe/Paris
+  sessions: { regular: ["09:00-17:30"] }
+
+- id: XJPX
+  name: Japan Exchange Group (Tokyo)
+  country: JP
+  timezone: Asia/Tokyo
+  sessions: { regular: ["09:00-11:30", "12:30-15:30"] }
+
+- id: XHKG
+  name: Hong Kong Exchanges
+  country: HK
+  timezone: Asia/Hong_Kong
+  sessions: { regular: ["09:30-12:00", "13:00-16:00"] }
+
+- id: XSHG
+  name: Shanghai Stock Exchange
+  country: CN
+  timezone: Asia/Shanghai
+  sessions: { regular: ["09:30-11:30", "13:00-15:00"] }
+
+- id: XNSE
+  name: National Stock Exchange of India
+  country: IN
+  timezone: Asia/Kolkata
+  sessions: { pre: "09:00-09:15", regular: ["09:15-15:30"] }
+
+- id: XASX
+  name: Australian Securities Exchange
+  country: AU
+  timezone: Australia/Sydney
+  sessions: { regular: ["10:00-16:00"] }
+
+- id: FX
+  name: Foreign exchange (interbank, 24/5)
+  timezone: America/New_York
+  week: { opens: "sun 17:00", closes: "fri 17:00" }
+
+- id: CRYPTO
+  name: Crypto (24/7)
+  timezone: UTC
+  always_open: true

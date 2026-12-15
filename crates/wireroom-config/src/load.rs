@@ -99,6 +99,9 @@ impl ConfigLoader {
         if config.enricher.rules_dir.is_relative() {
             config.enricher.rules_dir = self.dir.join(&config.enricher.rules_dir);
         }
+        if config.markets.calendar_file.is_relative() {
+            config.markets.calendar_file = self.dir.join(&config.markets.calendar_file);
+        }
         if config.gateway.layers_file.is_relative() {
             config.gateway.layers_file = self.dir.join(&config.gateway.layers_file);
         }
