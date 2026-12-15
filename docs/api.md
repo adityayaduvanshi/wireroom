@@ -27,6 +27,9 @@ There is no authentication. Requests are rate limited per client IP (default 600
 | GET | `/v1/clusters/{id}` | One story and its items across outlets |
 | GET | `/v1/layers` | World-event map layers from `config/layers.yaml` (filter + style hints) |
 | GET | `/v1/layers/{id}` | One layer as GeoJSON, highest severity first; `bbox`, `from`, `to`, `limit` |
+| GET | `/v1/quotes` | Latest quote per symbol; `symbols=AAPL,BTCUSDT`, `type=crypto,forex` |
+| GET | `/v1/quotes/{symbol}/history` | OHLC candles; `interval=1m\|5m\|1h\|1d`, `from`, `to` |
+| GET | `/v1/markets` | Exchanges, trading hours, current session state and next change |
 | GET | `/v1/ws` | WebSocket: live items for any number of filters, `system` channel, catch-up |
 | GET | `/v1/stream` | Server-Sent Events: live items for one filter (query parameters), `Last-Event-ID` resume |
 | GET | `/healthz`, `/readyz` | Liveness / readiness |
@@ -115,6 +118,39 @@ whatever their age unless `from` is given; other layers default to their `window
 filter field works in every filter (REST, WebSocket, SSE); several layers match items of any of
 them. Live layer updates: subscribe with `{"op":"subscribe","id":"quakes","filter":{"layer":["earthquakes"]}}`;
 a revised event (new magnitude, new position) arrives again with the same `id`.
+
+## Markets
+
+Market data is served as **quotes**, not items: `/v1/items` never returns them. Sources: crypto
+tickers from Binance and Coinbase (public WebSocket feeds), ECB euro reference rates (daily), and
+US stocks / ETFs from Finnhub (free key, `WIREROOM_FINNHUB_API_KEY`) with Alpha Vantage as
+fallback. Indices and commodities are followed through ETFs that track them (`SPY`, `GLD`, ...,
+named as such). Yahoo Finance and Stooq are not used: their robots.txt disallows automated access.
+
+```bash
+curl "http://localhost:8080/v1/quotes?symbols=BTCUSDT,EURUSD"
+curl "http://localhost:8080/v1/quotes/BTCUSDT/history?interval=5m&from=24h"
+curl "http://localhost:8080/v1/markets"
+```
+
+A quote: `{ "kind": "crypto", "symbol": "BTCUSDT", "price": 45632.05, "change": 632.05,
+"change_pct": 1.4, "volume": 1234.5, "exchange": "CRYPTO", "market_state": "continuous",
+"name": "Bitcoin / Tether", "ts": "...", "source": "binance-spot", "provider": "binance" }`.
+`change` is against the previous close (stocks), the 24-hour open (crypto) or the previous
+publication (ECB). History candles (`t`, `o`, `h`, `l`, `c`, `v`, `n` observations) come from
+TimescaleDB continuous aggregates and include the current, not yet materialized bucket; raw
+observations are kept 30 days, candles indefinitely. `market_state` and `/v1/markets` come from
+the calendar in `config/markets.yaml` (sessions, holidays and early closes in local time).
+
+**Live quotes** use the same WebSocket: a subscription whose filter names a market `type`
+(`quote`, `crypto`, `forex`, `index`, `commodity`) or a `ticker` receives `update` frames, at
+most one per symbol per `quote_coalesce` (250 ms; the latest price wins). Other filter fields
+quotes do not have (country, category, ...) make a subscription news-only.
+
+```json
+{ "op": "subscribe", "id": "crypto", "filter": { "type": ["crypto"] } }
+{ "v": 1, "op": "update", "sub": ["crypto"], "data": { /* Quote */ } }
+```
 
 ## Stories and trending
 
@@ -259,6 +295,7 @@ Server → client:
 { "v": 1, "op": "hello", "connection": "17", "limits": { "max_subscriptions": 20, "max_message_bytes": 65536, "messages_per_second": 20, "catchup_limit": 1000 }, "channels": ["system"] }
 { "v": 1, "op": "subscribed", "id": "eu-tech" }
 { "v": 1, "op": "item", "sub": ["eu-tech", "gb"], "data": { /* Item, same JSON as REST */ } }
+{ "v": 1, "op": "update", "sub": ["crypto"], "data": { /* Quote (see Markets) */ } }
 { "v": 1, "op": "caught_up", "id": "gb", "count": 42, "truncated": false, "live_buffered": 3 }
 { "v": 1, "op": "lag", "dropped": 120 }
 { "v": 1, "op": "system", "data": { "status": "ok", "checks": [...], "items_total": 15210, "items_last_hour": 812, "outbox_unpublished": 0 } }
@@ -308,7 +345,8 @@ ws.onmessage = (e) => {
 One-way, one filter, given as the same query parameters as `GET /v1/items` (without `q`, `sort`,
 `limit`, `cursor`). Each item is an `item` event whose `id` is the item id, so browsers resume
 automatically with `Last-Event-ID` (or pass `?since=<id>`). Other events: `caught_up`, `lag`,
-`reconnect`; keep-alive comments every `sse_keepalive`.
+`reconnect`, and `update` (quotes, for filters naming a market type or ticker); keep-alive
+comments every `sse_keepalive`.
 
 ```bash
 curl -N "http://localhost:8080/v1/stream?country=IN&category=politics"

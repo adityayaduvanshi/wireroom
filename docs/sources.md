@@ -73,6 +73,26 @@ change): give it an `id`, a `filter` and `style`.
 Each adapter emits revisions of the same event (new magnitude, alert level, position) as updates of
 one item. Not used: api.weather.gov (its robots.txt disallows all agents). See ADR-0015.
 
+## Markets
+
+`config/sources/markets.yaml` and `crypto.yaml` define the market sources; `config/markets.yaml`
+the exchanges (sessions in local time, holidays, early closes). Quotes skip the item pipeline:
+the enricher writes them to the `quotes` hypertable in batches and publishes live updates.
+
+| Type | Source | Notes |
+|---|---|---|
+| `quotes` | Finnhub, then Alpha Vantage | free keys `WIREROOM_FINNHUB_API_KEY` / `WIREROOM_ALPHAVANTAGE_API_KEY` (skipped without); `symbols` list; polls at `min_interval` while a symbol's exchange is in session, else `max_interval` |
+| `binance_ws` | Binance public market data (`data-stream.binance.vision`) | stream; `symbols`, `throttle` (2 s), `idle` |
+| `coinbase_ws` | Coinbase Exchange `ticker` channel | stream; `symbols` (product ids), `throttle`, `idle` |
+| `forex_ecb` | ECB reference rates (Frankfurter fallback) | `pairs` such as `USDJPY`, crossed from the euro rates |
+
+Stream sources run on one ingest replica at a time (a lease in `source_state`), reconnect with
+exponential backoff and jitter, and treat a silent connection as dead. A symbol entry is
+`{ symbol, name, exchange, kind, currency }` (`kind`: `quote`, `index`, `commodity`, `crypto`,
+`forex`). Per-domain request budgets can be raised for an API's plan under
+`fetch.per_domain.overrides` (Finnhub: 50/min). Yahoo Finance, Stooq and Twelve Data are not
+used: their robots.txt disallows automated agents (ADR-0016).
+
 ## Source health
 
 ```bash

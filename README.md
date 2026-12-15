@@ -7,13 +7,15 @@ them into one `Item` schema, enriches and geolocates them, and serves them throu
 API, WebSocket/SSE push, GeoJSON map layers, AI briefs and an MCP endpoint. A test dashboard
 exercises the whole API.
 
-> **Status: milestone M4b.** 297 verified feeds (68 countries, 32 languages) plus GDELT's worldwide
+> **Status: milestone M5.** 297 verified feeds (68 countries, 32 languages) plus GDELT's worldwide
 > article stream are ingested and enriched: placed on the map down to the city the story is about,
 > categorized (IPTC), tagged with people, organisations and tickers, scored, and grouped into
 > stories across outlets. Served by the `/v1` filter API (OpenAPI docs at `/docs`), `/v1/trending`,
 > live WebSocket/SSE, and the test dashboard at **http://localhost:3000**. World-event layers
 > (earthquakes, storms, fires, floods, European weather warnings, flights) are served at
-> `/v1/layers` and drawn live on the dashboard map. Markets (M5) come next; see
+> `/v1/layers` and drawn live on the dashboard map. Market data (live crypto, ECB forex, US
+> stocks and ETFs with a free Finnhub key) is served at `/v1/quotes`, `/v1/markets` and as live
+> WebSocket updates. Intelligence and MCP (M5b) come next; see
 > [`PLAN.md`](PLAN.md), [`docs/enrichment.md`](docs/enrichment.md) and [`docs/api.md`](docs/api.md).
 
 ## Quickstart
@@ -98,10 +100,12 @@ World-event layers: USGS earthquakes (public domain), GDACS (EC JRC), NASA EONET
 aircraft positions from The OpenSky Network (anonymous access, non-commercial research use). Each
 layer names its sources in `/v1/layers` (`attribution`).
 
+Market data: Binance and Coinbase public market-data feeds, ECB euro reference rates, Finnhub and
+Alpha Vantage (free keys the operator registers). Quotes are for personal / internal use and are
+not investment advice; providers are pluggable so an operator can switch to licensed feeds.
+
 Wireroom stores and serves only headlines, short excerpts, metadata and links, never full articles.
-Market data from unofficial endpoints (added in M5) is for personal/internal use; operators should
-switch to licensed feeds for anything else. Wireroom identifies itself honestly and respects
-`robots.txt` and rate limits.
+It identifies itself honestly and respects `robots.txt` and rate limits.
 
 ## Licence
 

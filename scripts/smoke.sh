@@ -140,8 +140,8 @@ trend="$(curl -s --max-time 10 "$api/v1/trending?window=72h&limit=5" | json_fiel
 [[ "$trend" == "72" ]] && pass "/v1/trending answers" || fail "/v1/trending: $trend"
 stories="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc 'SELECT count(*) FROM clusters' | tr -d '[:space:]')"
 [[ "${stories:-0}" -gt 0 ]] && pass "story clusters exist ($stories)" || fail "no story clusters"
-coverage="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT round(100.0*count(*) FILTER (WHERE category IS NOT NULL)/greatest(count(*),1)) FROM items" | tr -d '[:space:]')"
-[[ "${coverage:-0}" -ge 50 ]] && pass "items with a category: ${coverage}%" || fail "category coverage ${coverage}%"
+coverage="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT round(100.0*count(*) FILTER (WHERE category IS NOT NULL)/greatest(count(*),1)) FROM items WHERE item_type = 'news'" | tr -d '[:space:]')"
+[[ "${coverage:-0}" -ge 50 ]] && pass "news items with a category: ${coverage}%" || fail "category coverage ${coverage}%"
 cities="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT count(*) FROM items WHERE geo_precision = 'city'" | tr -d '[:space:]')"
 [[ "${cities:-0}" -gt 0 ]] && pass "items placed at city level ($cities)" || fail "no city-level placements"
 gdelt="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT count(*) FROM source_state WHERE source_id LIKE 'gdelt-%' AND polls_total > 0" | tr -d '[:space:]')"
@@ -161,6 +161,26 @@ events="$(curl -s --max-time 10 "$api/v1/items?layer=earthquakes,cyclones,wildfi
 [[ "$events" == "1" ]] && pass "layer filter shorthand works" || fail "layer filter: $events"
 footprints="$(docker compose exec -T postgres psql -U wireroom -d wireroom -tAc "SELECT count(*) FROM items WHERE event_kind IS NOT NULL" | tr -d '[:space:]')"
 [[ "${footprints:-0}" -gt 0 ]] && pass "event items stored ($footprints)" || fail "no event items"
+
+echo "==> markets (M5)"
+nmarkets="$(curl -s --max-time 10 "$api/v1/markets" | json_field 'len(d["markets"])')"
+[[ "${nmarkets:-0}" -ge 10 ]] && pass "/v1/markets lists $nmarkets markets" || fail "/v1/markets: $nmarkets"
+crypto=""
+for _ in $(seq 1 24); do
+  crypto="$(curl -s --max-time 10 "$api/v1/quotes?type=crypto" | json_field 'len(d["data"])')"
+  [[ "${crypto:-0}" -gt 0 ]] && break
+  sleep 5
+done
+[[ "${crypto:-0}" -gt 0 ]] && pass "live crypto quotes ($crypto symbols)" || fail "no crypto quotes"
+candles="$(curl -s --max-time 10 "$api/v1/quotes/BTCUSDT/history?interval=1m&from=2h" | json_field 'len(d["data"])')"
+[[ "${candles:-0}" -gt 0 ]] && pass "BTCUSDT 1m candles ($candles)" || fail "no BTCUSDT candles"
+forex=""
+for _ in $(seq 1 30); do
+  forex="$(curl -s --max-time 10 "$api/v1/quotes?type=forex" | json_field 'len(d["data"])')"
+  [[ "${forex:-0}" -gt 0 ]] && break
+  sleep 5
+done
+[[ "${forex:-0}" -gt 0 ]] && pass "ECB forex pairs ($forex)" || fail "no forex quotes"
 
 echo "==> test dashboard (M3b)"
 dash="http://127.0.0.1:${WIREROOM_DASHBOARD_PORT:-3000}"

@@ -127,7 +127,14 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   - [x] `layer` filter field in REST/WS/SSE (OR across layers), covered by the compiler property test
   - [x] robots.txt `Crawl-delay` / `Request-rate` / `Visit-time` honoured; polls outside the visit window are postponed
   - [x] Dashboard layer panel from `/v1/layers` (legend, counts, URL state), points/tracks/areas styled by severity, live layer updates over WebSocket
-- [ ] **M5 — Markets**
+- [x] **M5 — Markets** (completed 2026-12-15; see report below)
+  - [x] `QuoteProvider` chain: Finnhub (free key) → Alpha Vantage (free key, daily budget); no Yahoo/Stooq (robots.txt, ADR-0016, agreed with the owner)
+  - [x] Crypto streams `binance_ws`, `coinbase_ws` (reconnect with backoff, idle timeout, per-symbol throttle) under an ingest stream supervisor with leases
+  - [x] `forex_ecb` (ECB reference rates crossed into pairs, Frankfurter fallback)
+  - [x] Market calendar `config/markets.yaml` (sessions, holidays, early closes, 24/7, FX week) with `jiff`; polling paced by market hours
+  - [x] Quote fast path: batched writes to the `quotes` hypertable (compression, retention), 1m/5m/1h/1d continuous aggregates, `quote_latest`
+  - [x] `/v1/quotes`, `/v1/quotes/{symbol}/history`, `/v1/markets`; live `update` frames over WS/SSE, coalesced per symbol per connection
+  - [x] Dashboard Markets tab: exchange states, live watchlist, sparklines
 - [ ] **M5b — Intelligence & MCP**
 - [ ] **M6 — Translation & ML (feature-flagged)**
 - [ ] **M7 — Extended sources & webhooks**
@@ -273,7 +280,27 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 - Docker Desktop failed to start again on the stale `dockerInference` socket; removing the two
   empty socket files fixed it (same as before; `.claude/fix-docker.ps1` locally).
 
-## 13. Deferred (with reason)
+## 13. M5 report
+
+- Decision with the owner: Yahoo Finance, Stooq, Twelve Data and CoinGecko's API disallow
+  automated agents in robots.txt, so stock quotes use Finnhub (free key) with Alpha Vantage as
+  fallback; crypto and forex need no key (ADR-0016).
+- Checks: fmt, clippy (`-D warnings`), all workspace tests (calendar incl. DST and early closes,
+  providers against recorded responses, provider fallback, Binance/Coinbase/ECB parsing, quote
+  matcher, per-symbol coalescing, hub quote delivery, quotes/history/markets end to end through
+  Postgres and the continuous aggregates), `cargo deny` OK; dashboard typecheck, lint, Vitest (14),
+  Playwright (3, incl. the Markets tab); `scripts/smoke.sh` passes with 4 new M5 checks.
+- Live: Binance and Coinbase streams connected within a second of startup (10 crypto symbols,
+  ~2 quotes/s after throttling); 15 ECB pairs; 1-minute BTCUSDT candles from the aggregates; the
+  dashboard watchlist updated 6 of 10 prices within 8 s. Market states matched the clock (NYSE
+  after hours, Tokyo and Sydney open, Hong Kong closed at 00:12 UTC on a Tuesday).
+- Not verified live: Finnhub/Alpha Vantage (no keys in this environment; covered by recorded-
+  response tests) and the stream supervisor's hand-over between two replicas (one replica ran).
+- Found on the way: the category-coverage smoke check counted aircraft and other events and had
+  dropped to its threshold; it now measures news items (56%). Port 3000 was taken by another
+  local dev server, so the dashboard was checked on 3001 (`WIREROOM_DASHBOARD_PORT`).
+
+## 14. Deferred (with reason)
 
 | Item | Deferred to | Reason |
 |---|---|---|
@@ -283,6 +310,9 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 | Dashboard layers, briefs, markets, countries panels | M4b–M5b | Added by the milestones that build those APIs (spec §14). |
 | US severe-weather warnings | — | api.weather.gov's robots.txt disallows all agents; Europe is covered by MeteoAlarm. Revisit if NWS publishes a permitted feed. |
 | Retention of ended events (flights, fire cells) | M8 | The retention job prunes them; until then they accumulate (a few thousand rows a day). |
+| Non-US stock quotes | — | Finnhub's free plan covers US listings only; add a licensed or free provider for other exchanges as another `QuoteProvider`. |
+| Holidays for JPX, HKEX, SSE, NSE, ASX, Euronext | M8 | Only NYSE, Nasdaq, LSE and Xetra holidays are configured (2026-2027); others report `holidays_configured: false`. |
+| Configurable quote retention | M8 | The migration sets 30 days raw / candles forever; the retention job (M8) makes it configurable. |
 | Polygons for MeteoAlarm warnings | — | The Atom feeds carry EMMA area codes only; warnings are placed by area name. |
 | Grafana starter dashboard JSON | M8 | Metrics worth charting appear from M1 on; spec puts it in M8. |
 | Coverage measurement (`cargo llvm-cov`) | M8 | Target applies to the finished library crates. |
