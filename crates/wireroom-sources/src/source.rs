@@ -119,6 +119,17 @@ pub trait Source: Send + Sync {
         state: &mut SourceState,
     ) -> Result<Vec<RawItem>, SourceError>;
 
+    /// Poll sources may suggest the next interval (e.g. faster while their markets trade); the
+    /// scheduler clamps it to the source's bounds. `None` keeps the adaptive interval.
+    fn interval_hint(
+        &self,
+        ctx: &FetchContext,
+        now: time::OffsetDateTime,
+    ) -> Option<std::time::Duration> {
+        let _ = (ctx, now);
+        None
+    }
+
     /// Stream sources: runs until `cancel` fires, pushing items into `tx`. Poll sources return
     /// an `Unsupported` error.
     async fn stream(

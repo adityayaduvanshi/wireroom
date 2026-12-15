@@ -17,7 +17,8 @@ use wireroom_bus::RawSink;
 use wireroom_config::{FetchConfig, IngestConfig};
 use wireroom_sources::policy::{next_interval, on_failure};
 use wireroom_sources::{
-    Conditional, ErrorKind, FetchContext, SeenSet, SourceError, SourceRegistry, SourceState,
+    Conditional, ErrorKind, FetchContext, SeenSet, SourceError, SourceKind, SourceRegistry,
+    SourceState,
 };
 use wireroom_storage::sources::{
     ClaimedSource, PollFailure, PollSuccess, claim_due_sources, record_poll_deferred,
@@ -82,9 +83,16 @@ impl Scheduler {
     }
 
     fn known_ids(&self) -> Vec<String> {
-        self.registry
-            .read()
-            .map_or_else(|_| Vec::new(), |r| r.ids())
+        // Stream sources are run by the stream supervisor, not polled.
+        self.registry.read().map_or_else(
+            |_| Vec::new(),
+            |r| {
+                r.iter()
+                    .filter(|s| s.source.kind() == SourceKind::Poll)
+                    .map(|s| s.definition.id.to_string())
+                    .collect()
+            },
+        )
     }
 
     async fn claim(&self, limit: usize) -> Vec<ClaimedSource> {
@@ -210,7 +218,13 @@ impl Scheduler {
                 let new = u32::try_from(fetched_new).unwrap_or(u32::MAX);
                 let not_modified = state.last_status == Some(304);
                 let success = PollSuccess {
-                    interval: next_interval(claimed.interval, min, max, new),
+                    interval: registered
+                        .source
+                        .interval_hint(&self.fetch, time::OffsetDateTime::now_utc())
+                        .map_or_else(
+                            || next_interval(claimed.interval, min, max, new),
+                            |hint| hint.clamp(min, max),
+                        ),
                     etag: state.conditional.etag.clone(),
                     last_modified: state.conditional.last_modified.clone(),
                     seen_guids: state.seen.keys(),

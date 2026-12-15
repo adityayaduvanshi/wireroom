@@ -1,0 +1,29 @@
+# Crypto tickers over public WebSocket feeds (no key), each run on one ingest replica and
+# reconnected with backoff. At most one quote per symbol every 2 s is kept.
+- id: binance-spot
+  type: binance_ws
+  name: "Binance spot tickers"
+  domain: binance.vision
+  defaults: { item_type: crypto, language: en }
+  reliability_tier: 2
+  options:
+    symbols:
+      - { symbol: BTCUSDT, name: "Bitcoin / Tether" }
+      - { symbol: ETHUSDT, name: "Ether / Tether" }
+      - { symbol: SOLUSDT, name: "Solana / Tether" }
+      - { symbol: BNBUSDT, name: "BNB / Tether" }
+      - { symbol: XRPUSDT, name: "XRP / Tether" }
+      - { symbol: DOGEUSDT, name: "Dogecoin / Tether" }
+      - { symbol: ADAUSDT, name: "Cardano / Tether" }
+
+- id: coinbase-spot
+  type: coinbase_ws
+  name: "Coinbase Exchange tickers"
+  domain: coinbase.com
+  defaults: { item_type: crypto, language: en }
+  reliability_tier: 2
+  options:
+    symbols:
+      - { symbol: BTC-USD, name: "Bitcoin / US dollar", currency: USD }
+      - { symbol: ETH-USD, name: "Ether / US dollar", currency: USD }
+      - { symbol: SOL-USD, name: "Solana / US dollar", currency: USD }

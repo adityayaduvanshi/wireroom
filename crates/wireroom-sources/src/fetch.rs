@@ -60,6 +60,8 @@ pub struct FetchContext {
     concurrency: Mutex<HashMap<String, Arc<Semaphore>>>,
     /// Earliest next request per host, when robots.txt asks for spacing.
     next_slot: Mutex<HashMap<String, Instant>>,
+    /// Market calendar (quote sources use it for session states and polling pace).
+    calendar: Arc<wireroom_core::MarketCalendar>,
 }
 
 /// Installs the `ring` rustls provider once per process (reqwest is built without a default).
@@ -117,7 +119,20 @@ impl FetchContext {
             limiter,
             concurrency: Mutex::new(HashMap::new()),
             next_slot: Mutex::new(HashMap::new()),
+            calendar: Arc::new(wireroom_core::MarketCalendar::default()),
         })
+    }
+
+    /// Sets the market calendar.
+    #[must_use]
+    pub fn with_calendar(mut self, calendar: Arc<wireroom_core::MarketCalendar>) -> Self {
+        self.calendar = calendar;
+        self
+    }
+
+    /// The market calendar (empty unless set).
+    pub fn calendar(&self) -> &wireroom_core::MarketCalendar {
+        &self.calendar
     }
 
     /// Fetch configuration.
@@ -125,7 +140,8 @@ impl FetchContext {
         &self.config
     }
 
-    fn check_domain(&self, url: &Url) -> Result<String, SourceError> {
+    /// Checks `url` against `fetch.allow_domains` / `fetch.deny_domains`; returns its host.
+    pub fn check_domain(&self, url: &Url) -> Result<String, SourceError> {
         let host = url
             .host_str()
             .ok_or_else(|| {
@@ -232,9 +248,14 @@ impl FetchContext {
         Ok(body.freeze())
     }
 
-    async fn attempt(&self, url: &Url, conditional: &Conditional) -> Result<Fetched, SourceError> {
+    async fn attempt(
+        &self,
+        url: &Url,
+        conditional: &Conditional,
+        extra: &HeaderMap,
+    ) -> Result<Fetched, SourceError> {
         let started = Instant::now();
-        let mut request = self.client.get(url.clone()).header(
+        let mut request = self.client.get(url.clone()).headers(extra.clone()).header(
             header::ACCEPT,
             "application/rss+xml, application/atom+xml, application/feed+json, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5",
         );
@@ -288,6 +309,17 @@ impl FetchContext {
     /// GETs `url` politely: allow/deny lists, robots.txt, per-domain rate limit and concurrency,
     /// conditional headers, and up to `max_retries` retries for retryable failures.
     pub async fn get(&self, url: &Url, conditional: &Conditional) -> Result<Fetched, SourceError> {
+        self.get_with_headers(url, conditional, &HeaderMap::new())
+            .await
+    }
+
+    /// [`FetchContext::get`] with extra request headers (e.g. an API key header).
+    pub async fn get_with_headers(
+        &self,
+        url: &Url,
+        conditional: &Conditional,
+        extra: &HeaderMap,
+    ) -> Result<Fetched, SourceError> {
         let host = self.check_domain(url)?;
         let mut spacing = None;
         if self.config.robots.enabled {
@@ -327,7 +359,7 @@ impl FetchContext {
                 self.wait_for_slot(&host, spacing).await?;
             }
             self.limiter.acquire(&host).await?;
-            match self.attempt(url, conditional).await {
+            match self.attempt(url, conditional, extra).await {
                 Ok(Fetched::NotModified { .. }) => {
                     return Ok(Fetched::NotModified {
                         latency: started.elapsed(),
@@ -394,6 +426,7 @@ pub(crate) mod tests {
                 requests_per_minute: 6000,
                 max_concurrency: 2,
                 backend: RateLimitBackend::Memory,
+                overrides: std::collections::BTreeMap::new(),
             },
             circuit_breaker: CircuitBreakerConfig {
                 failure_threshold: 3,

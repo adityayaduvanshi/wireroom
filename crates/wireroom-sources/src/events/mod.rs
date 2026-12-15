@@ -286,6 +286,7 @@ impl EventDraft {
                 ends_at: self.ends_at,
                 geometry: self.geometry,
             }),
+            quote: None,
         }
     }
 }

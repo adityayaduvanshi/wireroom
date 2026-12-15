@@ -149,6 +149,7 @@ fn to_raw(
         extra: serde_json::Value::Null,
         location: None,
         event: None,
+        quote: None,
     })
 }
 

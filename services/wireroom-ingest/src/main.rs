@@ -8,7 +8,8 @@ use std::sync::{Arc, RwLock};
 use anyhow::Context;
 use wireroom_bus::{Bus, NatsReadiness, RawSink};
 use wireroom_ingest::{
-    Scheduler, build_fetch_context, build_limiter, load_and_sync, replica_id, spawn_watcher,
+    Scheduler, StreamSupervisor, build_fetch_context, build_limiter, load_and_sync, replica_id,
+    spawn_watcher,
 };
 use wireroom_sources::RedisReadiness;
 use wireroom_storage::{PostgresReadiness, connect_lazy};
@@ -70,19 +71,29 @@ async fn main() -> anyhow::Result<()> {
 
     let fetch = build_fetch_context(&config, limiter)?;
     let sink: Arc<dyn RawSink> = Arc::new(bus);
+    let owner = replica_id();
+    let streams = Arc::new(StreamSupervisor::new(
+        pool.clone(),
+        Arc::clone(&registry),
+        Arc::clone(&fetch),
+        Arc::clone(&sink),
+        owner.clone(),
+    ));
+    let streaming = tokio::spawn(streams.run(ctx.shutdown.clone()));
     let scheduler = Arc::new(Scheduler::new(
         pool.clone(),
         registry,
         fetch,
         sink,
         config.ingest.clone(),
-        replica_id(),
+        owner,
     ));
     let run = tokio::spawn(Arc::clone(&scheduler).run(ctx.shutdown.clone()));
 
     ctx.shutdown.cancelled().await;
     readiness.set_draining();
     run.await.context("scheduler task failed")?;
+    streaming.await.context("stream supervisor task failed")?;
     if let Some(w) = watcher {
         w.await.context("watcher task failed")?;
     }

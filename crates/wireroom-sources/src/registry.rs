@@ -13,6 +13,9 @@ use crate::events::{
     opensky::OpenSkySource, usgs::UsgsSource,
 };
 use crate::gdelt::GdeltSource;
+use crate::markets::{
+    binance::BinanceSource, coinbase::CoinbaseSource, ecb::EcbSource, quotes::QuotesSource,
+};
 use crate::rss::RssSource;
 use crate::source::SharedSource;
 
@@ -51,6 +54,14 @@ pub fn builtin_factories() -> HashMap<&'static str, AdapterFactory> {
         MeteoalarmSource::from_definition(d).map(shared)
     });
     map.insert("opensky", |d| OpenSkySource::from_definition(d).map(shared));
+    map.insert("quotes", |d| QuotesSource::from_definition(d).map(shared));
+    map.insert("binance_ws", |d| {
+        BinanceSource::from_definition(d).map(shared)
+    });
+    map.insert("coinbase_ws", |d| {
+        CoinbaseSource::from_definition(d).map(shared)
+    });
+    map.insert("forex_ecb", |d| EcbSource::from_definition(d).map(shared));
     map
 }
 

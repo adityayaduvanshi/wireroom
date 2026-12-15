@@ -12,6 +12,7 @@ pub mod error;
 pub mod events;
 pub mod fetch;
 pub mod gdelt;
+pub mod markets;
 pub mod policy;
 pub mod ratelimit;
 pub mod registry;

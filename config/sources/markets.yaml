@@ -1,0 +1,45 @@
+# Stock / ETF quotes (M5). Needs a free Finnhub key (https://finnhub.io/register) in
+# WIREROOM_FINNHUB_API_KEY; Alpha Vantage (WIREROOM_ALPHAVANTAGE_API_KEY, 25 requests/day) is the
+# fallback. Without either key this source is skipped. Finnhub's free plan covers US stocks and
+# ETFs: indices and commodities are followed through ETFs that track them (named as such).
+# Yahoo Finance and Stooq are not used: their robots.txt disallows automated access (ADR-0016).
+- id: us-equities
+  type: quotes
+  name: "US stocks and ETFs (Finnhub)"
+  domain: finnhub.io
+  defaults: { item_type: quote, language: en, region: { country: US } }
+  reliability_tier: 2
+  poll: { min_interval: 1m, max_interval: 30m }   # 1m while US markets trade, else 30m
+  options:
+    providers: [finnhub, alpha_vantage]
+    symbols:
+      - { symbol: AAPL, name: Apple, exchange: XNAS, currency: USD }
+      - { symbol: MSFT, name: Microsoft, exchange: XNAS, currency: USD }
+      - { symbol: NVDA, name: Nvidia, exchange: XNAS, currency: USD }
+      - { symbol: AMZN, name: Amazon, exchange: XNAS, currency: USD }
+      - { symbol: GOOGL, name: Alphabet, exchange: XNAS, currency: USD }
+      - { symbol: META, name: Meta Platforms, exchange: XNAS, currency: USD }
+      - { symbol: TSLA, name: Tesla, exchange: XNAS, currency: USD }
+      - { symbol: JPM, name: JPMorgan Chase, exchange: XNYS, currency: USD }
+      - { symbol: XOM, name: Exxon Mobil, exchange: XNYS, currency: USD }
+      - { symbol: SPY, name: "S&P 500 (SPY ETF)", kind: index, exchange: XNYS, currency: USD }
+      - { symbol: QQQ, name: "Nasdaq-100 (QQQ ETF)", kind: index, exchange: XNAS, currency: USD }
+      - { symbol: DIA, name: "Dow Jones Industrial Average (DIA ETF)", kind: index, exchange: XNYS, currency: USD }
+      - { symbol: EWU, name: "UK equities (EWU ETF)", kind: index, exchange: XNYS, currency: USD }
+      - { symbol: EWJ, name: "Japan equities (EWJ ETF)", kind: index, exchange: XNYS, currency: USD }
+      - { symbol: INDA, name: "India equities (INDA ETF)", kind: index, exchange: XNYS, currency: USD }
+      - { symbol: GLD, name: "Gold (GLD ETF)", kind: commodity, exchange: XNYS, currency: USD }
+      - { symbol: SLV, name: "Silver (SLV ETF)", kind: commodity, exchange: XNYS, currency: USD }
+      - { symbol: USO, name: "WTI crude oil (USO ETF)", kind: commodity, exchange: XNYS, currency: USD }
+
+# ECB euro reference rates (no key): one publication per working day around 16:00 CET.
+- id: ecb-forex
+  type: forex_ecb
+  name: "ECB euro reference rates"
+  domain: ecb.europa.eu
+  defaults: { item_type: forex, language: en }
+  reliability_tier: 1
+  poll: { min_interval: 1h, max_interval: 3h }
+  options:
+    pairs: [EURUSD, USDJPY, GBPUSD, USDCHF, AUDUSD, USDCAD, USDCNY, USDINR, EURGBP, EURJPY, USDBRL,
+            USDZAR, USDKRW, USDMXN, USDTRY]

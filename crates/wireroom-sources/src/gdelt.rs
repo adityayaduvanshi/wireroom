@@ -308,6 +308,7 @@ pub fn parse_gkg(
             extra: serde_json::json!({ "publisher": domain, "gdelt": { "record": cols[COL_RECORD], "tone": tone } }),
             location: None,
             event: None,
+            quote: None,
         });
     }
     Ok(items)
