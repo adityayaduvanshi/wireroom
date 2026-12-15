@@ -1592,6 +1592,168 @@
         }
       }
     },
+    "/v1/markets": {
+      "get": {
+        "tags": [
+          "markets"
+        ],
+        "summary": "Exchanges, trading hours and their current state (from `config/markets.yaml`).",
+        "operationId": "markets",
+        "responses": {
+          "200": {
+            "description": "Markets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketsBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/quotes": {
+      "get": {
+        "tags": [
+          "markets"
+        ],
+        "summary": "The latest quote of each symbol.",
+        "operationId": "quotes",
+        "parameters": [
+          {
+            "name": "symbols",
+            "in": "query",
+            "description": "Comma-separated symbols (case-insensitive). Example: `AAPL,BTCUSDT,EURUSD`. Default: all.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "AAPL,BTCUSDT"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Comma-separated kinds: `quote`, `crypto`, `forex`, `index`, `commodity`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Most quotes (default 200, max 500).",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest quotes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotesBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/quotes/{symbol}/history": {
+      "get": {
+        "tags": [
+          "markets"
+        ],
+        "summary": "OHLC candles of a symbol, from the stored observations (continuous aggregates).",
+        "operationId": "quote_history",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "description": "Symbol, e.g. `BTCUSDT`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "description": "Candle width: `1m`, `5m` (default), `1h`, `1d`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Start (RFC 3339 or relative like `24h`). Default by interval: 1m → 6h, 5m → 48h,\n1h → 30d, 1d → 365d.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "End (RFC 3339 or relative). Default: now.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Candles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown symbol",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/sources": {
       "get": {
         "tags": [
@@ -2720,6 +2882,57 @@
           }
         }
       },
+      "CandleBody": {
+        "type": "object",
+        "description": "One OHLC candle.",
+        "required": [
+          "t",
+          "o",
+          "h",
+          "l",
+          "c",
+          "n"
+        ],
+        "properties": {
+          "c": {
+            "type": "number",
+            "format": "double",
+            "description": "Close."
+          },
+          "h": {
+            "type": "number",
+            "format": "double",
+            "description": "High."
+          },
+          "l": {
+            "type": "number",
+            "format": "double",
+            "description": "Low."
+          },
+          "n": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Observations in the bucket."
+          },
+          "o": {
+            "type": "number",
+            "format": "double",
+            "description": "Open."
+          },
+          "t": {
+            "type": "string",
+            "description": "Bucket start (RFC 3339)."
+          },
+          "v": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Last reported volume in the bucket."
+          }
+        }
+      },
       "CategoriesResponse": {
         "type": "object",
         "description": "All categories (IPTC Media Topics and custom), flat with `parent` links.",
@@ -3642,6 +3855,32 @@
         "description": "GeoNames feature id.",
         "minimum": 0
       },
+      "HistoryBody": {
+        "type": "object",
+        "description": "Price history.",
+        "required": [
+          "symbol",
+          "interval",
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandleBody"
+            },
+            "description": "Candles, oldest first (at most 2000)."
+          },
+          "interval": {
+            "type": "string",
+            "description": "Candle width."
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Symbol."
+          }
+        }
+      },
       "Importance": {
         "type": "number",
         "format": "float",
@@ -4071,6 +4310,67 @@
         "type": "string",
         "description": "UN M49 numeric area code, three digits (e.g. `150` for Europe)."
       },
+      "MarketBody": {
+        "type": "object",
+        "description": "One exchange or market.",
+        "required": [
+          "id",
+          "name",
+          "timezone",
+          "state",
+          "local_time",
+          "holidays_configured",
+          "schedule"
+        ],
+        "properties": {
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Country (ISO 3166-1)."
+          },
+          "holidays_configured": {
+            "type": "boolean",
+            "description": "Whether holidays are configured (otherwise only weekdays and hours are known)."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id (ISO 10383 MIC, or `CRYPTO` / `FX`)."
+          },
+          "local_time": {
+            "type": "string",
+            "description": "Local time at the exchange."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name."
+          },
+          "next_change": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NextChange",
+                "description": "Next state change within about ten days."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schedule": {
+            "type": "object",
+            "description": "Sessions, weekly window or `always_open`, as configured."
+          },
+          "state": {
+            "$ref": "#/components/schemas/MarketState",
+            "description": "Current session state."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone."
+          }
+        }
+      },
       "MarketData": {
         "type": "object",
         "description": "Market data for quote-like items.",
@@ -4155,6 +4455,22 @@
           "unknown"
         ]
       },
+      "MarketsBody": {
+        "type": "object",
+        "description": "Exchanges and markets.",
+        "required": [
+          "markets"
+        ],
+        "properties": {
+          "markets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketBody"
+            },
+            "description": "Configured exchanges, in configuration order."
+          }
+        }
+      },
       "NativeSeverity": {
         "type": "object",
         "description": "A source-native severity measure (e.g. magnitude 6.1, alert level \"red\").",
@@ -4209,6 +4525,24 @@
           }
         },
         "additionalProperties": false
+      },
+      "NextChange": {
+        "type": "object",
+        "description": "The next session change of a market.",
+        "required": [
+          "state",
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "When (RFC 3339, UTC)."
+          },
+          "state": {
+            "$ref": "#/components/schemas/MarketState",
+            "description": "State after the change."
+          }
+        }
       },
       "PageMeta": {
         "type": "object",
@@ -4385,6 +4719,68 @@
           "dictionary",
           "ml"
         ]
+      },
+      "Quote": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MarketData",
+            "description": "Symbol, price, change, volume, currency, exchange and session state."
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "ts",
+              "source"
+            ],
+            "properties": {
+              "kind": {
+                "$ref": "#/components/schemas/ItemType",
+                "description": "What is quoted: `quote` (stock/ETF), `crypto`, `forex`, `index`, `commodity`."
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Display name (e.g. `Apple Inc.`, `S&P 500 (SPY ETF)`)."
+              },
+              "provider": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Upstream provider (e.g. `finnhub`, `binance`), when a source can use several."
+              },
+              "source": {
+                "$ref": "#/components/schemas/SourceId",
+                "description": "Configured source that produced it."
+              },
+              "ts": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the price was observed (exchange time, UTC)."
+              }
+            }
+          }
+        ],
+        "description": "A price observation."
+      },
+      "QuotesBody": {
+        "type": "object",
+        "description": "Latest quotes.",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Quote"
+            },
+            "description": "Latest quote per symbol, ordered by symbol."
+          }
+        }
       },
       "Region": {
         "type": "object",
@@ -5145,6 +5541,10 @@
     {
       "name": "stories",
       "description": "Story clusters across outlets and what is trending"
+    },
+    {
+      "name": "markets",
+      "description": "Quotes (stocks, ETFs, crypto, forex), price history and market hours"
     },
     {
       "name": "layers",

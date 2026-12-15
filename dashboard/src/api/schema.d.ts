@@ -157,6 +157,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/markets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exchanges, trading hours and their current state (from `config/markets.yaml`). */
+        get: operations["markets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest quote of each symbol. */
+        get: operations["quotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quotes/{symbol}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** OHLC candles of a symbol, from the stored observations (continuous aggregates). */
+        get: operations["quote_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sources": {
         parameters: {
             query?: never;
@@ -340,6 +391,41 @@ export interface components {
             streams: {
                 [key: string]: number;
             };
+        };
+        /** @description One OHLC candle. */
+        CandleBody: {
+            /**
+             * Format: double
+             * @description Close.
+             */
+            c: number;
+            /**
+             * Format: double
+             * @description High.
+             */
+            h: number;
+            /**
+             * Format: double
+             * @description Low.
+             */
+            l: number;
+            /**
+             * Format: int64
+             * @description Observations in the bucket.
+             */
+            n: number;
+            /**
+             * Format: double
+             * @description Open.
+             */
+            o: number;
+            /** @description Bucket start (RFC 3339). */
+            t: string;
+            /**
+             * Format: double
+             * @description Last reported volume in the bucket.
+             */
+            v?: number | null;
         };
         /** @description All categories (IPTC Media Topics and custom), flat with `parent` links. */
         CategoriesResponse: {
@@ -668,6 +754,15 @@ export interface components {
          * @description GeoNames feature id.
          */
         GeonameId: number;
+        /** @description Price history. */
+        HistoryBody: {
+            /** @description Candles, oldest first (at most 2000). */
+            data: components["schemas"]["CandleBody"][];
+            /** @description Candle width. */
+            interval: string;
+            /** @description Symbol. */
+            symbol: string;
+        };
         /**
          * Format: float
          * @description Importance score, `0.0..=1.0`.
@@ -829,6 +924,26 @@ export interface components {
         };
         /** @description UN M49 numeric area code, three digits (e.g. `150` for Europe). */
         M49Code: string;
+        /** @description One exchange or market. */
+        MarketBody: {
+            /** @description Country (ISO 3166-1). */
+            country?: string | null;
+            /** @description Whether holidays are configured (otherwise only weekdays and hours are known). */
+            holidays_configured: boolean;
+            /** @description Id (ISO 10383 MIC, or `CRYPTO` / `FX`). */
+            id: string;
+            /** @description Local time at the exchange. */
+            local_time: string;
+            /** @description Name. */
+            name: string;
+            next_change?: components["schemas"]["NextChange"] | null;
+            /** @description Sessions, weekly window or `always_open`, as configured. */
+            schedule: Record<string, never>;
+            /** @description Current session state. */
+            state: components["schemas"]["MarketState"];
+            /** @description IANA time zone. */
+            timezone: string;
+        };
         /** @description Market data for quote-like items. */
         MarketData: {
             /**
@@ -863,6 +978,11 @@ export interface components {
          * @enum {string}
          */
         MarketState: "pre" | "open" | "post" | "closed" | "continuous" | "unknown";
+        /** @description Exchanges and markets. */
+        MarketsBody: {
+            /** @description Configured exchanges, in configuration order. */
+            markets: components["schemas"]["MarketBody"][];
+        };
         /** @description A source-native severity measure (e.g. magnitude 6.1, alert level "red"). */
         NativeSeverity: {
             /** @description Textual level, when the scale is categorical (e.g. `red`, `extreme`). */
@@ -892,6 +1012,13 @@ export interface components {
              * @description Radius in kilometres.
              */
             radius_km: number;
+        };
+        /** @description The next session change of a market. */
+        NextChange: {
+            /** @description When (RFC 3339, UTC). */
+            at: string;
+            /** @description State after the change. */
+            state: components["schemas"]["MarketState"];
         };
         /** @description Paging metadata. */
         PageMeta: {
@@ -970,6 +1097,27 @@ export interface components {
          * @enum {string}
          */
         ProvenanceSource: "source_default" | "rule" | "gazetteer" | "dictionary" | "ml";
+        /** @description A price observation. */
+        Quote: components["schemas"]["MarketData"] & {
+            /** @description What is quoted: `quote` (stock/ETF), `crypto`, `forex`, `index`, `commodity`. */
+            kind: components["schemas"]["ItemType"];
+            /** @description Display name (e.g. `Apple Inc.`, `S&P 500 (SPY ETF)`). */
+            name?: string | null;
+            /** @description Upstream provider (e.g. `finnhub`, `binance`), when a source can use several. */
+            provider?: string | null;
+            /** @description Configured source that produced it. */
+            source: components["schemas"]["SourceId"];
+            /**
+             * Format: date-time
+             * @description When the price was observed (exchange time, UTC).
+             */
+            ts: string;
+        };
+        /** @description Latest quotes. */
+        QuotesBody: {
+            /** @description Latest quote per symbol, ordered by symbol. */
+            data: components["schemas"]["Quote"][];
+        };
         /** @description Geographic attribution of an item. */
         Region: {
             /** @description City name. */
@@ -2029,6 +2177,116 @@ export interface operations {
                 };
             };
             /** @description Unknown layer */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    markets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Markets */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketsBody"];
+                };
+            };
+        };
+    };
+    quotes: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Comma-separated symbols (case-insensitive). Example: `AAPL,BTCUSDT,EURUSD`. Default: all.
+                 * @example AAPL,BTCUSDT
+                 */
+                symbols?: string;
+                /** @description Comma-separated kinds: `quote`, `crypto`, `forex`, `index`, `commodity`. */
+                type?: string;
+                /** @description Most quotes (default 200, max 500). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Latest quotes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotesBody"];
+                };
+            };
+            /** @description Invalid parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    quote_history: {
+        parameters: {
+            query?: {
+                /** @description Candle width: `1m`, `5m` (default), `1h`, `1d`. */
+                interval?: string;
+                /**
+                 * @description Start (RFC 3339 or relative like `24h`). Default by interval: 1m → 6h, 5m → 48h,
+                 *     1h → 30d, 1d → 365d.
+                 */
+                from?: string;
+                /** @description End (RFC 3339 or relative). Default: now. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Symbol, e.g. `BTCUSDT` */
+                symbol: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Candles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryBody"];
+                };
+            };
+            /** @description Invalid parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unknown symbol */
             404: {
                 headers: {
                     [name: string]: unknown;

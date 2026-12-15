@@ -176,3 +176,50 @@ test("layer panel is built from /v1/layers and layers update live", async ({
   })
   await expect(count).toHaveAttribute("data-count", String(before + 1))
 })
+
+test("markets tab shows exchange states and live quotes", async ({ page }) => {
+  const clientFrames: Record<string, unknown>[] = []
+  const bridge: { inject?: (frame: unknown) => void } = {}
+  await page.routeWebSocket(/\/v1\/ws/, (ws) => {
+    const server = ws.connectToServer()
+    ws.onMessage((message) => {
+      clientFrames.push(JSON.parse(String(message)))
+      server.send(message)
+    })
+    server.onMessage((message) => ws.send(message))
+    bridge.inject = (frame) => ws.send(JSON.stringify(frame))
+  })
+  await page.goto("/")
+  await page.getByRole("tab", { name: "Markets" }).click()
+  const panel = page.getByTestId("markets-panel")
+  await expect(panel.getByTestId("exchange-states")).toContainText("CRYPTO")
+
+  // The panel subscribes to the market types; injected updates replace the shown price.
+  await expect
+    .poll(() =>
+      clientFrames.some(
+        (f) =>
+          f.op === "subscribe" &&
+          f.id === "markets" &&
+          JSON.stringify(f.filter).includes("crypto")
+      )
+    )
+    .toBe(true)
+  bridge.inject?.({
+    v: 1,
+    op: "update",
+    sub: ["markets"],
+    data: {
+      kind: "crypto",
+      symbol: "E2ETEST",
+      name: "Playwright coin",
+      price: 1234.5,
+      change_pct: 2.5,
+      ts: new Date().toISOString(),
+      source: "e2e",
+    },
+  })
+  const row = panel.locator('[data-testid="quote-row"][data-symbol="E2ETEST"]')
+  await expect(row).toHaveAttribute("data-price", "1234.5")
+  await expect(row).toContainText("Playwright coin")
+})
