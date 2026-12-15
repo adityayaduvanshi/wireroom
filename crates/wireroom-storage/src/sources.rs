@@ -425,3 +425,77 @@ pub async fn source_health(pool: &PgPool) -> Result<Vec<SourceHealth>, StorageEr
         })
         .collect())
 }
+
+/// Takes (or keeps) the lease of a stream source for `lease`; `false` if another replica holds it.
+pub async fn claim_stream(
+    pool: &PgPool,
+    source_id: &str,
+    owner: &str,
+    lease: Duration,
+) -> Result<bool, StorageError> {
+    let result = sqlx::query!(
+        "UPDATE source_state st SET lease_owner = $2,
+             lease_until = now() + make_interval(secs => $3), last_attempt_at = now()
+         FROM sources s
+         WHERE st.source_id = $1 AND s.id = st.source_id AND s.enabled AND s.removed_at IS NULL
+           AND (st.lease_owner = $2 OR st.lease_until IS NULL OR st.lease_until < now())",
+        source_id,
+        owner,
+        secs(lease),
+    )
+    .execute(pool)
+    .await?;
+    Ok(result.rows_affected() == 1)
+}
+
+/// Renews a stream lease and records activity (`published` new items since the last renewal).
+/// Returns `false` if the lease was lost.
+pub async fn renew_stream(
+    pool: &PgPool,
+    source_id: &str,
+    owner: &str,
+    lease: Duration,
+    published: u32,
+) -> Result<bool, StorageError> {
+    let n = i32::try_from(published).unwrap_or(i32::MAX);
+    let result = sqlx::query!(
+        "UPDATE source_state SET lease_until = now() + make_interval(secs => $3),
+             last_success_at = CASE WHEN $4 > 0 THEN now() ELSE last_success_at END,
+             last_new_items = $4, items_total = items_total + $4,
+             polls_total = polls_total + 1, consecutive_failures = 0
+         WHERE source_id = $1 AND lease_owner = $2",
+        source_id,
+        owner,
+        secs(lease),
+        n,
+    )
+    .execute(pool)
+    .await?;
+    Ok(result.rows_affected() == 1)
+}
+
+/// Ends a stream run: releases the lease and records the error that ended it, if any.
+pub async fn end_stream(
+    pool: &PgPool,
+    source_id: &str,
+    owner: &str,
+    error: Option<(&str, &str)>,
+) -> Result<(), StorageError> {
+    let (kind, message) = error.map_or((None, None), |(k, m)| (Some(k), Some(m)));
+    sqlx::query!(
+        "UPDATE source_state SET lease_owner = NULL, lease_until = NULL,
+             last_error_at = CASE WHEN $3::text IS NULL THEN last_error_at ELSE now() END,
+             last_error = COALESCE(left($4, 1000), last_error),
+             last_error_kind = COALESCE($3, last_error_kind),
+             failures_total = failures_total + CASE WHEN $3::text IS NULL THEN 0 ELSE 1 END,
+             consecutive_failures = consecutive_failures + CASE WHEN $3::text IS NULL THEN 0 ELSE 1 END
+         WHERE source_id = $1 AND lease_owner = $2",
+        source_id,
+        owner,
+        kind,
+        message,
+    )
+    .execute(pool)
+    .await?;
+    Ok(())
+}

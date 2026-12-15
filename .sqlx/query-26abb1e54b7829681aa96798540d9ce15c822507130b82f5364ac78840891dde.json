@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT doc FROM quote_latest\n         WHERE (cardinality($1::text[]) = 0 OR symbol = ANY($1))\n           AND (cardinality($2::text[]) = 0 OR kind = ANY($2))\n         ORDER BY symbol LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "doc",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "quote_latest",
+            "name": "doc"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "26abb1e54b7829681aa96798540d9ce15c822507130b82f5364ac78840891dde"
+}

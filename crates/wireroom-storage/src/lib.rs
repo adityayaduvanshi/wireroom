@@ -13,6 +13,7 @@ pub mod clusters;
 pub mod items;
 pub mod outbox;
 pub mod query;
+pub mod quotes;
 pub mod sources;
 pub mod taxonomy;
 

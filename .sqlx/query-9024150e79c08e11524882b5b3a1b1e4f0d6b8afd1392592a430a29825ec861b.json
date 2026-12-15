@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE source_state st SET lease_owner = $2,\n             lease_until = now() + make_interval(secs => $3), last_attempt_at = now()\n         FROM sources s\n         WHERE st.source_id = $1 AND s.id = st.source_id AND s.enabled AND s.removed_at IS NULL\n           AND (st.lease_owner = $2 OR st.lease_until IS NULL OR st.lease_until < now())",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9024150e79c08e11524882b5b3a1b1e4f0d6b8afd1392592a430a29825ec861b"
+}

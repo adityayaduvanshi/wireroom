@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE source_state SET lease_until = now() + make_interval(secs => $3),\n             last_success_at = CASE WHEN $4 > 0 THEN now() ELSE last_success_at END,\n             last_new_items = $4, items_total = items_total + $4,\n             polls_total = polls_total + 1, consecutive_failures = 0\n         WHERE source_id = $1 AND lease_owner = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Float8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "625e5b389eb99e8da8c63514fb8d78cc87828f1cf2c8625556e8503f3190a3de"
+}

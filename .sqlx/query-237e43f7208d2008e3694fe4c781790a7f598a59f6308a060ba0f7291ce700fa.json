@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE source_state SET lease_owner = NULL, lease_until = NULL,\n             last_error_at = CASE WHEN $3::text IS NULL THEN last_error_at ELSE now() END,\n             last_error = COALESCE(left($4, 1000), last_error),\n             last_error_kind = COALESCE($3, last_error_kind),\n             failures_total = failures_total + CASE WHEN $3::text IS NULL THEN 0 ELSE 1 END,\n             consecutive_failures = consecutive_failures + CASE WHEN $3::text IS NULL THEN 0 ELSE 1 END\n         WHERE source_id = $1 AND lease_owner = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "237e43f7208d2008e3694fe4c781790a7f598a59f6308a060ba0f7291ce700fa"
+}
