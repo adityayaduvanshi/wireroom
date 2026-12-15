@@ -40,6 +40,7 @@ fn to_event(out: &Out) -> Event {
             .event("item")
             .id(id.to_string())
             .data(json.as_ref()),
+        Out::Update { json, .. } => Event::default().event("update").data(json.as_ref()),
         Out::Control(frame) => {
             let op = serde_json::from_str::<serde_json::Value>(frame)
                 .ok()

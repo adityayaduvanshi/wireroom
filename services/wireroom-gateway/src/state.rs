@@ -26,6 +26,8 @@ pub(crate) struct AppState {
     pub(crate) stream_names: Vec<String>,
     /// Map layers.
     pub(crate) layers: Arc<crate::api::layers::Layers>,
+    /// Market calendar.
+    pub(crate) calendar: Arc<wireroom_core::MarketCalendar>,
     /// Strong `ETag` of the taxonomy responses (content is immutable for the process lifetime).
     pub(crate) taxonomy_etag: String,
 }

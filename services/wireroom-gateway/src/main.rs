@@ -71,6 +71,10 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("cannot prepare the search index")?;
     let taxonomy = Arc::new(load_taxonomy(&config.taxonomy.dir).context("cannot load taxonomy")?);
+    let calendar = Arc::new(
+        wireroom_config::load_markets(&config.markets.calendar_file)
+            .context("cannot load the market calendar")?,
+    );
 
     let mut readiness = ctx
         .readiness()
@@ -94,6 +98,7 @@ async fn main() -> anyhow::Result<()> {
         pool: pool.clone(),
         search: Arc::new(search) as Arc<dyn SearchIndex>,
         taxonomy,
+        calendar,
         gateway: gateway.clone(),
         bus: Some(bus),
         readiness: readiness.clone(),

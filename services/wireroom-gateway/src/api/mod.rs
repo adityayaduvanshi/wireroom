@@ -3,6 +3,7 @@
 pub(crate) mod geo;
 pub(crate) mod items;
 pub(crate) mod layers;
+pub(crate) mod markets;
 pub(crate) mod meta;
 pub(crate) mod status;
 pub(crate) mod stories;
@@ -112,5 +113,8 @@ pub(crate) fn router(state: SharedState) -> Router {
         .route("/v1/clusters/{id}", get(stories::cluster))
         .route("/v1/layers", get(layers::list))
         .route("/v1/layers/{id}", get(layers::features))
+        .route("/v1/quotes", get(markets::quotes))
+        .route("/v1/quotes/{symbol}/history", get(markets::quote_history))
+        .route("/v1/markets", get(markets::markets))
         .with_state(state)
 }

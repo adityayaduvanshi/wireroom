@@ -41,6 +41,8 @@ pub struct ApiDeps {
     pub search: Arc<dyn SearchIndex>,
     /// Taxonomy.
     pub taxonomy: Arc<Taxonomy>,
+    /// Market calendar (`config/markets.yaml`).
+    pub calendar: Arc<wireroom_core::MarketCalendar>,
     /// Gateway configuration.
     pub gateway: GatewayConfig,
     /// Bus connection (for status reporting).
@@ -117,6 +119,7 @@ pub fn build_router(deps: ApiDeps) -> Result<axum::Router, String> {
         enricher_consumer: deps.enricher_consumer,
         stream_names: deps.stream_names,
         layers,
+        calendar: deps.calendar,
         taxonomy_etag,
     });
     let api = app::Api {

@@ -170,6 +170,12 @@ async fn setup() -> Env {
             pool: pool.clone(),
             search: Arc::clone(&search),
             taxonomy: Arc::clone(&tax),
+            calendar: Arc::new(
+                wireroom_config::load_markets(
+                    &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config/markets.yaml"),
+                )
+                .unwrap(),
+            ),
             gateway: config.gateway.clone(),
             bus: Some(bus),
             readiness: Readiness::new(Duration::from_secs(2)),

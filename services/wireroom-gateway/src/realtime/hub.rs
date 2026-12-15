@@ -7,6 +7,8 @@
 //!   into its bounded [`OutQueue`] — never blocking on a client.
 //! * Buffers items for subscriptions that are still replaying history (`since`) so the switch
 //!   from catch-up to live has neither gaps nor duplicates.
+//! * Delivers live quote updates (`quotes.>`, core NATS) to subscriptions that ask for market
+//!   types or tickers, coalesced per symbol per connection by the [`OutQueue`].
 
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::net::IpAddr;
@@ -19,8 +21,8 @@ use tokio::sync::{Notify, mpsc};
 use tokio_util::sync::CancellationToken;
 use ulid::Ulid;
 use wireroom_config::RealtimeConfig;
-use wireroom_core::{Item, Taxonomy};
-use wireroom_filter::{SubscriptionIndex, ValidFilter};
+use wireroom_core::{Item, Quote, Taxonomy};
+use wireroom_filter::{QuoteMatcher, SubscriptionIndex, ValidFilter};
 
 use super::queue::{Out, OutQueue};
 use super::subjects;
@@ -45,6 +47,8 @@ struct SubMeta {
     /// `since` of a catch-up subscription: the client has everything up to this id, so live
     /// items at or below it (published late by the outbox relay) are not sent again.
     floor: Option<Ulid>,
+    /// Set when the subscription also receives quote updates.
+    quotes: Option<QuoteMatcher>,
 }
 
 /// How long replayed ids are remembered for boundary de-duplication (well above outbox lag).
@@ -63,6 +67,8 @@ struct State {
     subs: HashMap<SubKey, SubMeta>,
     conns: HashMap<ConnId, ConnEntry>,
     per_ip: HashMap<IpAddr, u32>,
+    /// Subscriptions with a quote matcher.
+    quote_subs: HashSet<SubKey>,
 }
 
 struct Dedupe {
@@ -109,6 +115,14 @@ pub(crate) struct Hub {
     dedupe: Mutex<Dedupe>,
 }
 
+fn update_frame(subs: &[Arc<str>], json: &str) -> String {
+    let ids: Vec<&str> = subs.iter().map(AsRef::as_ref).collect();
+    format!(
+        r#"{{"v":1,"op":"update","sub":{},"data":{json}}}"#,
+        serde_json::to_string(&ids).unwrap_or_default()
+    )
+}
+
 fn item_frame(subs: &[Arc<str>], json: &str) -> String {
     let ids: Vec<&str> = subs.iter().map(AsRef::as_ref).collect();
     format!(
@@ -121,6 +135,7 @@ fn item_frame(subs: &[Arc<str>], json: &str) -> String {
 pub(crate) fn render_ws(out: &Out) -> String {
     match out {
         Out::Item { subs, json, .. } => item_frame(subs, json),
+        Out::Update { subs, json, .. } => update_frame(subs, json),
         Out::Control(frame) => frame.to_string(),
     }
 }
@@ -167,7 +182,11 @@ impl Hub {
         }
         *count += 1;
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
-        let queue = OutQueue::new(self.config.send_queue, self.config.overflow);
+        let queue = OutQueue::with_coalesce(
+            self.config.send_queue,
+            self.config.overflow,
+            self.config.quote_coalesce.get(),
+        );
         state.conns.insert(
             id,
             ConnEntry {
@@ -191,6 +210,7 @@ impl Hub {
         for key in entry.subs.values() {
             state.index.remove(key);
             state.subs.remove(key);
+            state.quote_subs.remove(key);
         }
         if let Some(count) = state.per_ip.get_mut(&entry.ip) {
             *count = count.saturating_sub(1);
@@ -231,6 +251,10 @@ impl Hub {
             }
             entry.subs.insert(Arc::clone(&client_id), key);
         }
+        let quotes = filter.quote_matcher();
+        if quotes.is_some() {
+            state.quote_subs.insert(key);
+        }
         state.index.insert(key, filter);
         state.subs.insert(
             key,
@@ -240,6 +264,7 @@ impl Hub {
                 buffer: since.map(|_| Vec::new()),
                 replayed: None,
                 floor: since,
+                quotes,
             },
         );
         Self::gauges(&state);
@@ -320,10 +345,42 @@ impl Hub {
         };
         state.index.remove(&key);
         state.subs.remove(&key);
+        state.quote_subs.remove(&key);
         Self::gauges(&state);
         drop(state);
         self.replan.notify_one();
         true
+    }
+
+    /// Delivers one quote update to the matching quote subscriptions. Returns how many
+    /// connections it was queued for.
+    pub(crate) fn deliver_quote(&self, quote: &Quote, json: &Arc<str>) -> usize {
+        let guard = self.state();
+        let mut per_conn: HashMap<ConnId, Vec<Arc<str>>> = HashMap::new();
+        for key in &guard.quote_subs {
+            let Some(meta) = guard.subs.get(key) else {
+                continue;
+            };
+            if meta.quotes.as_ref().is_some_and(|m| m.matches(quote)) {
+                per_conn
+                    .entry(meta.conn)
+                    .or_default()
+                    .push(Arc::clone(&meta.client_id));
+            }
+        }
+        let symbol: Arc<str> = Arc::from(quote.market.symbol.as_str());
+        for (conn, subs) in &per_conn {
+            if let Some(entry) = guard.conns.get(conn) {
+                entry.queue.push_update(Out::Update {
+                    subs: subs.clone(),
+                    symbol: Arc::clone(&symbol),
+                    json: Arc::clone(json),
+                });
+            }
+        }
+        drop(guard);
+        metrics::counter!("wireroom_realtime_quote_updates_total").increment(1);
+        per_conn.len()
     }
 
     /// Subscribes a connection to a named channel (`system`). The client id is the channel name.
@@ -437,6 +494,20 @@ impl Hub {
         let Ok(text) = std::str::from_utf8(&message.payload) else {
             return;
         };
+        if message
+            .subject
+            .starts_with(wireroom_bus::subjects::QUOTES_PREFIX)
+        {
+            match serde_json::from_str::<Quote>(text) {
+                Ok(quote) => {
+                    self.deliver_quote(&quote, &Arc::from(text));
+                }
+                Err(e) => {
+                    tracing::warn!(subject = %message.subject, error = %e, "undecodable quote on bus");
+                }
+            }
+            return;
+        }
         match serde_json::from_str::<Item>(text) {
             Ok(item) => {
                 self.deliver(&item, &Arc::from(text));
@@ -449,7 +520,11 @@ impl Hub {
 
     fn planned_subjects(&self) -> BTreeSet<String> {
         let state = self.state();
-        subjects::plan(state.index.filters(), &self.taxonomy)
+        let mut plan = subjects::plan(state.index.filters(), &self.taxonomy);
+        if !state.quote_subs.is_empty() {
+            plan.insert(format!("{}.>", wireroom_bus::subjects::QUOTES_PREFIX));
+        }
+        plan
     }
 
     /// Runs the NATS side: keeps subscriptions in sync with the plan and delivers messages.
@@ -583,7 +658,7 @@ mod tests {
             .into_iter()
             .filter_map(|o| match o {
                 Out::Item { id, .. } => Some(id),
-                Out::Control(_) => None,
+                Out::Control(_) | Out::Update { .. } => None,
             })
             .collect()
     }
@@ -679,5 +754,55 @@ mod tests {
         );
         hub.disconnect(conn);
         assert!(hub.connect(ip).is_ok());
+    }
+
+    #[test]
+    fn quote_updates_reach_market_subscriptions_only() {
+        let tax = tax();
+        let hub = Hub::new(Arc::clone(&tax), RealtimeConfig::default());
+        let valid = |f: Filter| {
+            f.validate(
+                &tax,
+                FilterLimits::default(),
+                time::OffsetDateTime::now_utc(),
+            )
+            .unwrap()
+        };
+        let (conn, queue) = hub.connect("127.0.0.1".parse().unwrap()).unwrap();
+        hub.subscribe(conn, "news", valid(Filter::default()), None)
+            .unwrap();
+        hub.subscribe(
+            conn,
+            "crypto",
+            valid(Filter {
+                item_type: vec!["crypto".into()],
+                ..Filter::default()
+            }),
+            None,
+        )
+        .unwrap();
+        assert!(
+            hub.planned_subjects().contains("quotes.>"),
+            "{:?}",
+            hub.planned_subjects()
+        );
+        let quote: Quote = serde_json::from_value(serde_json::json!({
+            "kind": "crypto", "symbol": "BTCUSDT", "price": 45000.0,
+            "ts": "2026-12-15T10:00:00Z", "source": "binance-spot"
+        }))
+        .unwrap();
+        assert_eq!(hub.deliver_quote(&quote, &Arc::from("{}")), 1);
+        let (out, _) = queue.drain();
+        match &out[..] {
+            [Out::Update { subs, symbol, .. }] => {
+                assert_eq!(subs, &vec![Arc::<str>::from("crypto")]);
+                assert_eq!(symbol.as_ref(), "BTCUSDT");
+                assert!(render_ws(&out[0]).starts_with(r#"{"v":1,"op":"update","sub":["crypto"]"#));
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+        hub.unsubscribe(conn, "crypto");
+        assert!(!hub.planned_subjects().contains("quotes.>"));
+        assert_eq!(hub.deliver_quote(&quote, &Arc::from("{}")), 0);
     }
 }

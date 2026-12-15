@@ -129,6 +129,7 @@ struct Env {
     app: Router,
     items: Vec<Item>,
     deps: Box<dyn Fn(u32) -> Router>,
+    pg_url: String,
 }
 
 async fn setup() -> Env {
@@ -189,6 +190,12 @@ async fn setup() -> Env {
                 pool: pool.clone(),
                 search: Arc::clone(&search),
                 taxonomy: Arc::clone(&tax),
+                calendar: Arc::new(
+                    wireroom_config::load_markets(
+                        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config/markets.yaml"),
+                    )
+                    .unwrap(),
+                ),
                 gateway,
                 bus: None,
                 readiness: Readiness::new(Duration::from_secs(2)),
@@ -201,7 +208,9 @@ async fn setup() -> Env {
         }
     };
     let app = make(10_000);
+    let pg_url = pg.url().to_owned();
     Env {
+        pg_url,
         _pg: pg,
         _meili: meili,
         app,
@@ -502,4 +511,101 @@ async fn rest_api_end_to_end() {
 
     let _ = HumanDuration::new(Duration::ZERO);
     let _ = GeoPoint::new(0.0, 0.0);
+}
+
+#[tokio::test]
+async fn quotes_history_and_markets() {
+    let env = setup().await;
+    let app = &env.app;
+    // Store observations the way the enricher's fast path does.
+    let pool = wireroom_storage::connect_lazy(&{
+        let mut db = ConfigLoader::new(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config"),
+            "development",
+        )
+        .load()
+        .unwrap()
+        .database;
+        db.url = Secret::new(env.pg_url.parse().unwrap());
+        db
+    })
+    .unwrap();
+    let now = time::OffsetDateTime::now_utc();
+    let quote = |symbol: &str, kind: &str, price: f64, minutes_ago: i64| -> wireroom_core::Quote {
+        serde_json::from_value(json!({
+            "kind": kind, "symbol": symbol, "price": price, "exchange": "CRYPTO",
+            "change_pct": 1.5,
+            "ts": (now - time::Duration::minutes(minutes_ago))
+                .format(&time::format_description::well_known::Rfc3339).unwrap(),
+            "source": "binance-spot"
+        }))
+        .unwrap()
+    };
+    let batch = vec![
+        quote("BTCUSDT", "crypto", 45_000.0, 30),
+        quote("BTCUSDT", "crypto", 45_500.0, 12),
+        quote("BTCUSDT", "crypto", 44_900.0, 11),
+        quote("BTCUSDT", "crypto", 45_100.0, 1),
+        quote("EURUSD", "forex", 1.0754, 60),
+    ];
+    assert_eq!(
+        wireroom_storage::quotes::insert_quotes(&pool, &batch)
+            .await
+            .unwrap(),
+        5
+    );
+    // Re-delivery is idempotent; an older observation does not replace the latest.
+    assert_eq!(
+        wireroom_storage::quotes::insert_quotes(&pool, &batch[..2])
+            .await
+            .unwrap(),
+        0
+    );
+
+    let (status, _, body) = get(app, "/v1/quotes?symbols=btcusdt,EURUSD").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let data = body["data"].as_array().unwrap();
+    assert_eq!(data.len(), 2);
+    assert_eq!(data[0]["symbol"], "BTCUSDT");
+    assert_eq!(data[0]["price"], 45_100.0, "latest observation");
+    let (_, _, body) = get(app, "/v1/quotes?type=forex").await;
+    assert_eq!(body["data"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        get(app, "/v1/quotes?type=news").await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        get(app, "/v1/quotes?symbols=BAD%20SYMBOL").await.0,
+        StatusCode::BAD_REQUEST
+    );
+
+    // Candles come from the continuous aggregates (real-time: no refresh needed).
+    let (status, _, body) = get(app, "/v1/quotes/BTCUSDT/history?interval=5m&from=2h").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let candles = body["data"].as_array().unwrap();
+    let ticks: i64 = candles.iter().map(|c| c["n"].as_i64().unwrap()).sum();
+    assert_eq!(ticks, 4, "{body}");
+    let high = candles
+        .iter()
+        .map(|c| c["h"].as_f64().unwrap())
+        .fold(0.0, f64::max);
+    assert!((high - 45_500.0).abs() < 1e-9);
+    assert_eq!(
+        get(app, "/v1/quotes/NOPE/history").await.0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        get(app, "/v1/quotes/BTCUSDT/history?interval=2m").await.0,
+        StatusCode::BAD_REQUEST
+    );
+
+    // Market calendar.
+    let (status, _, body) = get(app, "/v1/markets").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let markets = body["markets"].as_array().unwrap();
+    let crypto = markets.iter().find(|m| m["id"] == "CRYPTO").unwrap();
+    assert_eq!(crypto["state"], "continuous");
+    let nyse = markets.iter().find(|m| m["id"] == "XNYS").unwrap();
+    assert!(nyse["next_change"]["at"].is_string());
+    assert_eq!(nyse["holidays_configured"], true);
 }

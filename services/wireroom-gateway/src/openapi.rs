@@ -186,6 +186,9 @@ pub(crate) struct GeoParams {
         crate::api::stories::cluster,
         crate::api::layers::list,
         crate::api::layers::features,
+        crate::api::markets::quotes,
+        crate::api::markets::quote_history,
+        crate::api::markets::markets,
         crate::realtime::ws::handler,
         crate::realtime::sse::handler,
     ),
@@ -197,6 +200,7 @@ pub(crate) struct GeoParams {
         (name = "sources", description = "Configured sources and their health"),
         (name = "system", description = "Pipeline status"),
         (name = "stories", description = "Story clusters across outlets and what is trending"),
+        (name = "markets", description = "Quotes (stocks, ETFs, crypto, forex), price history and market hours"),
         (name = "layers", description = "World-event map layers (earthquakes, storms, fires, warnings, flights)"),
         (name = "realtime", description = "Live delivery: WebSocket and Server-Sent Events"),
     )
