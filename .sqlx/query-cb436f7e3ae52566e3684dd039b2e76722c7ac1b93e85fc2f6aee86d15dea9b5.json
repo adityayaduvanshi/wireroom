@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n             count(*) AS \"all!\",\n             count(*) FILTER (WHERE item_type <> 'event') AS \"news!\",\n             count(*) FILTER (WHERE item_type <> 'event'\n                 AND ingested_at > now() - interval '1 day') AS \"news_day!\",\n             count(*) FILTER (WHERE event_kind = 'flight') AS \"flights!\",\n             count(*) FILTER (WHERE event_kind = 'flight'\n                 AND ingested_at > now() - interval '1 day') AS \"flights_day!\",\n             count(*) FILTER (WHERE item_type = 'event'\n                 AND event_kind IS DISTINCT FROM 'flight') AS \"events!\",\n             count(*) FILTER (WHERE item_type = 'event' AND event_kind IS DISTINCT FROM 'flight'\n                 AND ingested_at > now() - interval '1 day') AS \"events_day!\"\n           FROM items",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "all!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "news!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "news_day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "flights!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "flights_day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "events!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "events_day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "cb436f7e3ae52566e3684dd039b2e76722c7ac1b93e85fc2f6aee86d15dea9b5"
+}

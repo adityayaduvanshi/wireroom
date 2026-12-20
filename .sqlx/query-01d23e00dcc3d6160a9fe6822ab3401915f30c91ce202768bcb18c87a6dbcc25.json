@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n             (SELECT count(*) FROM quotes_1m WHERE bucket < now() - make_interval(secs => $1::float8))\n           + (SELECT count(*) FROM quotes_5m WHERE bucket < now() - make_interval(secs => $1::float8))\n           + (SELECT count(*) FROM quotes_1h WHERE bucket < now() - make_interval(secs => $1::float8))\n           + (SELECT count(*) FROM quotes_1d WHERE bucket < now() - make_interval(secs => $1::float8))\n             AS \"count!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Float8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "01d23e00dcc3d6160a9fe6822ab3401915f30c91ce202768bcb18c87a6dbcc25"
+}

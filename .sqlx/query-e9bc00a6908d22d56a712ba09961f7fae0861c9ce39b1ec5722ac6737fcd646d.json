@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT target, keep_for_secs FROM retention_policies",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "target",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "retention_policies",
+            "name": "target"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "keep_for_secs",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "retention_policies",
+            "name": "keep_for_secs"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "e9bc00a6908d22d56a712ba09961f7fae0861c9ce39b1ec5722ac6737fcd646d"
+}

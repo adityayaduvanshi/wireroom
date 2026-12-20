@@ -16,6 +16,8 @@ pub enum UpsertOutcome {
     Updated,
     /// The item already existed with identical content.
     Unchanged,
+    /// The item was stored before and deleted by retention; it is not imported again.
+    Expired,
 }
 
 impl UpsertOutcome {
@@ -25,6 +27,7 @@ impl UpsertOutcome {
             Self::Inserted => "inserted",
             Self::Updated => "updated",
             Self::Unchanged => "unchanged",
+            Self::Expired => "expired",
         }
     }
 }
@@ -235,6 +238,11 @@ pub async fn upsert_item_clustered(
     .await?;
 
     let outcome = match existing {
+        None if keys_known(&mut tx, keys).await? => {
+            // Deleted by retention: the dedupe key outlives the item (ADR-0017).
+            tx.commit().await?;
+            return Ok((UpsertOutcome::Expired, candidate));
+        }
         None => {
             if let Some(params) = clustering {
                 crate::clusters::assign(&mut tx, &mut candidate, terms, params).await?;
@@ -287,6 +295,19 @@ pub async fn upsert_item_clustered(
     }
     tx.commit().await?;
     Ok((outcome, candidate))
+}
+
+/// Whether any of `keys` is known (its item may have been deleted).
+async fn keys_known(
+    tx: &mut Transaction<'_, Postgres>,
+    keys: &[String],
+) -> Result<bool, StorageError> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM item_keys WHERE key = ANY($1::text[])) AS "known!""#,
+        keys
+    )
+    .fetch_one(&mut **tx)
+    .await?)
 }
 
 /// Loads an item by id.

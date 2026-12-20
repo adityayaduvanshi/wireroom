@@ -1,0 +1,91 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n             (SELECT count(*) FROM quotes) AS \"ticks!\",\n             (SELECT count(*) FROM quotes WHERE ts > now() - interval '1 day') AS \"ticks_day!\",\n             (SELECT count(*) FROM quotes_1m) + (SELECT count(*) FROM quotes_5m)\n               + (SELECT count(*) FROM quotes_1h) + (SELECT count(*) FROM quotes_1d)\n               AS \"candles!\",\n             (SELECT count(*) FROM quotes_1m WHERE bucket > now() - interval '1 day')\n               + (SELECT count(*) FROM quotes_5m WHERE bucket > now() - interval '1 day')\n               + (SELECT count(*) FROM quotes_1h WHERE bucket > now() - interval '1 day')\n               + (SELECT count(*) FROM quotes_1d WHERE bucket > now() - interval '1 day')\n               AS \"candles_day!\",\n             (SELECT count(*) FROM item_keys WHERE orphaned_at IS NOT NULL) AS \"keys!\",\n             (SELECT count(*) FROM item_keys\n               WHERE orphaned_at > now() - interval '1 day') AS \"keys_day!\",\n             (SELECT count(*) FROM item_keys) AS \"all_keys!\",\n             (SELECT count(*) FROM outbox) AS \"outbox!\",\n             (SELECT count(*) FROM outbox\n               WHERE created_at > now() - interval '1 day') AS \"outbox_day!\",\n             (SELECT count(*) FROM daily_stats) AS \"stats!\",\n             (SELECT count(*) FROM daily_stats\n               WHERE day >= (now() - interval '1 day')::date) AS \"stats_day!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ticks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "ticks_day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "candles!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "candles_day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "keys!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "keys_day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "all_keys!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "outbox!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "outbox_day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "stats!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "stats_day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "7b3a3c93ce9e768b2866a67f23bb43b56411b47f2f536443ae5a98ac7e3c0a80"
+}

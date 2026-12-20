@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM clusters WHERE id IN (\n             SELECT id FROM clusters\n             WHERE last_published_at < now() - make_interval(secs => $1::float8) LIMIT $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c090dd7ff170fedd31b8770a3be0e78b25cfc390c6acf835754048a57b0bca1e"
+}

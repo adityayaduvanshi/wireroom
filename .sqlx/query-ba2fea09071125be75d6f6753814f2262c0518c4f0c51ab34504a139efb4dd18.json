@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT paused, quota_bytes, pressure_pct FROM retention_settings",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "paused",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "retention_settings",
+            "name": "paused"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "quota_bytes",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "retention_settings",
+            "name": "quota_bytes"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "pressure_pct",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "retention_settings",
+            "name": "pressure_pct"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "ba2fea09071125be75d6f6753814f2262c0518c4f0c51ab34504a139efb4dd18"
+}

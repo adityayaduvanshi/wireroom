@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH doomed AS (\n             SELECT id, published_at FROM items\n             WHERE item_type = 'event' AND event_kind = 'flight'\n               AND updated_at < now() - make_interval(secs => $1::float8)\n             LIMIT $2),\n           gone AS (\n             DELETE FROM items i USING doomed d\n             WHERE i.id = d.id AND i.published_at = d.published_at RETURNING i.id),\n           keys AS (DELETE FROM item_keys k USING gone g WHERE k.item_id = g.id),\n           queued AS (INSERT INTO search_deletions (item_id) SELECT id FROM gone\n                      ON CONFLICT DO NOTHING)\n           SELECT count(*) AS \"count!\" FROM gone",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "612e65ea8fc090fb96b9202b721598bd6f55fad81a1339cf72a80ab49bfe1764"
+}
