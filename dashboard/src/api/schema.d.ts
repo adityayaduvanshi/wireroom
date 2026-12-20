@@ -264,6 +264,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/system/storage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Database size and how long each kind of data is kept. */
+        get: operations["storage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/taxonomy/blocs": {
         parameters: {
             query?: never;
@@ -865,6 +882,21 @@ export interface components {
             /** @description ISO 639-1 languages. */
             languages: components["schemas"]["Language"][];
         };
+        /** @description The most recent retention run. */
+        LastRun: {
+            /**
+             * Format: int64
+             * @description Rows deleted (all targets).
+             */
+            deleted: number;
+            /** @description Error, if the run stopped early. */
+            error?: string | null;
+            /**
+             * Format: date-time
+             * @description When it finished.
+             */
+            finished_at: string;
+        };
         /** @description A map layer. */
         LayerBody: {
             /** @description Only events still in effect. */
@@ -1142,6 +1174,33 @@ export interface components {
          * @description Source reliability tier: `1` (most reliable, e.g. wire services) ..= `5` (least).
          */
         ReliabilityTier: number;
+        /** @description Retention of one kind of data. */
+        RetentionEntry: {
+            /** @description What the retention time means. */
+            description: string;
+            /**
+             * Format: int64
+             * @description Retention applied now (shorter under storage pressure).
+             */
+            effective_secs?: number | null;
+            /**
+             * Format: int64
+             * @description Configured retention in seconds (`null` = forever).
+             */
+            keep_secs?: number | null;
+            /** @description Display label. */
+            label: string;
+            /**
+             * @description Target id (`news`, `flights`, `events`, `quote_ticks`, `candles`, `dedupe_keys`,
+             *     `outbox`, `daily_stats`).
+             */
+            target: components["schemas"]["RetentionTarget"];
+        };
+        /**
+         * @description A class of stored data with its own retention time.
+         * @enum {string}
+         */
+        RetentionTarget: "news" | "flights" | "events" | "quote_ticks" | "candles" | "dedupe_keys" | "outbox" | "daily_stats";
         /** @description Body of `POST /v1/items/search`. */
         SearchBody: {
             /** @description Cursor from the previous page. */
@@ -1284,6 +1343,36 @@ export interface components {
             problems: components["schemas"]["SourceProblem"][];
             /** @description Active sources. */
             total: number;
+        };
+        /** @description Database size and retention. */
+        StorageStatus: {
+            /**
+             * Format: int64
+             * @description PostgreSQL database size in bytes.
+             */
+            db_bytes: number;
+            last_run?: components["schemas"]["LastRun"] | null;
+            /** @description Whether deletion is paused. */
+            paused: boolean;
+            /** @description Whether storage pressure is shortening retention now. */
+            pressure: boolean;
+            /**
+             * Format: int32
+             * @description Share of the quota above which retention is halved (percent).
+             */
+            pressure_pct: number;
+            /**
+             * Format: int64
+             * @description Storage quota in bytes, if configured.
+             */
+            quota_bytes?: number | null;
+            /** @description Retention per target. */
+            retention: components["schemas"]["RetentionEntry"][];
+            /**
+             * Format: double
+             * @description Share of the quota used (percent).
+             */
+            used_pct?: number | null;
         };
         /** @description A story: the same news covered by one or more outlets. */
         Story: {
@@ -2522,6 +2611,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SystemStatus"];
+                };
+            };
+        };
+    };
+    storage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageStatus"];
+                };
+            };
+            /** @description Database unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };

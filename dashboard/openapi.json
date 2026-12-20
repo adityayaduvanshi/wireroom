@@ -2239,6 +2239,36 @@
         }
       }
     },
+    "/v1/system/storage": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Database size and how long each kind of data is kept.",
+        "operationId": "storage",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageStatus"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/taxonomy/blocs": {
       "get": {
         "tags": [
@@ -4175,6 +4205,34 @@
           }
         }
       },
+      "LastRun": {
+        "type": "object",
+        "description": "The most recent retention run.",
+        "required": [
+          "finished_at",
+          "deleted"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows deleted (all targets).",
+            "minimum": 0
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Error, if the run stopped early."
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it finished."
+          }
+        }
+      },
       "LayerBody": {
         "type": "object",
         "description": "A map layer.",
@@ -4888,6 +4946,61 @@
         "description": "Source reliability tier: `1` (most reliable, e.g. wire services) ..= `5` (least).",
         "minimum": 0
       },
+      "RetentionEntry": {
+        "type": "object",
+        "description": "Retention of one kind of data.",
+        "required": [
+          "target",
+          "label",
+          "description"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What the retention time means."
+          },
+          "effective_secs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Retention applied now (shorter under storage pressure).",
+            "minimum": 0
+          },
+          "keep_secs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Configured retention in seconds (`null` = forever).",
+            "minimum": 0
+          },
+          "label": {
+            "type": "string",
+            "description": "Display label."
+          },
+          "target": {
+            "$ref": "#/components/schemas/RetentionTarget",
+            "description": "Target id (`news`, `flights`, `events`, `quote_ticks`, `candles`, `dedupe_keys`,\n`outbox`, `daily_stats`)."
+          }
+        }
+      },
+      "RetentionTarget": {
+        "type": "string",
+        "description": "A class of stored data with its own retention time.",
+        "enum": [
+          "news",
+          "flights",
+          "events",
+          "quote_ticks",
+          "candles",
+          "dedupe_keys",
+          "outbox",
+          "daily_stats"
+        ]
+      },
       "SearchBody": {
         "type": "object",
         "description": "Body of `POST /v1/items/search`.",
@@ -5208,6 +5321,74 @@
             "type": "integer",
             "description": "Active sources.",
             "minimum": 0
+          }
+        }
+      },
+      "StorageStatus": {
+        "type": "object",
+        "description": "Database size and retention.",
+        "required": [
+          "db_bytes",
+          "pressure_pct",
+          "pressure",
+          "paused",
+          "retention"
+        ],
+        "properties": {
+          "db_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "PostgreSQL database size in bytes.",
+            "minimum": 0
+          },
+          "last_run": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LastRun",
+                "description": "The most recent run."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Whether deletion is paused."
+          },
+          "pressure": {
+            "type": "boolean",
+            "description": "Whether storage pressure is shortening retention now."
+          },
+          "pressure_pct": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Share of the quota above which retention is halved (percent).",
+            "minimum": 0
+          },
+          "quota_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Storage quota in bytes, if configured.",
+            "minimum": 0
+          },
+          "retention": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RetentionEntry"
+            },
+            "description": "Retention per target."
+          },
+          "used_pct": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Share of the quota used (percent)."
           }
         }
       },
@@ -5536,7 +5717,7 @@
     },
     {
       "name": "system",
-      "description": "Pipeline status"
+      "description": "Pipeline status, database size and data retention"
     },
     {
       "name": "stories",

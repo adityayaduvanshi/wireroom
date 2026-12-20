@@ -19,3 +19,11 @@ export const MAP_STYLE_URL: string =
 export function absoluteApiUrl(path: string): string {
   return new URL(path, API_URL || window.location.origin).toString()
 }
+
+/**
+ * Internal admin API (retention page). It listens on the host's loopback only, so the `/admin`
+ * page works in a browser on the machine running Wireroom.
+ */
+export const ADMIN_URL: string = (
+  import.meta.env.VITE_ADMIN_URL || "http://localhost:9190"
+).replace(/\/$/, "")

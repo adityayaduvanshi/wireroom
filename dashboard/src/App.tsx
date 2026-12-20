@@ -8,6 +8,7 @@ import { LayerPanel } from "@/components/layer-panel"
 import { MarketsPanel } from "@/components/markets-panel"
 import { LiveFeed } from "@/components/live-feed"
 import { NewsMap } from "@/components/news-map"
+import { StoragePanel } from "@/components/storage-panel"
 import { SystemHealth } from "@/components/system-health"
 import { TrendingPanel } from "@/components/trending-panel"
 import { TopBar } from "@/components/top-bar"
@@ -101,6 +102,7 @@ export function App() {
                   <TabsTrigger value="trending">Trending</TabsTrigger>
                   <TabsTrigger value="markets">Markets</TabsTrigger>
                   <TabsTrigger value="health">System health</TabsTrigger>
+                  <TabsTrigger value="storage">Storage</TabsTrigger>
                   <TabsTrigger value="playground">API playground</TabsTrigger>
                 </TabsList>
                 <Button
@@ -123,6 +125,9 @@ export function App() {
                   </TabsContent>
                   <TabsContent value="health">
                     <SystemHealth />
+                  </TabsContent>
+                  <TabsContent value="storage">
+                    <StoragePanel />
                   </TabsContent>
                   <TabsContent value="playground">
                     <ApiPlayground filter={filter} />

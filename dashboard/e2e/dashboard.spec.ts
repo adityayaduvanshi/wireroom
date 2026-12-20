@@ -223,3 +223,39 @@ test("markets tab shows exchange states and live quotes", async ({ page }) => {
   await expect(row).toHaveAttribute("data-price", "1234.5")
   await expect(row).toContainText("Playwright coin")
 })
+
+test("storage tab shows the database size and retention per data type", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await page.getByRole("tab", { name: "Storage" }).click()
+  await expect(page.getByRole("cell", { name: "News items" })).toBeVisible()
+  await expect(page.getByRole("cell", { name: "Flights" })).toBeVisible()
+  await expect(
+    page.getByRole("link", { name: "Change retention" })
+  ).toHaveAttribute("href", "/admin")
+})
+
+test("admin page previews and saves retention settings", async ({ page }) => {
+  await page.goto("/admin")
+  await expect(
+    page.getByRole("heading", { name: "Data retention" })
+  ).toBeVisible()
+  // Settings come from the loopback admin API (intel-worker, 127.0.0.1:9190).
+  await expect(page.getByText("News items").first()).toBeVisible()
+  const news = page.getByRole("slider", { name: "News items retention" })
+  await expect(news).toBeVisible()
+  // Editing enables Save; Discard restores the stored settings.
+  const save = page.getByRole("button", { name: "Save…" })
+  await expect(save).toBeDisabled()
+  await news.focus()
+  await page.keyboard.press("ArrowLeft")
+  await expect(save).toBeEnabled()
+  await save.click()
+  await expect(
+    page.getByRole("dialog", { name: "Save retention settings?" })
+  ).toBeVisible()
+  await page.getByRole("button", { name: "Cancel" }).click()
+  await page.getByRole("button", { name: "Discard" }).click()
+  await expect(save).toBeDisabled()
+})

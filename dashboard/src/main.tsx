@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client"
 
 import "./index.css"
 import App from "./App.tsx"
+import { AdminPage } from "@/components/admin-page"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -22,12 +23,17 @@ createRoot(root).render(
   <StrictMode>
     <ThemeProvider defaultTheme="dark">
       <QueryClientProvider client={queryClient}>
-        <SocketProvider>
-          <TooltipProvider>
-            <App />
-            <Toaster />
-          </TooltipProvider>
-        </SocketProvider>
+        <TooltipProvider>
+          {/* `/admin`: retention settings (loopback admin API, no WebSocket needed). */}
+          {window.location.pathname.startsWith("/admin") ? (
+            <AdminPage />
+          ) : (
+            <SocketProvider>
+              <App />
+            </SocketProvider>
+          )}
+          <Toaster />
+        </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>
   </StrictMode>
