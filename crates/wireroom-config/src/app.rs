@@ -1,11 +1,12 @@
 //! Typed application configuration shared by every Wireroom binary.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 use url::Url;
+use wireroom_core::{RetentionSettings, RetentionTarget};
 
 use crate::duration::HumanDuration;
 use crate::secret::Secret;
@@ -42,6 +43,57 @@ pub struct AppConfig {
     pub enricher: crate::pipeline::EnricherConfig,
     /// Market data.
     pub markets: MarketsConfig,
+    /// Data retention job (defaults; the admin page overrides them in the database).
+    pub retention: RetentionConfig,
+    /// Internal admin API and page. Never served on the public listener.
+    pub admin: AdminConfig,
+}
+
+/// Data retention configuration (ADR-0017).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RetentionConfig {
+    /// How often the retention job runs.
+    pub interval: HumanDuration,
+    /// Rows deleted per statement.
+    pub batch_size: u32,
+    /// Most rows deleted per target per run (the rest wait for the next run).
+    pub max_rows_per_run: u64,
+    /// Database storage quota in bytes (`null` = none), e.g. 524288000 for 500 MB.
+    pub quota_bytes: Option<u64>,
+    /// Share of the quota (percent) above which retention times are halved.
+    pub pressure_pct: u8,
+    /// Retention per target (`null` = forever) until changed on the admin page.
+    pub defaults: BTreeMap<RetentionTarget, Option<HumanDuration>>,
+}
+
+impl RetentionConfig {
+    /// The configured defaults as settings (not validated; see [`AppConfig::validate`]).
+    pub fn default_settings(&self) -> RetentionSettings {
+        RetentionSettings {
+            policies: self
+                .defaults
+                .iter()
+                .map(|(target, keep)| (*target, keep.map(|d| d.get().as_secs())))
+                .collect(),
+            paused: false,
+            quota_bytes: self.quota_bytes,
+            pressure_pct: self.pressure_pct,
+        }
+    }
+}
+
+/// Internal admin API configuration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AdminConfig {
+    /// Listener of the admin API (served by `wireroom-intel-worker`). Keep it on a loopback
+    /// address, or publish it only to the host's loopback (docker compose does).
+    pub listen: SocketAddr,
+    /// Browser origins allowed to call the admin API (the dashboard's `/admin` page).
+    pub allowed_origins: Vec<String>,
+    /// Accepted `Host` header names (DNS-rebinding protection).
+    pub allowed_hosts: Vec<String>,
 }
 
 /// Market data configuration.
@@ -415,6 +467,7 @@ impl AppConfig {
                 "services.intel_worker.ops_listen",
                 self.services.intel_worker.ops_listen,
             ),
+            ("admin.listen", self.admin.listen),
         ];
         let mut binds: HashMap<SocketAddr, &str> = HashMap::new();
         for (field, addr) in listeners {
@@ -424,6 +477,48 @@ impl AppConfig {
                     problem: format!("address {addr} is already used by {other}"),
                 });
             }
+        }
+    }
+
+    fn validate_retention(&self, issues: &mut Vec<ConfigIssue>) {
+        let r = &self.retention;
+        if r.interval.get().as_secs() < 60 {
+            issues.push(ConfigIssue {
+                field: "retention.interval".into(),
+                problem: "must be at least 1m".into(),
+            });
+        }
+        if r.batch_size == 0 || r.max_rows_per_run < u64::from(r.batch_size) {
+            issues.push(ConfigIssue {
+                field: "retention.batch_size".into(),
+                problem: "must be > 0 and not exceed max_rows_per_run".into(),
+            });
+        }
+        for issue in r.default_settings().validate() {
+            issues.push(ConfigIssue {
+                field: format!(
+                    "retention.{}",
+                    issue.field.replace("policies.", "defaults.")
+                ),
+                problem: issue.problem,
+            });
+        }
+        for (i, origin) in self.admin.allowed_origins.iter().enumerate() {
+            let valid = Url::parse(origin).is_ok_and(|u| {
+                matches!(u.scheme(), "http" | "https") && u.path() == "/" && u.query().is_none()
+            });
+            if !valid {
+                issues.push(ConfigIssue {
+                    field: format!("admin.allowed_origins[{i}]"),
+                    problem: format!("`{origin}` is not an http(s) origin (`*` is not allowed)"),
+                });
+            }
+        }
+        if self.admin.allowed_hosts.is_empty() {
+            issues.push(ConfigIssue {
+                field: "admin.allowed_hosts".into(),
+                problem: "must list at least one host name".into(),
+            });
         }
     }
 
@@ -479,6 +574,7 @@ impl AppConfig {
         self.validate_api(&mut issues);
         self.validate_cors(&mut issues);
         self.validate_listeners(&mut issues);
+        self.validate_retention(&mut issues);
         crate::pipeline::validate(
             &self.fetch,
             &self.ingest,

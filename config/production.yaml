@@ -21,3 +21,8 @@ redis:
 
 gateway:
   cors_allowed_origins: ["http://localhost:3000"]
+
+# Inside the container the admin API must listen on all interfaces; docker compose publishes it
+# only on the host's loopback (127.0.0.1:9190). Never publish this port publicly.
+admin:
+  listen: "0.0.0.0:9190"

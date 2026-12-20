@@ -145,3 +145,27 @@ markets:
   calendar_file: markets.yaml     # exchanges, sessions, holidays (relative to the config directory)
   write_interval: 500ms           # quote ticks are written to Timescale in batches
   write_batch: 500
+
+# Data retention (ADR-0017). These are defaults: the admin page (http://localhost:3000/admin,
+# backed by the admin API below) stores overrides in the database. `null` keeps data forever.
+retention:
+  interval: 10m
+  batch_size: 5000
+  max_rows_per_run: 500000
+  quota_bytes: null          # e.g. 524288000 for a 500 MB free database plan
+  pressure_pct: 85           # above this share of the quota, retention times are halved
+  defaults:
+    news: 30d
+    flights: 1h
+    events: 30d
+    quote_ticks: 30d
+    candles: null
+    dedupe_keys: 30d
+    outbox: 1d
+    daily_stats: null
+
+# Internal admin API (retention page), served by wireroom-intel-worker. Loopback only.
+admin:
+  listen: "127.0.0.1:9190"
+  allowed_origins: ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3001", "http://localhost:5173", "http://127.0.0.1:5173"]
+  allowed_hosts: ["localhost", "127.0.0.1", "[::1]"]
