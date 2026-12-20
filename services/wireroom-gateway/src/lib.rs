@@ -55,6 +55,8 @@ pub struct ApiDeps {
     pub stream_names: Vec<String>,
     /// Rate-limit counter backend.
     pub limiter: LimiterBackend,
+    /// Retention defaults (`retention` config section), for `/v1/system/storage`.
+    pub retention_defaults: wireroom_core::RetentionSettings,
     /// Cancelled on shutdown: live connections get a `reconnect` frame and are closed.
     pub shutdown: tokio_util::sync::CancellationToken,
 }
@@ -120,6 +122,7 @@ pub fn build_router(deps: ApiDeps) -> Result<axum::Router, String> {
         stream_names: deps.stream_names,
         layers,
         calendar: deps.calendar,
+        retention_defaults: deps.retention_defaults,
         taxonomy_etag,
     });
     let api = app::Api {
