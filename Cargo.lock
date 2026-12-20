@@ -5940,6 +5940,7 @@ dependencies = [
  "wireroom-filter",
  "wireroom-gateway",
  "wireroom-ingest",
+ "wireroom-intel-worker",
  "wireroom-search",
  "wireroom-sources",
  "wireroom-storage",
@@ -6093,8 +6094,19 @@ name = "wireroom-intel-worker"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "axum",
+ "metrics",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "time",
  "tokio",
+ "tokio-util",
+ "tower-http 0.7.1",
  "tracing",
+ "wireroom-config",
+ "wireroom-core",
+ "wireroom-search",
  "wireroom-storage",
  "wireroom-telemetry",
 ]
