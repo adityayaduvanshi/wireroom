@@ -182,6 +182,7 @@ async fn setup() -> Env {
             enricher_consumer: "enricher".into(),
             stream_names: vec!["RAW".into(), "ITEMS".into(), "DLQ".into()],
             limiter: LimiterBackend::Memory,
+            retention_defaults: config.retention.default_settings(),
             shutdown: cancel.clone(),
         })
         .unwrap();
