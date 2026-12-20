@@ -15,7 +15,9 @@ exercises the whole API.
 > (earthquakes, storms, fires, floods, European weather warnings, flights) are served at
 > `/v1/layers` and drawn live on the dashboard map. Market data (live crypto, ECB forex, US
 > stocks and ETFs with a free Finnhub key) is served at `/v1/quotes`, `/v1/markets` and as live
-> WebSocket updates. Intelligence and MCP (M5b) come next; see
+> WebSocket updates. How long data is kept is set on the dashboard's **`/admin`** page (on the
+> machine running Wireroom; presets include a 500 MB free-tier profile). Intelligence and MCP
+> (M5b) come next; see
 > [`PLAN.md`](PLAN.md), [`docs/enrichment.md`](docs/enrichment.md) and [`docs/api.md`](docs/api.md).
 
 ## Quickstart
@@ -28,6 +30,7 @@ cp .env.example .env             # optional: change ports/passwords
 docker compose up -d --build      # infrastructure + all services
 scripts/smoke.sh                  # verify everything is healthy
 # test dashboard (map, filters, live feed, health, API playground): http://localhost:3000
+# data retention (this machine only):                               http://localhost:3000/admin
 curl -s 'http://localhost:8080/v1/items?country=IN&from=24h&limit=5'
 curl -s 'http://localhost:8080/v1/items?q=climate&lang=en'
 curl -N 'http://localhost:8080/v1/stream?continent=europe'   # live items (SSE)

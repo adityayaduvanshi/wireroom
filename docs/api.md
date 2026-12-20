@@ -23,6 +23,7 @@ There is no authentication. Requests are rate limited per client IP (default 600
 | GET | `/v1/languages` | ISO 639-1 languages |
 | GET | `/v1/sources` | Configured sources with health |
 | GET | `/v1/system/status` | Dependencies, pipeline counters, bus lag, search index, source health |
+| GET | `/v1/system/storage` | Database size, quota and storage pressure, retention per data type, last clean-up (read-only; changed on the `/admin` page, ADR-0017) |
 | GET | `/v1/trending` | Stories (clusters) gaining coverage fastest for a filter; `window=6h…7d` |
 | GET | `/v1/clusters/{id}` | One story and its items across outlets |
 | GET | `/v1/layers` | World-event map layers from `config/layers.yaml` (filter + style hints) |

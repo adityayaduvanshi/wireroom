@@ -135,6 +135,11 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   - [x] Quote fast path: batched writes to the `quotes` hypertable (compression, retention), 1m/5m/1h/1d continuous aggregates, `quote_latest`
   - [x] `/v1/quotes`, `/v1/quotes/{symbol}/history`, `/v1/markets`; live `update` frames over WS/SSE, coalesced per symbol per connection
   - [x] Dashboard Markets tab: exchange states, live watchlist, sparklines
+- [x] **Data retention + admin page** (owner request, between M5 and M5b; see report below)
+  - [x] Retention per data type (news, flights, events, quote ticks, candles, dedupe keys, outbox, daily stats) with bounds and presets (ADR-0017)
+  - [x] Migration 0009: settings, change log, run history, search-deletion queue, daily counters, orphaned dedupe keys; Timescale tick policy replaced
+  - [x] Retention job in `wireroom-intel-worker` (batched, advisory lock, storage-pressure halving); deleted articles are not re-imported (`Expired`)
+  - [x] Loopback-only admin API (host check, CORS allow-list, JSON-only writes) and dashboard `/admin` page; public read-only `/v1/system/storage` + Storage tab
 - [ ] **M5b — Intelligence & MCP**
 - [ ] **M6 — Translation & ML (feature-flagged)**
 - [ ] **M7 — Extended sources & webhooks**
@@ -300,7 +305,23 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   dropped to its threshold; it now measures news items (56%). Port 3000 was taken by another
   local dev server, so the dashboard was checked on 3001 (`WIREROOM_DASHBOARD_PORT`).
 
-## 14. Deferred (with reason)
+## 14. Data retention report
+
+- Asked for by the owner, who plans a 500 MB hosted free database plan (Supabase). Built on branch
+  `feat/retention-admin` before M5b, because M5b's Signal Index baselines need the daily counters
+  it starts collecting.
+- Defaults (YAML): news 30 days (was unlimited), flights 1 hour, ended events 30 days, ticks
+  30 days, candles and daily counters forever. The *Free tier (500 MB)* preset keeps 2 days of
+  news. Settings changed on the page are stored in the database and logged.
+- Not done here: running on a hosted Postgres without TimescaleDB (Supabase); items stay a
+  hypertable and ticks/candles use `drop_chunks`. A free-tier profile (native partitions, no
+  continuous aggregates) is a separate step.
+- Incident: while checking that migration 0009 reverts, `sqlx migrate revert` ran before 0009 was
+  applied and reverted 0008, dropping the local quote history (about 3 days of ticks and candles).
+  Quotes resumed immediately; no other data was affected. Revert only right after a successful
+  `migrate run` of the migration under test.
+
+## 15. Deferred (with reason)
 
 | Item | Deferred to | Reason |
 |---|---|---|
@@ -309,16 +330,13 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
 | Firecrawl compose profile | M7 | Self-hosted Firecrawl is a multi-container stack; added with its adapter. |
 | Dashboard layers, briefs, markets, countries panels | M4b–M5b | Added by the milestones that build those APIs (spec §14). |
 | US severe-weather warnings | — | api.weather.gov's robots.txt disallows all agents; Europe is covered by MeteoAlarm. Revisit if NWS publishes a permitted feed. |
-| Retention of ended events (flights, fire cells) | M8 | The retention job prunes them; until then they accumulate (a few thousand rows a day). |
 | Non-US stock quotes | — | Finnhub's free plan covers US listings only; add a licensed or free provider for other exchanges as another `QuoteProvider`. |
 | Holidays for JPX, HKEX, SSE, NSE, ASX, Euronext | M8 | Only NYSE, Nasdaq, LSE and Xetra holidays are configured (2026-2027); others report `holidays_configured: false`. |
-| Configurable quote retention | M8 | The migration sets 30 days raw / candles forever; the retention job (M8) makes it configurable. |
 | Polygons for MeteoAlarm warnings | — | The Atom feeds carry EMMA area codes only; warnings are placed by area name. |
 | Grafana starter dashboard JSON | M8 | Metrics worth charting appear from M1 on; spec puts it in M8. |
 | Coverage measurement (`cargo llvm-cov`) | M8 | Target applies to the finished library crates. |
 | WebSocket `briefs` / `signals` channels | M5b | They carry briefs and Signal Index changes, built in M5b. |
 | `translate_to` on WS/SSE | M6 | Needs the translator. |
-| Quote coalescing per symbol per connection | M5 | Quote streams arrive in M5; the queue design leaves room for per-symbol slots. |
 | `google_news` adapter | — | news.google.com robots.txt disallows `/rss`; replaced by GDELT + direct feeds (ADR-0014, agreed with the owner). |
 | Cross-language story clusters | M6 | Needs multilingual embeddings (`ml` feature). |
 | `reddit` adapter | M7 | Reddit's robots.txt disallows all crawlers and its Public Content Policy requires the official Data API: build it on OAuth with an app the operator registers (free, non-commercial, ~100 req/min); no scraping. |
