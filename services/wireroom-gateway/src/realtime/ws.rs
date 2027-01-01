@@ -394,15 +394,6 @@ async fn handle(rt: &Arc<Realtime>, conn: ConnId, queue: &Arc<OutQueue>, text: &
                     return;
                 }
             };
-            if valid.q.is_some() {
-                send(error_frame(
-                    Some(&id),
-                    &Problem::bad_request(
-                        "`q` is not supported for live subscriptions; use GET /v1/items?q=",
-                    ),
-                ));
-                return;
-            }
             let since = match since.as_deref().map(|s| rt.parse_since(s)).transpose() {
                 Ok(s) => s,
                 Err(e) => {

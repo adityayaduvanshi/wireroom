@@ -235,8 +235,8 @@ export interface paths {
         /**
          * Live items for one filter as Server-Sent Events.
          * @description Events: `item` (data = Item JSON, id = item id), `caught_up`, `lag`, `reconnect`; keep-alive
-         *     comments in between. Resume with the `Last-Event-ID` header or `since`; `q`, `sort`, `limit`
-         *     and `cursor` are not accepted.
+         *     comments in between. Resume with the `Last-Event-ID` header or `since`; `sort`, `limit` and
+         *     `cursor` are not accepted.
          */
         get: operations["handler"];
         put?: never;

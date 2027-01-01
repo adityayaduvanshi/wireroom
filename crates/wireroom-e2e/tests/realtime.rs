@@ -259,6 +259,8 @@ fn filters(tax: &Taxonomy) -> Vec<(Value, ValidFilter)> {
         json!({ "type": ["event"] }),
         json!({}),
         json!({ "country": ["IN"], "category": ["sport"] }),
+        json!({ "q": "ITEM 1" }), // full text: every term starts a word
+        json!({ "q": "tem" }),    // mid-word: matches nothing
     ];
     raw.into_iter()
         .map(|v| {

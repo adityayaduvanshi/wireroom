@@ -92,8 +92,8 @@ fn stream(
 /// Live items for one filter as Server-Sent Events.
 ///
 /// Events: `item` (data = Item JSON, id = item id), `caught_up`, `lag`, `reconnect`; keep-alive
-/// comments in between. Resume with the `Last-Event-ID` header or `since`; `q`, `sort`, `limit`
-/// and `cursor` are not accepted.
+/// comments in between. Resume with the `Last-Event-ID` header or `since`; `sort`, `limit` and
+/// `cursor` are not accepted.
 #[utoipa::path(
     get, path = "/v1/stream", tag = "realtime",
     params(
@@ -149,10 +149,6 @@ pub(crate) async fn handler(
         Ok(v) => v,
         Err(e) => return Problem::invalid_filter(e).into_response(),
     };
-    if valid.q.is_some() {
-        return Problem::bad_request("`q` is not supported for live streams; use GET /v1/items?q=")
-            .into_response();
-    }
     let last_event_id = headers
         .get("last-event-id")
         .and_then(|v| v.to_str().ok())

@@ -136,10 +136,17 @@ impl ValidFilter {
             self.exchanges.clone(),
         );
         for term in &self.q_terms {
-            c.and()
-                .push("strpos(lower(i.title || ' ' || COALESCE(i.summary, '')), ")
-                .push_bind(term.clone())
-                .push(") > 0");
+            // Same rule as the in-memory matcher: ASCII terms match at the start of a word.
+            if crate::matcher::matches_at_word_start(term) {
+                c.and()
+                    .push("lower(i.title || ' ' || COALESCE(i.summary, '')) ~ ")
+                    .push_bind(format!("(^|[^a-z0-9]){}", escape_regex(term)));
+            } else {
+                c.and()
+                    .push("strpos(lower(i.title || ' ' || COALESCE(i.summary, '')), ")
+                    .push_bind(term.clone())
+                    .push(") > 0");
+            }
         }
         if let Some(m) = self.sentiment_min {
             c.and().push("i.sentiment >= ").push_bind(m);
@@ -246,8 +253,26 @@ impl ValidFilter {
     }
 }
 
+/// Escapes `term` for a Postgres regular expression: a backslash before an ASCII punctuation
+/// character always means that character.
+fn escape_regex(term: &str) -> String {
+    let mut out = String::with_capacity(term.len());
+    for c in term.chars() {
+        if c.is_ascii_punctuation() {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn regex_metacharacters_are_literal() {
+        assert_eq!(super::escape_regex("c++.(x)_a"), r"c\+\+\.\(x\)\_a");
+    }
+
     use super::*;
     use crate::raw::Filter;
     use wireroom_core::Taxonomy;

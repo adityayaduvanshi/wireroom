@@ -40,6 +40,19 @@ const FILTER_CASES: u32 = 160;
 const BASE: OffsetDateTime = datetime!(2026-12-01 00:00 UTC);
 const CLUSTERS: [&str; 2] = ["01JF00000000000000000000C1", "01JF00000000000000000000C2"];
 const WORDS: [&str; 6] = ["storm", "election", "market", "Summit", "rally", "flood"];
+/// `q` values: whole words, a prefix, mid-word fragments (must not match) and regex characters.
+const QUERIES: [&str; 10] = [
+    "storm",
+    "election",
+    "SUMMIT",
+    "flood report",
+    "mark",
+    "arket",
+    "port",
+    "s.orm",
+    "(rally",
+    "elect+",
+];
 
 fn taxonomy() -> Taxonomy {
     load_taxonomy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config/taxonomy")).unwrap()
@@ -306,7 +319,7 @@ fn filter() -> impl Strategy<Value = Filter> {
         some_of(&["un", "NATO"]),
         some_of(&["AAPL", "MSFT", "TSLA"]),
         some_of(&["xnas", "NYSE"]),
-        sometimes(proptest::sample::select(&WORDS[..]).prop_map(str::to_owned)),
+        sometimes(proptest::sample::select(&QUERIES[..]).prop_map(str::to_owned)),
         sometimes((-10i8..=10).prop_map(|v| f32::from(v) / 10.0)),
         sometimes((-10i8..=10).prop_map(|v| f32::from(v) / 10.0)),
         sometimes((0u8..=10).prop_map(|v| f32::from(v) / 10.0)),
