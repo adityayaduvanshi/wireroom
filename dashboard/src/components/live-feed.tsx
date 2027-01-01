@@ -50,6 +50,8 @@ export function LiveFeed({
     count: groups.length,
     getScrollElement: () => scroller.current,
     estimateSize: () => 76,
+    // Heights belong to stories: new items on top would otherwise reuse the wrong ones.
+    getItemKey: (index) => groups[index].lead.item.id,
     overscan: 8,
   })
 
