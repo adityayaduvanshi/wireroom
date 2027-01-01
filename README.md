@@ -1,3 +1,5 @@
+<img src="dashboard/public/favicon.svg" alt="" width="72" />
+
 # Wireroom
 
 Global real-time intelligence, news and markets platform, written in Rust and API-first.
@@ -6,6 +8,21 @@ Wireroom collects news, world events and market data from free public sources wo
 them into one `Item` schema, enriches and geolocates them, and serves them through a REST filter
 API, WebSocket/SSE push, GeoJSON map layers, AI briefs and an MCP endpoint. A test dashboard
 exercises the whole API.
+
+**Live: [wire.encra.dev](https://wire.encra.dev)**
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/dashboard-light.png" />
+  <img src="docs/images/dashboard-dark.png" alt="The Wireroom dashboard: filters with counts on the left, a world map of news clusters and event layers in the middle, and the live feed on the right" />
+</picture>
+
+On a phone:
+
+<p>
+  <img src="docs/images/phone-map.png" alt="The news map on a phone, dark theme" width="32%" />
+  <img src="docs/images/phone-feed.png" alt="The live feed on a phone, light theme" width="32%" />
+  <img src="docs/images/phone-markets.png" alt="The markets list on a phone, dark theme" width="32%" />
+</p>
 
 > **Status: milestone M5.** 297 verified feeds (68 countries, 32 languages) plus GDELT's worldwide
 > article stream are ingested and enriched: placed on the map down to the city the story is about,
@@ -66,6 +83,9 @@ npm run check               # typecheck, lint, unit/component tests, build
 npx playwright install chromium && npm run e2e   # against http://localhost:3000 (DASHBOARD_URL to override)
 # after an API change: cargo run -p wireroom-gateway -- openapi > dashboard/openapi.json && npm run gen:api
 ```
+
+Search engines and link previews use the site address `https://wire.encra.dev`; for your own
+domain, build with `--build-arg VITE_SITE_URL=https://example.org`.
 
 Checks run in CI and before every milestone is closed:
 
