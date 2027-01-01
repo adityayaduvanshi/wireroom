@@ -7,6 +7,7 @@
 //! * [`sources`]: source mirror, poll leases (`FOR UPDATE SKIP LOCKED`) and health.
 //! * [`items`]: idempotent item upsert with dedupe keys and a transactional outbox row.
 //! * [`outbox`]: relay support for the outbox.
+//! * [`retention`]: retention settings, size measurement and batched pruning.
 //! * [`PostgresReadiness`]: `/readyz` check.
 
 pub mod clusters;
@@ -14,6 +15,7 @@ pub mod items;
 pub mod outbox;
 pub mod query;
 pub mod quotes;
+pub mod retention;
 pub mod sources;
 pub mod taxonomy;
 

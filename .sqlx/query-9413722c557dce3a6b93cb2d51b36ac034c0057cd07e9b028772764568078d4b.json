@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_type, country, category, items, negative FROM daily_stats WHERE day = $1\n         ORDER BY item_type, country, category",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "daily_stats",
+            "name": "item_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "country",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "daily_stats",
+            "name": "country"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "category",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "daily_stats",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "items",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "daily_stats",
+            "name": "items"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "negative",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "daily_stats",
+            "name": "negative"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9413722c557dce3a6b93cb2d51b36ac034c0057cd07e9b028772764568078d4b"
+}

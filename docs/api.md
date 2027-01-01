@@ -23,6 +23,7 @@ There is no authentication. Requests are rate limited per client IP (default 600
 | GET | `/v1/languages` | ISO 639-1 languages |
 | GET | `/v1/sources` | Configured sources with health |
 | GET | `/v1/system/status` | Dependencies, pipeline counters, bus lag, search index, source health |
+| GET | `/v1/system/storage` | Database size, quota and storage pressure, retention per data type, last clean-up (read-only; changed on the `/admin` page, ADR-0017) |
 | GET | `/v1/trending` | Stories (clusters) gaining coverage fastest for a filter; `window=6h…7d` |
 | GET | `/v1/clusters/{id}` | One story and its items across outlets |
 | GET | `/v1/layers` | World-event map layers from `config/layers.yaml` (filter + style hints) |
@@ -93,7 +94,9 @@ in-memory matcher, the Postgres compiler and the Meilisearch compiler implement 
 verified by a property test over random items and filters
 (`crates/wireroom-e2e/tests/filter_consistency.rs`). The one engine-dependent field is `q`:
 with the search engine it is relevance search (tokenization, prefixes, typo tolerance); in the
-Postgres fallback every whitespace-separated term must appear (case-insensitively).
+Postgres fallback and in live subscriptions every whitespace-separated term must appear
+(case-insensitively) at the start of a word: `ai` finds "AI chips", not "said". Terms in scripts
+without spaces between words match anywhere.
 
 Not yet available: `layer` (shorthand for a map layer's filter) arrives with map layers in M4b.
 
@@ -305,8 +308,9 @@ Server → client:
 ```
 
 * **Filters** are the same `Filter` JSON as `POST /v1/items/search`, validated the same way
-  (an invalid filter yields an `error` frame with `invalid-filter` problem details). `q` (full
-  text) is not available live. An item matching several of your subscriptions arrives **once**,
+  (an invalid filter yields an `error` frame with `invalid-filter` problem details). `q` matches
+  items whose title or summary has every term at the start of a word (no typo tolerance: that is
+  the search engine behind `GET /v1/items`). An item matching several of your subscriptions arrives **once**,
   with all their ids in `sub`.
 * **Catch-up**: `since` is the id of the last item you received. The server replays matching items
   with a larger id from the database (oldest first, at most `catchup_limit`, at most
@@ -342,8 +346,8 @@ ws.onmessage = (e) => {
 
 ## Real-time: Server-Sent Events `/v1/stream`
 
-One-way, one filter, given as the same query parameters as `GET /v1/items` (without `q`, `sort`,
-`limit`, `cursor`). Each item is an `item` event whose `id` is the item id, so browsers resume
+One-way, one filter, given as the same query parameters as `GET /v1/items` (without `sort`, `limit`,
+`cursor`). Each item is an `item` event whose `id` is the item id, so browsers resume
 automatically with `Last-Event-ID` (or pass `?since=<id>`). Other events: `caught_up`, `lag`,
 `reconnect`, and `update` (quotes, for filters naming a market type or ticker); keep-alive
 comments every `sse_keepalive`.

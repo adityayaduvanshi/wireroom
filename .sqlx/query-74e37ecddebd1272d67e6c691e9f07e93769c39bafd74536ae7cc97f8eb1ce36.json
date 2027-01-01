@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM retention_runs WHERE id < (SELECT min(id) FROM\n             (SELECT id FROM retention_runs ORDER BY id DESC LIMIT 2000) newest)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "74e37ecddebd1272d67e6c691e9f07e93769c39bafd74536ae7cc97f8eb1ce36"
+}

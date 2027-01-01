@@ -15,6 +15,33 @@ pub(crate) fn floor_ms(t: OffsetDateTime) -> i64 {
     i64::try_from(t.unix_timestamp_nanos().div_euclid(1_000_000)).unwrap_or(i64::MAX)
 }
 
+/// A character that continues an ASCII word (in lowercased text).
+fn is_word_char(c: char) -> bool {
+    c.is_ascii_lowercase() || c.is_ascii_digit()
+}
+
+/// Whether a `q` term is matched at word starts only. Terms in scripts written without spaces
+/// (or starting with punctuation) match anywhere.
+pub(crate) fn matches_at_word_start(term: &str) -> bool {
+    term.starts_with(is_word_char)
+}
+
+/// Whether `text` contains `term` (both lowercase), at the start of a word when the term starts
+/// with an ASCII letter or digit: `ai` finds "AI chips", not "said".
+fn contains_term(text: &str, term: &str) -> bool {
+    if !matches_at_word_start(term) {
+        return text.contains(term);
+    }
+    let mut from = 0;
+    while let Some(at) = text[from..].find(term).map(|i| from + i) {
+        if !text[..at].ends_with(is_word_char) {
+            return true;
+        }
+        from = at + 1; // the term starts with an ASCII character: still a char boundary
+    }
+    false
+}
+
 fn lower_contains(haystack: &[String], wanted: &[String]) -> bool {
     haystack.iter().any(|h| wanted.contains(&h.to_lowercase()))
 }
@@ -82,17 +109,6 @@ impl ValidFilter {
                         .is_some_and(|x| self.exchanges.contains(&x.to_lowercase()))
             },
             &|| {
-                self.q_terms.is_empty() || {
-                    let text = format!(
-                        "{} {}",
-                        item.title,
-                        item.summary.as_deref().unwrap_or_default()
-                    )
-                    .to_lowercase();
-                    self.q_terms.iter().all(|t| text.contains(t.as_str()))
-                }
-            },
-            &|| {
                 self.sentiment_min
                     .is_none_or(|m| item.sentiment.is_some_and(|s| f32::from(s) >= m))
             },
@@ -149,6 +165,18 @@ impl ValidFilter {
             &|| {
                 self.layer_filters.is_empty()
                     || self.layer_filters.iter().any(|layer| layer.matches(item))
+            },
+            // Last: the only check that builds a string per item.
+            &|| {
+                self.q_terms.is_empty() || {
+                    let text = format!(
+                        "{} {}",
+                        item.title,
+                        item.summary.as_deref().unwrap_or_default()
+                    )
+                    .to_lowercase();
+                    self.q_terms.iter().all(|t| contains_term(&text, t))
+                }
             },
         ];
         checks.iter().all(|check| check())
@@ -209,6 +237,30 @@ impl QuoteMatcher {
                     .is_some_and(|x| self.exchanges.contains(&x.to_lowercase())))
             && (self.sources.is_empty() || self.sources.contains(&quote.source))
             && !self.exclude_sources.contains(&quote.source)
+    }
+}
+
+#[cfg(test)]
+mod term_tests {
+    use super::contains_term;
+
+    #[test]
+    fn terms_match_at_word_starts() {
+        assert!(contains_term("fifa opens world cup sales", "fifa"));
+        assert!(contains_term("a footballer's story", "football"));
+        assert!(contains_term("the (fifa) ruling", "fifa"));
+        assert!(!contains_term("officials said so", "ai"));
+        assert!(contains_term("she said ai helps", "ai"));
+        assert!(!contains_term("a new report", "port"));
+        // A rejected match must not hide an overlapping one that starts a word.
+        assert!(contains_term("ba-a-a", "a-a"));
+    }
+
+    #[test]
+    fn terms_in_other_scripts_match_anywhere() {
+        assert!(contains_term("中国足球协会", "足球"));
+        assert!(contains_term("中国ai公司", "ai"));
+        assert!(contains_term("чемпионат мира по футболу", "футбол"));
     }
 }
 

@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT at, field, old_value, new_value, client FROM retention_changes\n         ORDER BY id DESC LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "retention_changes",
+            "name": "at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "field",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "retention_changes",
+            "name": "field"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "old_value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "retention_changes",
+            "name": "old_value"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "new_value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "retention_changes",
+            "name": "new_value"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "client",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "retention_changes",
+            "name": "client"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "0c210ada9d5ae8ec0c28716caadda50893cb2e9338142ceac1aef6be7fe56743"
+}

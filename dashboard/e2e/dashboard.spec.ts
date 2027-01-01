@@ -223,3 +223,199 @@ test("markets tab shows exchange states and live quotes", async ({ page }) => {
   await expect(row).toHaveAttribute("data-price", "1234.5")
   await expect(row).toContainText("Playwright coin")
 })
+
+test("storage tab shows the database size and retention per data type", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await page.getByRole("tab", { name: "Storage" }).click()
+  await expect(page.getByRole("cell", { name: "News items" })).toBeVisible()
+  await expect(page.getByRole("cell", { name: "Flights" })).toBeVisible()
+  await expect(
+    page.getByRole("link", { name: "Change retention" })
+  ).toHaveAttribute("href", "/admin")
+})
+
+test("admin page previews and saves retention settings", async ({ page }) => {
+  await page.goto("/admin")
+  await expect(
+    page.getByRole("heading", { name: "Data retention" })
+  ).toBeVisible()
+  // Settings come from the loopback admin API (intel-worker, 127.0.0.1:9190).
+  // Its first answer measures every table, which takes seconds on a busy machine.
+  await expect(page.getByText("News items").first()).toBeVisible({
+    timeout: 15_000,
+  })
+  const news = page.getByRole("slider", { name: "News items retention" })
+  await expect(news).toBeVisible()
+  // Editing enables Save; Discard restores the stored settings.
+  const save = page.getByRole("button", { name: "Save…" })
+  await expect(save).toBeDisabled()
+  await news.focus()
+  await page.keyboard.press("ArrowLeft")
+  await expect(save).toBeEnabled()
+  await save.click()
+  await expect(
+    page.getByRole("dialog", { name: "Save retention settings?" })
+  ).toBeVisible()
+  await page.getByRole("button", { name: "Cancel" }).click()
+  await page.getByRole("button", { name: "Discard" }).click()
+  await expect(save).toBeDisabled()
+})
+
+test("typing a keyword filters the feed, the map and live items", async ({
+  page,
+}) => {
+  const clientFrames: Record<string, unknown>[] = []
+  const serverFrames: Record<string, unknown>[] = []
+  await page.routeWebSocket(/\/v1\/ws/, (ws) => {
+    const server = ws.connectToServer()
+    ws.onMessage((message) => {
+      clientFrames.push(JSON.parse(String(message)))
+      server.send(message)
+    })
+    server.onMessage((message) => {
+      serverFrames.push(JSON.parse(String(message)))
+      ws.send(message)
+    })
+  })
+  await page.goto("/")
+  await expect(page.getByTestId("feed-item").first()).toBeVisible()
+
+  // No Enter: the search runs when typing pauses.
+  const items = page.waitForResponse(
+    (r) => r.url().includes("/v1/items?") && r.url().includes("q=trump")
+  )
+  const points = page.waitForResponse(
+    (r) => r.url().includes("/v1/geo/items?") && r.url().includes("q=trump")
+  )
+  await page
+    .getByLabel("Full-text search")
+    .pressSequentially("trump", { delay: 50 })
+  expect((await items).ok()).toBe(true)
+  expect((await points).ok()).toBe(true)
+  await expect(page).toHaveURL(/[?&]q=trump/)
+
+  // The live subscription carries the keyword too, and the server accepts it.
+  const searchSub = () =>
+    clientFrames.findLastIndex(
+      (f) =>
+        f.op === "subscribe" &&
+        f.id === "feed" &&
+        (f.filter as { q?: string }).q === "trump"
+    )
+  await expect.poll(searchSub).toBeGreaterThanOrEqual(0)
+  await expect
+    .poll(
+      () =>
+        serverFrames.filter((f) => f.op === "subscribed" && f.id === "feed")
+          .length
+    )
+    .toBeGreaterThanOrEqual(2)
+  expect(
+    serverFrames.filter((f) => f.op === "error" && f.id === "feed")
+  ).toEqual([])
+
+  await page.getByLabel("Clear search").click()
+  await expect(page).not.toHaveURL(/q=trump/)
+  await expect(page.getByLabel("Full-text search")).toHaveValue("")
+})
+
+test("light and dark themes switch the page and the map, and are remembered", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const html = page.locator("html")
+  const map = page.getByTestId("news-map")
+  await expect(html).toHaveClass(/dark/)
+  await expect
+    .poll(async () => Number(await map.getAttribute("data-features")))
+    .toBeGreaterThan(0)
+
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(String(error)))
+  const lightStyle = page.waitForResponse((r) =>
+    r.url().endsWith("/styles/positron")
+  )
+  await page.getByLabel("Change theme").click()
+  await page.getByRole("menuitemradio", { name: "Light" }).click()
+  await expect(html).toHaveClass(/light/)
+  await expect(html).not.toHaveClass(/dark/)
+  expect((await lightStyle).ok()).toBe(true)
+
+  await page.reload()
+  await expect(html).toHaveClass(/light/)
+
+  // "System" follows the device, also while the page is open.
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.getByLabel("Change theme").click()
+  await page.getByRole("menuitemradio", { name: "System" }).click()
+  await expect(html).toHaveClass(/dark/)
+  await page.emulateMedia({ colorScheme: "light" })
+  await expect(html).toHaveClass(/light/)
+  expect(errors).toEqual([])
+})
+
+for (const [name, width, height] of [
+  ["phone", 375, 740],
+  ["tablet", 820, 1100],
+  ["laptop", 1100, 760],
+] as const) {
+  test(`fits a ${name} screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    const overflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      )
+    await page.goto("/")
+    await expect(page.getByTestId("news-map")).toBeVisible()
+    await expect(page.getByLabel("Full-text search")).toBeInViewport()
+    await expect(page.getByTestId("connection-state")).toBeInViewport()
+    expect(await overflow()).toBeLessThanOrEqual(0)
+
+    // The feed has its own column on a laptop and is a tab below that.
+    if (width < 1024) await page.getByRole("tab", { name: "Live feed" }).click()
+    await expect(page.getByTestId("feed-list")).toBeInViewport()
+    // Nothing (such as the map's buttons) lies on top of the feed's own controls.
+    await page.getByRole("button", { name: "Pause" }).click()
+    await expect(page.getByRole("button", { name: "Resume" })).toBeVisible()
+
+    for (const tab of ["Markets", "System health", "API playground"]) {
+      await page.getByRole("tab", { name: tab }).click()
+      await expect(page.getByRole("tab", { name: tab })).toBeInViewport()
+      expect(await overflow()).toBeLessThanOrEqual(0)
+    }
+
+    // Filters slide in over the page and still work.
+    await page.getByRole("button", { name: "Toggle Sidebar" }).click()
+    await page.getByRole("checkbox", { name: /^news/ }).first().click()
+    await expect(page).toHaveURL(/type=news/)
+  })
+}
+
+test("search engines and link previews get a description, icons and an image", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/")
+  await expect(page).toHaveTitle(/^Wireroom: /)
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /.{50,160}/
+  )
+  const canonical = page.locator('link[rel="canonical"]')
+  await expect(canonical).toHaveAttribute("href", /^https:\/\/[^%]+\/$/)
+  // Real files, not the app page that unknown paths fall back to.
+  for (const [path, type] of [
+    ["/favicon.ico", "image/"],
+    ["/favicon.svg", "image/svg+xml"],
+    ["/apple-touch-icon.png", "image/png"],
+    ["/icon-maskable-512.png", "image/png"],
+    ["/og.png", "image/png"],
+    ["/manifest.json", "application/json"],
+    ["/robots.txt", "text/plain"],
+  ]) {
+    const response = await request.get(path)
+    expect(response.headers()["content-type"], path).toContain(type)
+  }
+})

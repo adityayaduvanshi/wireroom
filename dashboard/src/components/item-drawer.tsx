@@ -42,10 +42,10 @@ export function ItemDrawer({ id, onClose }: ItemDrawerProps) {
   return (
     <Sheet open={id !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
-        className="w-full overflow-y-auto sm:max-w-xl"
+        className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
         data-testid="item-drawer"
       >
-        <SheetHeader>
+        <SheetHeader className="pr-12">
           <SheetTitle>{data?.title ?? "Item"}</SheetTitle>
           <SheetDescription>
             {data ? `${data.source.name} · ${timeAgo(data.published_at)}` : id}

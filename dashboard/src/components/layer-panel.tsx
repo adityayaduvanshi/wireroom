@@ -1,4 +1,5 @@
 import { LayersIcon } from "lucide-react"
+import { useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import {
@@ -17,12 +18,15 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import type { LayerDef, LayerView } from "@/hooks/use-layers"
 import { formatCount } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 type LayerPanelProps = {
   defs: LayerDef[] | undefined
   enabled: string[]
   views: LayerView[]
   onToggle: (id: string, on: boolean) => void
+  /** Start expanded (only where the map has room for it). */
+  defaultOpen?: boolean
 }
 
 /** Severity legend: the layer's colour ramp from low to high. */
@@ -53,16 +57,26 @@ export function LayerPanel({
   enabled,
   views,
   onToggle,
+  defaultOpen = true,
 }: LayerPanelProps) {
+  const [open, setOpen] = useState(defaultOpen)
   return (
-    <Card size="sm" className="w-72">
-      <Collapsible defaultOpen>
+    <Card
+      size="sm"
+      className={cn(
+        "max-h-full max-w-full",
+        open ? "w-72 overflow-y-auto" : "w-32"
+      )}
+    >
+      <Collapsible open={open} onOpenChange={setOpen}>
         <CardHeader>
           <CollapsibleTrigger className="flex items-center gap-2 text-left">
             <LayersIcon />
             <CardTitle>Layers</CardTitle>
           </CollapsibleTrigger>
-          <CardDescription>World events from public feeds</CardDescription>
+          {open && (
+            <CardDescription>World events from public feeds</CardDescription>
+          )}
         </CardHeader>
         <CollapsibleContent>
           <CardContent

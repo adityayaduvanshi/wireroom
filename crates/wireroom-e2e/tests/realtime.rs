@@ -182,6 +182,7 @@ async fn setup() -> Env {
             enricher_consumer: "enricher".into(),
             stream_names: vec!["RAW".into(), "ITEMS".into(), "DLQ".into()],
             limiter: LimiterBackend::Memory,
+            retention_defaults: config.retention.default_settings(),
             shutdown: cancel.clone(),
         })
         .unwrap();
@@ -258,6 +259,8 @@ fn filters(tax: &Taxonomy) -> Vec<(Value, ValidFilter)> {
         json!({ "type": ["event"] }),
         json!({}),
         json!({ "country": ["IN"], "category": ["sport"] }),
+        json!({ "q": "ITEM 1" }), // full text: every term starts a word
+        json!({ "q": "tem" }),    // mid-word: matches nothing
     ];
     raw.into_iter()
         .map(|v| {

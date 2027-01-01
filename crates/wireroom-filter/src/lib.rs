@@ -12,7 +12,7 @@
 //! Semantics: values within a list field are OR-ed, fields are AND-ed; `category` matches an
 //! item's category or subcategory; exclusions keep items that lack the field; `from` is inclusive
 //! and `to` exclusive at millisecond precision; `q` requires every whitespace-separated term to
-//! appear (case-insensitively) in the title or summary — Meilisearch applies its own relevance
+//! start a word (case-insensitively) in the title or summary — Meilisearch applies its own relevance
 //! search for `q`, so `q` is the one field whose results may differ by engine.
 
 pub mod error;

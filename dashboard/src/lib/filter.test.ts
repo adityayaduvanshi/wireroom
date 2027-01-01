@@ -73,9 +73,9 @@ describe("filter URL state", () => {
     expect(toggleValue(once, "country", "IN")).toEqual({})
   })
 
-  it("live subscriptions drop full-text and time bounds", () => {
+  it("live subscriptions keep the search text and drop time bounds", () => {
     expect(
       liveFilter({ q: "x", from: "24h", to: "1h", country: ["IN"] })
-    ).toEqual({ country: ["IN"] })
+    ).toEqual({ q: "x", country: ["IN"] })
   })
 })

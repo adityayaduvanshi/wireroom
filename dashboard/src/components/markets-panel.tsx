@@ -164,6 +164,7 @@ export function MarketsPanel() {
       <Exchanges markets={markets.data?.markets} />
       <ToggleGroup
         aria-label="Market type"
+        className="flex-wrap"
         size="sm"
         variant="outline"
         value={[kind]}
@@ -192,7 +193,7 @@ export function MarketsPanel() {
           <TableHeader>
             <TableRow>
               <TableHead>Symbol</TableHead>
-              <TableHead>Name</TableHead>
+              <TableHead className="max-sm:hidden">Name</TableHead>
               <TableHead className="text-right">Price</TableHead>
               <TableHead className="text-right">Change</TableHead>
               <TableHead>24h</TableHead>
@@ -210,7 +211,7 @@ export function MarketsPanel() {
                   data-price={q.price}
                 >
                   <TableCell className="font-medium">{q.symbol}</TableCell>
-                  <TableCell className="max-w-48 truncate text-muted-foreground">
+                  <TableCell className="max-w-48 truncate text-muted-foreground max-sm:hidden">
                     {q.name ?? "–"}
                   </TableCell>
                   <TableCell

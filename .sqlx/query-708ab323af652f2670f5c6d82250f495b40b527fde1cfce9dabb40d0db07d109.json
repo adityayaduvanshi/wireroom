@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH src AS (\n             SELECT (published_at AT TIME ZONE 'UTC')::date AS day, item_type,\n                    coalesce(country, '') AS country, coalesce(category, '') AS category,\n                    count(*)::int AS items,\n                    (count(*) FILTER (WHERE sentiment < -0.25))::int AS negative,\n                    coalesce(sum(sentiment), 0)::float8 AS sentiment_sum,\n                    count(sentiment)::int AS sentiment_n,\n                    sum(importance)::float8 AS importance_sum\n             FROM items\n             WHERE item_type <> 'event' AND ingested_at >= $1 AND ingested_at < $2\n             GROUP BY 1, 2, 3, 4),\n           ins AS (\n             INSERT INTO daily_stats (day, item_type, country, category, items, negative,\n                 sentiment_sum, sentiment_n, importance_sum)\n             SELECT day, item_type, country, category, items, negative, sentiment_sum,\n                    sentiment_n, importance_sum FROM src\n             ON CONFLICT (day, item_type, country, category) DO UPDATE SET\n                 items = daily_stats.items + EXCLUDED.items,\n                 negative = daily_stats.negative + EXCLUDED.negative,\n                 sentiment_sum = daily_stats.sentiment_sum + EXCLUDED.sentiment_sum,\n                 sentiment_n = daily_stats.sentiment_n + EXCLUDED.sentiment_n,\n                 importance_sum = daily_stats.importance_sum + EXCLUDED.importance_sum)\n           SELECT coalesce(sum(items), 0)::bigint AS \"count!\" FROM src",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "708ab323af652f2670f5c6d82250f495b40b527fde1cfce9dabb40d0db07d109"
+}

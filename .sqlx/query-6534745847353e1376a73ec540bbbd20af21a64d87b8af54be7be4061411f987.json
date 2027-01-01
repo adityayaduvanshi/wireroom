@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT drop_chunks('quotes', older_than => now() - make_interval(secs => $1::float8))::text\n             AS \"chunk!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "chunk!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Float8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6534745847353e1376a73ec540bbbd20af21a64d87b8af54be7be4061411f987"
+}

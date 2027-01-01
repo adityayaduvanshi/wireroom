@@ -20,10 +20,11 @@ import {
   type ItemFeatureCollection,
   getWithFilter,
 } from "@/api/client"
+import { useTheme } from "@/components/theme-provider"
 import { Badge } from "@/components/ui/badge"
 import type { LayerView } from "@/hooks/use-layers"
 import type { FeedEntry } from "@/hooks/use-live-feed"
-import { MAP_STYLE_URL } from "@/lib/config"
+import { MAP_STYLE_URLS } from "@/lib/config"
 import { type Filter, type Item, filterKey } from "@/lib/filter"
 import { formatCount, timeAgo } from "@/lib/format"
 import type { Bounds } from "@/lib/presets"
@@ -46,6 +47,9 @@ type NewsMapProps = {
   /** Enabled world-event layers with their features. */
   layers?: LayerView[]
 }
+
+/** Sources and layers this component adds on top of the base map style. */
+const isOwnSource = (id: string) => id === SOURCE || id.startsWith("event-src-")
 
 function toFeature(item: Item): ItemFeature | null {
   if (!item.geo) return null
@@ -78,6 +82,9 @@ export function NewsMap({
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const [ready, setReady] = useState(false)
+  const { resolvedTheme } = useTheme()
+  const styleUrl = MAP_STYLE_URLS[resolvedTheme]
+  const loadedStyle = useRef(styleUrl)
   const pulses = useRef(new Map<string, Marker>())
   const onSelectRef = useRef(onSelect)
   const onViewportRef = useRef(onViewport)
@@ -123,7 +130,7 @@ export function NewsMap({
     if (!container.current) return
     const map = new MapLibreMap({
       container: container.current,
-      style: MAP_STYLE_URL,
+      style: loadedStyle.current,
       center: [15, 25],
       zoom: 1.4,
       attributionControl: { compact: true },
@@ -258,6 +265,7 @@ export function NewsMap({
   }, [])
 
   useEffect(() => {
+    if (!ready) return
     const source = mapRef.current?.getSource(SOURCE) as
       GeoJSONSource | undefined
     source?.setData({ type: "FeatureCollection", features })
@@ -357,6 +365,36 @@ export function NewsMap({
       installed.current.add(def.id)
     }
   }, [layers, ready])
+
+  // Theme switch: swap the base map, carrying over our own sources and layers. Declared after
+  // the effects that update them: those must not run between `setStyle` and the new style's load.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || loadedStyle.current === styleUrl) return
+    loadedStyle.current = styleUrl
+    setReady(false) // no source updates until the new style has loaded
+    map.once("style.load", () => setReady(true))
+    map.setStyle(styleUrl, {
+      diff: false,
+      transformStyle: (previous, next) => ({
+        ...next,
+        sources: {
+          ...next.sources,
+          ...Object.fromEntries(
+            Object.entries(previous?.sources ?? {}).filter(([id]) =>
+              isOwnSource(id)
+            )
+          ),
+        },
+        layers: [
+          ...next.layers,
+          ...(previous?.layers ?? []).filter(
+            (layer) => "source" in layer && isOwnSource(String(layer.source))
+          ),
+        ],
+      }),
+    })
+  }, [styleUrl, ready])
 
   // Emit the viewport immediately when "filter to map view" is switched on.
   useEffect(() => {

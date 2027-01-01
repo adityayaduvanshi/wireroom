@@ -132,10 +132,9 @@ export function toggleValue(
   return cleanFilter({ ...filter, [field]: next })
 }
 
-/** The filter used for live subscriptions: `q` is not supported live and time bounds are moot. */
+/** The filter used for live subscriptions: time bounds are moot, everything else applies. */
 export function liveFilter(filter: Filter): Filter {
   const rest = { ...filter }
-  delete rest.q
   delete rest.from
   delete rest.to
   return cleanFilter(rest)

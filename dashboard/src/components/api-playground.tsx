@@ -64,13 +64,16 @@ export function ApiPlayground({ filter }: { filter: Filter }) {
     },
     {
       title: "SSE",
-      description: "One-way stream (q / from / to do not apply live)",
+      description: "One-way stream (from / to do not apply live)",
       code: `curl -N '${sseUrl}'`,
     },
   ]
 
   return (
-    <div className="grid gap-4 p-4 lg:grid-cols-2" data-testid="api-playground">
+    <div
+      className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-2"
+      data-testid="api-playground"
+    >
       <div className="flex flex-col gap-4">
         {snippets.map((s) => (
           <Card key={s.title} size="sm">

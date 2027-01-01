@@ -1,3 +1,5 @@
+<img src="dashboard/public/favicon.svg" alt="" width="72" />
+
 # Wireroom
 
 Global real-time intelligence, news and markets platform, written in Rust and API-first.
@@ -7,6 +9,21 @@ them into one `Item` schema, enriches and geolocates them, and serves them throu
 API, WebSocket/SSE push, GeoJSON map layers, AI briefs and an MCP endpoint. A test dashboard
 exercises the whole API.
 
+**Live: [wire.encra.dev](https://wire.encra.dev)**
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/dashboard-light.png" />
+  <img src="docs/images/dashboard-dark.png" alt="The Wireroom dashboard: filters with counts on the left, a world map of news clusters and event layers in the middle, and the live feed on the right" />
+</picture>
+
+On a phone:
+
+<p>
+  <img src="docs/images/phone-map.png" alt="The news map on a phone, dark theme" width="32%" />
+  <img src="docs/images/phone-feed.png" alt="The live feed on a phone, light theme" width="32%" />
+  <img src="docs/images/phone-markets.png" alt="The markets list on a phone, dark theme" width="32%" />
+</p>
+
 > **Status: milestone M5.** 297 verified feeds (68 countries, 32 languages) plus GDELT's worldwide
 > article stream are ingested and enriched: placed on the map down to the city the story is about,
 > categorized (IPTC), tagged with people, organisations and tickers, scored, and grouped into
@@ -15,7 +32,9 @@ exercises the whole API.
 > (earthquakes, storms, fires, floods, European weather warnings, flights) are served at
 > `/v1/layers` and drawn live on the dashboard map. Market data (live crypto, ECB forex, US
 > stocks and ETFs with a free Finnhub key) is served at `/v1/quotes`, `/v1/markets` and as live
-> WebSocket updates. Intelligence and MCP (M5b) come next; see
+> WebSocket updates. How long data is kept is set on the dashboard's **`/admin`** page (on the
+> machine running Wireroom; presets include a 500 MB free-tier profile). Intelligence and MCP
+> (M5b) come next; see
 > [`PLAN.md`](PLAN.md), [`docs/enrichment.md`](docs/enrichment.md) and [`docs/api.md`](docs/api.md).
 
 ## Quickstart
@@ -28,6 +47,7 @@ cp .env.example .env             # optional: change ports/passwords
 docker compose up -d --build      # infrastructure + all services
 scripts/smoke.sh                  # verify everything is healthy
 # test dashboard (map, filters, live feed, health, API playground): http://localhost:3000
+# data retention (this machine only):                               http://localhost:3000/admin
 curl -s 'http://localhost:8080/v1/items?country=IN&from=24h&limit=5'
 curl -s 'http://localhost:8080/v1/items?q=climate&lang=en'
 curl -N 'http://localhost:8080/v1/stream?continent=europe'   # live items (SSE)
@@ -63,6 +83,9 @@ npm run check               # typecheck, lint, unit/component tests, build
 npx playwright install chromium && npm run e2e   # against http://localhost:3000 (DASHBOARD_URL to override)
 # after an API change: cargo run -p wireroom-gateway -- openapi > dashboard/openapi.json && npm run gen:api
 ```
+
+Search engines and link previews use the site address `https://wire.encra.dev`; for your own
+domain, build with `--build-arg VITE_SITE_URL=https://example.org`.
 
 Checks run in CI and before every milestone is closed:
 

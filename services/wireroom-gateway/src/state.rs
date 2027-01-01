@@ -28,6 +28,8 @@ pub(crate) struct AppState {
     pub(crate) layers: Arc<crate::api::layers::Layers>,
     /// Market calendar.
     pub(crate) calendar: Arc<wireroom_core::MarketCalendar>,
+    /// Retention defaults from configuration (stored overrides apply on top).
+    pub(crate) retention_defaults: wireroom_core::RetentionSettings,
     /// Strong `ETag` of the taxonomy responses (content is immutable for the process lifetime).
     pub(crate) taxonomy_etag: String,
 }

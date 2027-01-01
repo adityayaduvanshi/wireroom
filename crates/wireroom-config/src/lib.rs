@@ -16,9 +16,9 @@ pub mod secret;
 pub mod taxonomy;
 
 pub use app::{
-    ApiLimits, ApiRateLimit, AppConfig, ConfigIssue, DatabaseConfig, GatewayConfig, LogFormat,
-    MarketsConfig, MeilisearchConfig, NatsConfig, OpsConfig, OverflowPolicy, RealtimeConfig,
-    RedisConfig, ServicesConfig, TaxonomyConfig, TelemetryConfig,
+    AdminConfig, ApiLimits, ApiRateLimit, AppConfig, ConfigIssue, DatabaseConfig, GatewayConfig,
+    LogFormat, MarketsConfig, MeilisearchConfig, NatsConfig, OpsConfig, OverflowPolicy,
+    RealtimeConfig, RedisConfig, RetentionConfig, ServicesConfig, TaxonomyConfig, TelemetryConfig,
 };
 pub use duration::HumanDuration;
 pub use layers::{LayerDefinition, LayerLoadError, LayerStyle, load_layers};

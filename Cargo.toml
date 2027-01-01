@@ -25,6 +25,7 @@ wireroom-enricher = { path = "services/wireroom-enricher" }
 wireroom-filter = { path = "crates/wireroom-filter" }
 wireroom-search = { path = "crates/wireroom-search" }
 wireroom-gateway = { path = "services/wireroom-gateway" }
+wireroom-intel-worker = { path = "services/wireroom-intel-worker" }
 
 # async / http
 tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "signal", "net", "time", "sync", "io-util"] }

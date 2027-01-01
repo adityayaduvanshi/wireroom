@@ -183,6 +183,7 @@ async fn setup() -> Env {
 
     let make = {
         let gateway = config.gateway.clone();
+        let retention_defaults = config.retention.default_settings();
         move |rpm: u32| {
             let mut gateway = gateway.clone();
             gateway.rate_limit.requests_per_minute = rpm;
@@ -202,6 +203,7 @@ async fn setup() -> Env {
                 enricher_consumer: "enricher".into(),
                 stream_names: vec!["RAW".into(), "ITEMS".into(), "DLQ".into()],
                 limiter: LimiterBackend::Memory,
+                retention_defaults: retention_defaults.clone(),
                 shutdown: tokio_util::sync::CancellationToken::new(),
             })
             .unwrap()
@@ -508,6 +510,15 @@ async fn rest_api_end_to_end() {
     assert_eq!(body["data"].as_array().unwrap().len(), 3, "{body}");
     let (status, _, body) = get(app, "/v1/items?layer=volcanoes-on-mars").await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+
+    // Storage and retention summary (read-only; settings change on the admin API).
+    let (status, _, body) = get(app, "/v1/system/storage").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(body["db_bytes"].as_u64().unwrap() > 0, "{body}");
+    assert_eq!(body["retention"].as_array().unwrap().len(), 8, "{body}");
+    assert_eq!(body["retention"][0]["target"], "news", "{body}");
+    assert_eq!(body["retention"][0]["keep_secs"], 30 * 86_400, "{body}");
+    assert_eq!(body["pressure"], false, "{body}");
 
     let _ = HumanDuration::new(Duration::ZERO);
     let _ = GeoPoint::new(0.0, 0.0);

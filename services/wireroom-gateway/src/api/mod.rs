@@ -6,6 +6,7 @@ pub(crate) mod layers;
 pub(crate) mod markets;
 pub(crate) mod meta;
 pub(crate) mod status;
+pub(crate) mod storage;
 pub(crate) mod stories;
 
 use axum::Router;
@@ -109,6 +110,7 @@ pub(crate) fn router(state: SharedState) -> Router {
         .route("/v1/languages", get(meta::languages))
         .route("/v1/sources", get(meta::sources))
         .route("/v1/system/status", get(status::status))
+        .route("/v1/system/storage", get(storage::storage))
         .route("/v1/trending", get(stories::trending))
         .route("/v1/clusters/{id}", get(stories::cluster))
         .route("/v1/layers", get(layers::list))

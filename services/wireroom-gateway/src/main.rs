@@ -109,6 +109,7 @@ async fn main() -> anyhow::Result<()> {
             streams.dlq.name.clone(),
         ],
         limiter: limiter_backend,
+        retention_defaults: config.retention.default_settings(),
         shutdown: ctx.shutdown.clone(),
     })
     .map_err(anyhow::Error::msg)?;

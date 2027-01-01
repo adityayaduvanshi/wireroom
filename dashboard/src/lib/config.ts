@@ -10,12 +10,29 @@ function defaultWsUrl(): string {
 
 export const WS_URL: string = import.meta.env.VITE_WS_URL || defaultWsUrl()
 
-/** Free, keyless vector tiles (OpenFreeMap). Any MapLibre style URL works. */
-export const MAP_STYLE_URL: string =
-  import.meta.env.VITE_MAP_STYLE_URL ||
-  "https://tiles.openfreemap.org/styles/dark"
+/**
+ * Map style per theme: free, keyless vector tiles (OpenFreeMap). Any MapLibre style URL works;
+ * `VITE_MAP_STYLE_URL` alone is used for both themes.
+ */
+export const MAP_STYLE_URLS: Record<"light" | "dark", string> = {
+  dark:
+    import.meta.env.VITE_MAP_STYLE_URL ||
+    "https://tiles.openfreemap.org/styles/dark",
+  light:
+    import.meta.env.VITE_MAP_STYLE_URL_LIGHT ||
+    import.meta.env.VITE_MAP_STYLE_URL ||
+    "https://tiles.openfreemap.org/styles/positron",
+}
 
 /** Absolute API URL for display (playground, curl). */
 export function absoluteApiUrl(path: string): string {
   return new URL(path, API_URL || window.location.origin).toString()
 }
+
+/**
+ * Internal admin API (retention page). It listens on the host's loopback only, so the `/admin`
+ * page works in a browser on the machine running Wireroom.
+ */
+export const ADMIN_URL: string = (
+  import.meta.env.VITE_ADMIN_URL || "http://localhost:9190"
+).replace(/\/$/, "")

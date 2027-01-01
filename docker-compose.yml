@@ -137,7 +137,8 @@ services:
   intel-worker:
     <<: *wireroom
     command: ["wireroom-intel-worker"]
-    ports: ["127.0.0.1:9104:9104"]
+    # 9190: admin API for the dashboard's /admin page. Host loopback only: never publish publicly.
+    ports: ["127.0.0.1:9104:9104", "127.0.0.1:9190:9190"]
     healthcheck:
       <<: *probe
       test: ["CMD", "wireroom-admin", "probe", "http://127.0.0.1:9104/healthz"]

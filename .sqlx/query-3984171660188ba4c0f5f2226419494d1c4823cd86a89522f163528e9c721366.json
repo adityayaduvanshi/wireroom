@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.relname AS \"name!\", pg_total_relation_size(c.oid) AS \"bytes!\"\n           FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace\n           WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Name",
+        "origin": {
+          "Table": {
+            "table": "pg_class",
+            "name": "relname"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "3984171660188ba4c0f5f2226419494d1c4823cd86a89522f163528e9c721366"
+}

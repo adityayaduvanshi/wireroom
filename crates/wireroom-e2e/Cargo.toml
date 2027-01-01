@@ -17,6 +17,7 @@ wireroom-enrich.workspace = true
 wireroom-enricher.workspace = true
 wireroom-filter.workspace = true
 wireroom-gateway.workspace = true
+wireroom-intel-worker.workspace = true
 wireroom-search.workspace = true
 wireroom-ingest.workspace = true
 wireroom-sources.workspace = true

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(ca.view_name::text, h.hypertable_name::text) AS \"name!\",\n                  coalesce(hypertable_size(format('%I.%I', h.hypertable_schema,\n                      h.hypertable_name)::regclass), 0) AS \"bytes!\"\n           FROM timescaledb_information.hypertables h\n           LEFT JOIN timescaledb_information.continuous_aggregates ca\n             ON ca.materialization_hypertable_schema = h.hypertable_schema\n            AND ca.materialization_hypertable_name = h.hypertable_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "f0ca35ac26c8ea223b79adad0342f4b943ada3e5df5096d32d9cf3140cfc13d5"
+}
