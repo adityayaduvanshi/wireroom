@@ -70,6 +70,13 @@ async fn migrations_taxonomy_sync_and_readiness() {
     assert_eq!(after.blocs, counts.blocs - 1);
     assert_eq!(after.bloc_members, counts.bloc_members - 5);
 
+    // TimescaleDB runs new policies right away; a job finishing while its view is being dropped
+    // fails the drop ("tuple concurrently deleted"), so stop the jobs before rolling back.
+    sqlx::query("SELECT _timescaledb_functions.stop_background_workers()")
+        .execute(&pool)
+        .await
+        .unwrap();
+
     // Migrations are reversible: revert all of them, newest first, then re-apply.
     let mut reverted = Vec::new();
     while let Some(version) = revert_last(&pool).await.unwrap() {
