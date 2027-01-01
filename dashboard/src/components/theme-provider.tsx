@@ -122,6 +122,13 @@ export function ThemeProvider({
 
     root.classList.remove("light", "dark")
     root.classList.add(resolvedTheme)
+    // Colours the browser's own bar on phones.
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute(
+        "content",
+        resolvedTheme === "dark" ? "#0a0a0a" : "#ffffff"
+      )
     restoreTransitions?.()
   }, [resolvedTheme, disableTransitionOnChange])
 

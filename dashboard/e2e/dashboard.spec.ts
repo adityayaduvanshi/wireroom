@@ -392,3 +392,30 @@ for (const [name, width, height] of [
     await expect(page).toHaveURL(/type=news/)
   })
 }
+
+test("search engines and link previews get a description, icons and an image", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/")
+  await expect(page).toHaveTitle(/^Wireroom: /)
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /.{50,160}/
+  )
+  const canonical = page.locator('link[rel="canonical"]')
+  await expect(canonical).toHaveAttribute("href", /^https:\/\/[^%]+\/$/)
+  // Real files, not the app page that unknown paths fall back to.
+  for (const [path, type] of [
+    ["/favicon.ico", "image/"],
+    ["/favicon.svg", "image/svg+xml"],
+    ["/apple-touch-icon.png", "image/png"],
+    ["/icon-maskable-512.png", "image/png"],
+    ["/og.png", "image/png"],
+    ["/manifest.json", "application/json"],
+    ["/robots.txt", "text/plain"],
+  ]) {
+    const response = await request.get(path)
+    expect(response.headers()["content-type"], path).toContain(type)
+  }
+})
