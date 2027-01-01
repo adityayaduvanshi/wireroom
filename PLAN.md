@@ -140,6 +140,10 @@ testcontainers 0.29 (generic images; `testcontainers-modules` 0.15 conflicts wit
   - [x] Migration 0009: settings, change log, run history, search-deletion queue, daily counters, orphaned dedupe keys; Timescale tick policy replaced
   - [x] Retention job in `wireroom-intel-worker` (batched, advisory lock, storage-pressure halving); deleted articles are not re-imported (`Expired`)
   - [x] Loopback-only admin API (host check, CORS allow-list, JSON-only writes) and dashboard `/admin` page; public read-only `/v1/system/storage` + Storage tab
+- [x] **Live keyword search, responsive layout, light/dark themes** (owner request, 2027-01-01):
+  `q` now applies to WebSocket/SSE subscriptions (word-start match; the dashboard used to drop it, so
+  unrelated live items joined search results) and the dashboard searches while typing; the
+  dashboard fits phone, tablet and desktop, with a theme switch (ADR-0012).
 - [ ] **M5b — Intelligence & MCP**
 - [ ] **M6 — Translation & ML (feature-flagged)**
 - [ ] **M7 — Extended sources & webhooks**

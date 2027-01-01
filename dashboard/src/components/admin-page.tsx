@@ -10,6 +10,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
@@ -122,7 +123,8 @@ export function AdminPage() {
         </a>
         <h1 className="text-lg font-semibold">Data retention</h1>
         <Badge variant="outline">Admin · this machine only</Badge>
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <ThemeToggle />
           <Button
             variant="outline"
             size="sm"
@@ -244,7 +246,7 @@ export function AdminPage() {
               <SafetyFields settings={current} edit={edit} />
             </CardContent>
           </Card>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <RunsCard view={view.data} />
             <ChangesCard view={view.data} />
           </div>
@@ -494,6 +496,7 @@ function SafetyFields({
         <FieldTitle>Storage quota</FieldTitle>
         <ToggleGroup
           aria-label="Storage quota"
+          className="flex-wrap"
           size="sm"
           variant="outline"
           value={[quota.label]}

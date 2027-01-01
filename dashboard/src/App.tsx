@@ -21,10 +21,28 @@ import {
   useLayerViews,
 } from "@/hooks/use-layers"
 import { useLiveFeed } from "@/hooks/use-live-feed"
+import { useMediaQuery } from "@/hooks/use-media-query"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { useUrlFilter } from "@/hooks/use-url-filter"
 import { feedFilter } from "@/lib/filter"
 import type { Bounds } from "@/lib/presets"
 
+const PANELS = [
+  { id: "trending", label: "Trending" },
+  { id: "markets", label: "Markets" },
+  { id: "health", label: "System health" },
+  { id: "storage", label: "Storage" },
+  { id: "playground", label: "API playground" },
+]
+const MAP_TAB = { id: "map", label: "Map" }
+const FEED_TAB = { id: "feed", label: "Live feed" }
+
+/**
+ * Three layouts from the same parts:
+ * - wide (≥ 1024px): map over tabbed panels, live feed in its own column;
+ * - medium: map over tabbed panels, the feed being the first tab;
+ * - phone (< 768px): one view at a time, with the tabs as bottom navigation.
+ */
 export function App() {
   const { filter, view, setFilter, setView } = useUrlFilter()
   const shown = useMemo(() => feedFilter(filter), [filter])
@@ -33,7 +51,19 @@ export function App() {
   const [focus, setFocus] = useState<{ bounds: Bounds; nonce: number } | null>(
     null
   )
-  const [panel, setPanel] = useState<string>("trending")
+  const phone = useIsMobile()
+  const wide = useMediaQuery("(min-width: 1024px)")
+  const [roomy] = useState(
+    () => window.matchMedia("(min-width: 1280px)").matches
+  )
+  const tabs = phone
+    ? [MAP_TAB, FEED_TAB, ...PANELS]
+    : wide
+      ? PANELS
+      : [FEED_TAB, ...PANELS]
+  const [chosenPanel, setPanel] = useState<string | null>(null)
+  // A tab that does not exist in this layout (or none chosen yet) means the first one.
+  const panel = tabs.find((t) => t.id === chosenPanel)?.id ?? tabs[0].id
   const [panelOpen, setPanelOpen] = useState(true)
   const layerDefs = useLayerDefs()
   const defs = layerDefs.data?.layers
@@ -54,8 +84,33 @@ export function App() {
     [setFilter]
   )
 
+  const liveFeed = <LiveFeed feed={feed} onSelect={setSelected} />
+  const panels = (
+    <>
+      <TabsContent value="feed" className="h-full">
+        {!wide && liveFeed}
+      </TabsContent>
+      <TabsContent value="trending">
+        <TrendingPanel filter={filter} setFilter={setFilter} />
+      </TabsContent>
+      <TabsContent value="markets">
+        <MarketsPanel />
+      </TabsContent>
+      <TabsContent value="health">
+        <SystemHealth />
+      </TabsContent>
+      <TabsContent value="storage">
+        <StoragePanel />
+      </TabsContent>
+      <TabsContent value="playground">
+        <ApiPlayground filter={filter} />
+      </TabsContent>
+    </>
+  )
+  const mapCovered = phone && panel !== MAP_TAB.id
+
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={roomy}>
       <FilterSidebar
         filter={filter}
         setFilter={setFilter}
@@ -69,44 +124,58 @@ export function App() {
           onRegion={(bounds) => setFocus({ bounds, nonce: Date.now() })}
         />
         <div className="flex min-h-0 flex-1">
-          <div className="flex min-w-0 flex-1 flex-col">
+          <Tabs
+            value={panel}
+            onValueChange={(value) => {
+              setPanel(String(value))
+              setPanelOpen(true)
+            }}
+            className="flex min-h-0 min-w-0 flex-1 flex-col gap-0"
+          >
             <div className="relative min-h-0 flex-1">
-              <NewsMap
-                filter={shown}
-                followMap={view.follow_map}
-                onViewport={onViewport}
-                onSelect={setSelected}
-                focus={focus}
-                live={feed.entries}
-                layers={layerViews}
-              />
-              <div className="absolute bottom-8 left-3">
-                <LayerPanel
-                  defs={defs}
-                  enabled={enabledLayers}
-                  views={layerViews}
-                  onToggle={toggleLayer}
+              {/* On phones the panels cover the map, which keeps its size, position and data. */}
+              <div className="isolate size-full" inert={mapCovered}>
+                <NewsMap
+                  filter={shown}
+                  followMap={view.follow_map}
+                  onViewport={onViewport}
+                  onSelect={setSelected}
+                  focus={focus}
+                  live={feed.entries}
+                  layers={layerViews}
                 />
+                <div className="pointer-events-none absolute top-12 bottom-10 left-3 flex max-w-[calc(100%-1.5rem)] flex-col justify-end *:pointer-events-auto">
+                  <LayerPanel
+                    defs={defs}
+                    enabled={enabledLayers}
+                    views={layerViews}
+                    onToggle={toggleLayer}
+                    defaultOpen={roomy}
+                  />
+                </div>
               </div>
+              {mapCovered && (
+                <div className="absolute inset-0 overflow-auto bg-background">
+                  {panels}
+                </div>
+              )}
             </div>
-            <Tabs
-              value={panel}
-              onValueChange={(value) => {
-                setPanel(String(value))
-                setPanelOpen(true)
-              }}
-              className="flex shrink-0 flex-col gap-0 border-t"
-            >
-              <div className="flex items-center gap-2 px-2 py-1">
-                <TabsList>
-                  <TabsTrigger value="trending">Trending</TabsTrigger>
-                  <TabsTrigger value="markets">Markets</TabsTrigger>
-                  <TabsTrigger value="health">System health</TabsTrigger>
-                  <TabsTrigger value="storage">Storage</TabsTrigger>
-                  <TabsTrigger value="playground">API playground</TabsTrigger>
+            <div className="flex shrink-0 items-center gap-2 border-t px-2 py-1 max-md:pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+              <div className="min-w-0 flex-1 overflow-x-auto">
+                <TabsList className="max-md:group-data-horizontal/tabs:h-11">
+                  {tabs.map((tab) => (
+                    <TabsTrigger
+                      key={tab.id}
+                      value={tab.id}
+                      className="max-md:px-3"
+                    >
+                      {tab.label}
+                    </TabsTrigger>
+                  ))}
                 </TabsList>
+              </div>
+              {!phone && (
                 <Button
-                  className="ml-auto"
                   variant="ghost"
                   size="icon-sm"
                   aria-label={panelOpen ? "Collapse panel" : "Expand panel"}
@@ -114,31 +183,19 @@ export function App() {
                 >
                   {panelOpen ? <ChevronDownIcon /> : <ChevronUpIcon />}
                 </Button>
-              </div>
-              {panelOpen && (
-                <div className="h-[38vh] overflow-auto">
-                  <TabsContent value="trending">
-                    <TrendingPanel filter={filter} setFilter={setFilter} />
-                  </TabsContent>
-                  <TabsContent value="markets">
-                    <MarketsPanel />
-                  </TabsContent>
-                  <TabsContent value="health">
-                    <SystemHealth />
-                  </TabsContent>
-                  <TabsContent value="storage">
-                    <StoragePanel />
-                  </TabsContent>
-                  <TabsContent value="playground">
-                    <ApiPlayground filter={filter} />
-                  </TabsContent>
-                </div>
               )}
-            </Tabs>
-          </div>
-          <aside className="flex w-96 shrink-0 flex-col border-l">
-            <LiveFeed feed={feed} onSelect={setSelected} />
-          </aside>
+            </div>
+            {!phone && panelOpen && (
+              <div className="h-[45svh] shrink-0 overflow-auto lg:h-[38svh]">
+                {panels}
+              </div>
+            )}
+          </Tabs>
+          {wide && (
+            <aside className="flex w-80 shrink-0 flex-col border-l xl:w-96">
+              {liveFeed}
+            </aside>
+          )}
         </div>
       </SidebarInset>
       <ItemDrawer id={selected} onClose={() => setSelected(null)} />
